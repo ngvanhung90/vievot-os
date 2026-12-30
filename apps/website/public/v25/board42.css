@@ -1,0 +1,63 @@
+.live42,.live42 *,.panel42,.panel42 *{box-sizing:border-box}
+.front .vvhero{padding:clamp(24px,3vw,50px) 5vw 28px;background:linear-gradient(112deg,#fbf3ef,#fffafa 40%,#faf4fa 70%,#f0edf9);isolation:isolate}
+.front .vvhero:before,.front .vvhero:after{box-shadow:0 0 0 15px #ffffff40,0 0 0 38px #ffffff50,0 0 0 68px #ffffff38;position:absolute;content:"";height:36vw;width:21vw;top:-17vw;background:transparent;transform:rotate(36deg);border:1px solid #fff9;border-radius:50%;z-index:-1;left:-7vw;filter:none}
+.front .vvhero:after{left:auto;right:-4vw;top:3vw}
+.front .vvhero h1{font-size:clamp(34px,4.3vw,62px);letter-spacing:-.064em;line-height:1.12;margin:0}
+.front .vvhero p{margin:12px auto 17px;line-height:1.55;font-size:15px}
+.front .vvhero .vvsearch{margin:0 auto 14px;max-width:600px}
+.front .vvhero .vvquick{margin:0}
+.front .vvhero .vvquick a.try32{background:#fff;color:#372337;border-color:#e5dce3}
+.front .vvpanel{max-width:1250px;margin:0 auto;padding:34px 4vw 72px}
+.live42{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(295px,1fr);gap:clamp(22px,4vw,62px);margin:0 0 42px;color:#211b27}
+.live42:empty{display:none}
+.live42 .top42,.live42 .chips42,.tool42{display:flex;align-items:center;gap:10px}
+.live42 .top42{justify-content:space-between;margin-bottom:18px}
+.live42 .top42 h2{margin:0;font-size:clamp(20px,2vw,25px);letter-spacing:-.045em}
+.live42 .top42 a,.more42{color:#782451;font-size:13px;font-weight:750}
+.chips42{flex-wrap:wrap;margin-bottom:8px}
+.live42 .chips42 button{cursor:pointer;font:inherit;font-size:13px;line-height:1.2;font-weight:650;background:#fff;padding:9px 13px;color:#504b58;border:1px solid #e7e2e5;border-radius:18px}
+.live42 .chips42 button[aria-pressed=true],.live42 .chips42 button:hover{background:#f9eaf2;border-color:#f0cfde;color:#752350}
+.position42{display:grid;grid-template-columns:44px minmax(0,1fr) auto 17px;align-items:center;gap:14px;padding:17px 0;border-bottom:1px solid #ebe7e9;color:#24202b}
+.live42 a{text-decoration:none}
+.badge42,.tool42 b,.avatar42{display:grid;place-items:center;border-radius:14px;width:44px;height:44px;background:#fbe9e1;color:#984527;font-size:15px;font-weight:800}
+.position42:nth-child(2n) .badge42{background:#eaeaff;color:#4e4d97}
+.position42:nth-child(3n) .badge42{background:#dff2ed;color:#186359}
+.role42 strong,.event42 strong{font-size:15px;line-height:1.4;letter-spacing:-.02em}
+.role42 small,.tool42 small{display:block;color:#696371;font-size:12px;line-height:1.5;margin-top:5px}
+.rate42{font-weight:750;font-size:13px;color:#18564e;max-width:143px;text-align:right}
+.arr42{color:#746b7a}
+.more42{display:inline-block;margin-top:17px}
+.event42{display:grid;position:relative;gap:5px;padding:19px 22px;line-height:1.4;border-radius:16px;overflow:hidden;color:#232437;background:#f5f1f6;font-size:13px;margin-bottom:13px}
+.event42 strong{font-size:18px;max-width:88%}
+.event42 small{font-size:12px;font-weight:600}
+.event42:after{content:"";position:absolute;right:-49px;bottom:-49px;width:89px;height:89px;border:12px solid #fff7;border-radius:50%;box-shadow:0 0 0 13px #ffffff54,0 0 0 25px #ffffff38;pointer-events:none}
+.art42,.site22 article.art42{background:linear-gradient(130deg,#fff1dc,#fae4e9);color:#602545}
+.ocean42,.site22 article.ocean42{background:linear-gradient(130deg,#eaf5fc,#d7f0ee);color:#17465b}
+.tool42{padding:12px 15px;border:1px solid #e9e2e7;border-radius:16px;font-size:14px;color:#292333}
+.tool42 b{background:#252436;color:#fff;border-radius:10px}
+.tool42>strong{margin-left:auto}
+.position42:hover strong,.tool42:hover strong,.event42:hover strong{text-decoration:underline;text-underline-offset:4px}
+.site22.feedback42{max-width:680px}
+.site22 .panel42{display:grid;gap:14px;padding:clamp(15px,3vw,28px);border:1px solid #eadfe6;border-radius:18px;margin:21px 0;background:#fffbfd}
+.panel42 label,.panel42 legend,.panel42 summary{font-weight:700;cursor:pointer}
+.site22 .panel42 fieldset{min-width:0;border:none;padding:0;margin:6px 0}
+.site22 .panel42 fieldset .row22{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0}
+.panel42 fieldset label{padding:11px 0;border-radius:12px;background:white;border:1px solid #dfd8de;position:relative;text-align:center}
+.panel42 fieldset label:has(:checked){background:#792551;color:white}
+.panel42 fieldset label:focus-within{outline:2px solid #792551;outline-offset:3px}
+.site22 .panel42 fieldset input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+.site22 .panel42 small{white-space:pre-wrap;color:#635c68}
+.site22 .panel42 textarea,.site22 .panel42 select{width:100%;border:1px solid #dfd8de;border-radius:10px;background:#fff;padding:12px;font:inherit}
+.panel42 [role=status]:empty{display:none}
+.site22 .wide42{display:block}
+.site22 .call42{line-height:1.65;padding:clamp(18px,3vw,36px);min-width:0}
+.site22 .call42 h2{font-size:clamp(21px,2.2vw,30px);line-height:1.24}
+.site22 .call42 li{margin:9px 0}
+.site22 .wide42 .call42 label{display:flex;align-items:center;gap:12px}
+.site22 .wide42 .call42 label input{flex:none;width:20px;height:20px;accent-color:#77254f}
+.site22 .embed42{display:block;border:none;border-radius:12px;background:white;width:100%;height:80vh}
+.site22 .call42 button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:850px){.live42{grid-template-columns:minmax(0,1fr)}.front .vvhero p{max-width:460px}.front .vvpanel{padding:24px 5vw 55px}}
+@media(max-width:540px){.position42{grid-template-columns:36px minmax(0,1fr) 16px;gap:4px 10px;padding:14px 0}.rate42{grid-column:2;max-width:none;text-align:left}.badge42{grid-row:1/3;width:36px;height:36px;font-size:12px}.arr42{grid-column:3;grid-row:1/3}.live42 .chips42 button{font-size:12px;padding:8px 10px}.live42 .chips42{gap:6px}.front .vvhero .vvquick a{font-size:11px;padding:6px 8px}.front .vvhero .vvquick{gap:5px}.front .vvhero h1{font-size:34px}.front .vvhero p{font-size:14px}.site22 .wide42 .call42{padding:13px}.site22 .call42 ul{padding-left:19px}}
+@media(max-width:540px){.live42 .chips42{gap:4px}.live42 .chips42 button{font-size:11px;padding:8px}.front .vvhero h1{font-size:clamp(26px,7.3vw,34px)}.front .vvhero .vvquick a{font-size:12px}.front .vvhero p{font-size:13px}}
+@media(max-width:540px){.front .vvhero .vvquick .hire3{display:none}.front .vvhero .vvquick a{font-size:11px;padding:7px 8px}.live42 .chips42{justify-content:space-between}.front .vvhero h1 em{display:inline}.live42 .chips42 button{padding-inline:7px}}

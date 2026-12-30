@@ -105,8 +105,8 @@ window.vievotShell=function(member){
  if(icon)icon.href='/v25/mark.svg?v=6';
  const nav=el('nav','vvnav');nav.setAttribute('aria-label',t('Điều hướng','Navigation'));
  const active=path.startsWith('/contests/')?'/contests':path==='/hub'?location.search.includes('contest')?'/contests':'/jobs':path;
- const pages=[['/',t('Khám phá','Explore')],['/products/',t('Sản phẩm','Products')],['/people',t('Thành viên','People')],['/jobs',t('Việc làm','Jobs')],['/contests',t('Cuộc thi','Contests')],['/community',t('Cộng đồng','Community')]];
- pages.push(['/surveys',t('Khảo sát','Surveys')]);
+ const pages=[['/',t('Khám phá','Explore')],['/products/',t('Sản phẩm','Products')],['/people',t('Tìm cộng sự','Find talent')],['/jobs',t('Việc làm','Jobs')],['/contests',t('Cuộc thi','Contests')],['/community',t('Cộng đồng','Community')]];
+ pages.push(['/surveys',t('Góp ý','Feedback')]);
  for(const [url,txt] of pages){
    const x=a(txt,url);if(active===url||path==='/vi/products/'&&url==='/products/')x.setAttribute('aria-current','page');nav.append(x);
  }
