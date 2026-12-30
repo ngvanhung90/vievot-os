@@ -336,6 +336,44 @@ if(path==='/admin'){
  const board=grid()
  for(const [k,v] of Object.entries({members:t('Thành viên','Members'),jobs:t('Việc còn hạn','Open jobs'),contests:t('Cuộc thi','Contests'),founders:t('Gian miễn phí','Free listings'),bytes:t('Tệp và dung lượng giữ chỗ','File reservations')}))board.append(box(e('small',v),h(k==='bytes'?size25(stats[k]):String(stats[k]))))
  M.append(row(...Object.keys(names).map(k=>a('+ '+names[k],'/publish/?kind='+k,'vvstart')),a(t('Gian hàng & API','Studio & API'),productHub)))
+// Only in the authenticated admin view. A source outage must not block site settings.
+ {
+  const area=e('details')
+  const heading=e('summary',t('Nguồn việc · Thụy Điển','Job source · Sweden'))
+  area.append(heading)
+  M.append(box(area))
+  let loaded=false
+  area.ontoggle=async()=>{
+   if(!area.open||loaded)return
+   area.querySelector('[data-failed]')?.remove()
+   loaded=true
+   const panel=e('div',t('Đang tải…','Loading…'))
+   area.append(panel)
+   try{
+    const s=await api('office-se')
+    heading.textContent=t('Thụy Điển · ','Sweden · ')+s.items.length+t(' tin có hướng dẫn gửi email',' listings with email instructions')
+    panel.replaceChildren(h('Arbetsförmedlingen · JobSearch'),p(t('Chỉ quản trị viên xem được. Chưa mở ứng tuyển và chưa gửi hồ sơ. Làm từ xa có thể vẫn yêu cầu cư trú ở Thụy Điển.','Admin only. Applications are closed and no résumés have been sent. Remote roles may require Swedish residence.')))
+    panel.append(e('small',s.seen+t(' mã tin · ',' IDs · ')+s.pages+'/'+s.expected+t(' trang · ',' pages · ')+(s.latest?date(s.latest):t('Chờ cập nhật','Pending'))))
+    if(s.delayed||s.pages<s.expected)panel.append(p(t('Một số trang đang chờ đồng bộ lại.','Some pages are awaiting refresh.')))
+    for(const item of s.items){
+     const job=e('details'),info=e('div')
+     const label=(v)=>({Heltid:t('Toàn thời gian','Full time'),Deltid:t('Bán thời gian','Part time'),Distansarbete:t('Từ xa','Remote'),Hybridarbete:t('Kết hợp','Hybrid'),'Arbete på plats':t('Tại chỗ','On site')})[v]||v
+     const brief=({'cv-portfolio':'CV + portfolio','cv-letter':t('CV + thư ứng tuyển','CV + cover letter'),cv:'CV',introduction:t('Thư giới thiệu và minh chứng','Introduction and work samples')})[item.brief]
+     const check=btn(t('Kiểm tra lại và đọc tin','Recheck and read listing'),async()=>{
+      info.textContent=t('Đang kiểm tra…','Checking…')
+      try{
+       const result=await api('office-se?id='+encodeURIComponent(item.id))
+       if(result.status!=='checked'){info.textContent=t('Tin đã thay đổi. Chờ lần đồng bộ tiếp theo.','Listing changed. Awaiting refresh.');return}
+       info.replaceChildren(...result.body.split(/\n+/).filter(x=>x.trim()).map(x=>p(x)))
+      }catch{info.textContent=t('Chưa xác minh lại được. Vui lòng thử lại sau.','Could not verify this listing. Try again later.')}
+     })
+     job.append(e('summary',item.title+' · '+item.company),p([item.town,label(item.mode),label(item.hours)].filter(Boolean).join(' · ')),p(brief+' · '+t('Hạn theo giờ Thụy Điển ','Swedish deadline ')+item.end.replace('T',' ')+' · #'+item.id),check,info)
+     panel.append(job)
+    }
+   }catch{panel.textContent=t('Chưa tải được nguồn. Đóng và mở lại để thử lại.','Source unavailable. Close and reopen to retry.');loaded=false;panel.dataset.failed='1'}
+  }
+ }
+
  const save=async d=>{await api('office',d);location.reload()}
  const opts=Object.entries({jobs:t('Đăng việc','Post jobs'),contests:t('Mở cuộc thi','Host contests'),products:t('Đăng sản phẩm','Add products'),uploads:t('Gửi tệp','File sharing')}).map(([k,v])=>[k,...checkbox(v,cfg[k])])
  const panel=form([['notice',t('Thông báo toàn trang','Announcement'),'area',350,cfg.notice,true]],t('Lưu cài đặt','Save settings'),d=>save({...d,op:'settings',rev:cfg.rev,...Object.fromEntries(opts.map(([k,,i])=>[k,i.checked]))}))
