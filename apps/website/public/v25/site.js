@@ -393,6 +393,8 @@ if(path==='/admin'){
     }))
     world.append(h('Hacker News · Who is hiring?'),p(s.seen+t(' bài gốc · ',' original posts · ')+s.items.length+t(' tin từ xa phù hợp bộ lọc · ',' remote matches · ')+chosen.length+t(' tin đã kiểm tra kênh nộp',' submission routes checked')),e('small',t('Tình trạng tuyển dụng cần xác nhận với doanh nghiệp.','Hiring status depends on the employer.')))
     for(const x of chosen)world.append(p(x.company+' · '+x.title+' · '+x.requirements))
+    world.append(h(t('Thụy Điển · Nộp qua email','Sweden · Email applications')))
+    for(const x of s.sweden)world.append(p(x.company+' · '+x.title+' · '+x.requirements))
     const other=e('details');other.append(e('summary',t('Tin đang sàng lọc','Under review')))
     for(const item of s.items.filter(x=>!x.eligible))other.append(p(item.summary))
     world.append(other)
@@ -663,7 +665,7 @@ if(kind==='job'&&!Q.has('mine')&&!pageOffset){
   const selection=await api('jobs-world').catch(()=>null)
   for(const j of selection?.items||[]){
    const phrase=(Q.get('q')||'').toLowerCase().trim()
-   if(phrase&&!(j.title+' '+j.company+' '+j.summary+' app web').toLowerCase().includes(phrase))continue
+   if(phrase&&!(j.title+' '+j.company+' '+(j.summary||'')+' '+(j.format?.includes('link')?'portfolio ':'')+(/design/i.test(j.title)?' thiết kế design':' app web')).toLowerCase().includes(phrase))continue
    const content=e('div')
    const open=btn(t('Xem yêu cầu','View requirements'),async()=>{
     if(!gate())return
@@ -672,16 +674,18 @@ if(kind==='job'&&!Q.has('mine')&&!pageOffset){
     content.replaceChildren(p(x.body),p(t('Hồ sơ sẽ gửi qua Gmail Viera. Nhà tuyển dụng trả lời trực tiếp cho bạn.','Viera Gmail sends your application. The employer replies directly to you.')))
     if(x.status)return content.append(p(status[x.status]||x.status))
     if(!x.verified)return content.append(p(t('Vui lòng đăng nhập lại bằng Google với địa chỉ Gmail để xác minh địa chỉ trả lời.','Sign in again with Google using Gmail to verify your reply address.')))
-    content.append(p(t('Gửi đến ','Send to ')+x.recipient),p(j.requirements),form([['reply',t('Gmail đã dùng để đăng nhập','Gmail used to sign in'),'email',160],['note',j.id==='50841946'?t('CV dạng văn bản và vài dòng về dự án đã làm','Plain text résumé and a short note about a project'):t('Vị trí, kinh nghiệm và đường dẫn sản phẩm','Track, experience and a link to your work'),'area',5800]],t('Xem lại trước khi gửi','Review application'),async d=>{
+    content.append(p(t('Gửi đến ','Send to ')+x.recipient),p(t('Tiêu đề · ','Subject · ')+x.subject),p(j.requirements),form([['reply',t('Gmail đã dùng để đăng nhập','Gmail used to sign in'),'email',160],['note',t('Thư ứng tuyển theo yêu cầu bên trên','Cover note addressing the requirements above'),'area',3900],...(x.format.startsWith('cv')?[['cv',t('CV dạng văn bản, tối thiểu 100 ký tự','Plain text résumé, at least 100 characters'),'area',3800]]:[])],t('Xem lại trước khi gửi','Review application'),async d=>{
+     if(x.format.includes('link')&&!/https:\/\/[^\s]+/i.test(d.note))return alert(t('Nhớ kèm đường dẫn HTTPS theo yêu cầu.','Include the requested HTTPS link.'))
+     if(d.cv&&d.cv.trim().length<100)return alert(t('CV cần tối thiểu 100 ký tự.','Please enter at least 100 characters in your résumé.'))
      if(d.note.trim().length<90)return alert(t('Cần ít nhất 90 ký tự.','Write at least 90 characters.'))
-     if(!confirm(t('Tôi trực tiếp ứng tuyển và đồng ý gửi tên, địa chỉ Gmail cùng nội dung dưới đây tới ','I am applying personally and consent to send my name, Gmail and the following message to ')+x.recipient+'\n\n'+me.name+'\n'+d.reply+'\n\n'+d.note))return
+     if(!confirm(t('Tôi trực tiếp ứng tuyển và đồng ý gửi tên, địa chỉ Gmail cùng nội dung dưới đây tới ','I am applying personally and consent to send my name, Gmail and the following message to ')+x.recipient+'\n\n'+me.name+'\n'+d.reply+'\n\n'+d.note+(d.cv?'\n\nCV\n'+d.cv:'')))return
      try{
       await api('jobs-world',{...d,job:j.id,consent:true,revision:x.revision})
       content.replaceChildren(p(t('Đã xếp hàng. Mở lại để kiểm tra kết quả gửi.','Queued. Reopen to check status.')))
      }catch(ex){if(ex.message==='reply37')return alert(t('Địa chỉ Gmail không trùng với phiên đăng nhập.','Use the Gmail address you signed in with.'));throw ex}
     }))
    })
-   list.append(box(e('small','Hacker News · '+date(j.created)),h(j.title),p(j.company+' · '+(j.scope==='anywhere'?t('Từ xa toàn cầu','Worldwide remote'):t('Từ xa tại nhiều quốc gia','Remote in many countries'))),p(t('Nộp qua email trên VieVot. Hợp đồng và thanh toán do hai bên thỏa thuận.','Apply here by email. Contract and payment are arranged directly.')),open,content))
+   list.append(box(e('small',j.scope==='SE'?'Arbetsförmedlingen · '+j.end.slice(0,10):'Hacker News · '+date(j.created)),h(j.title),p(j.company+' · '+(j.scope==='SE'?[t('Thụy Điển','Sweden'),j.town,j.mode].filter(Boolean).join(' · '):j.scope==='anywhere'?t('Từ xa toàn cầu','Worldwide remote'):t('Từ xa tại nhiều quốc gia','Remote in many countries'))),p(t('Nộp qua email trên VieVot. Hợp đồng và thanh toán do hai bên thỏa thuận.','Apply here by email. Contract and payment are arranged directly.')),open,content))
   }
  }
 
