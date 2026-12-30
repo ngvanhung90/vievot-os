@@ -680,7 +680,7 @@ if(!item){
   M.querySelector('h1').after(top)
   M.append(row(...Object.entries({all:t('Tất cả','All'),...cats}).map(([k,v])=>a(v,k==='all'?'/products/':'/products/?cat='+k,(Q.get('cat')||'all')===k?'chip25 active25':'chip25'))))
  }
- if(kind==='contest'||kind==='job')M.append(choices32(kind),p(kind==='job'?t('Ứng tuyển và trao đổi trực tiếp với người đăng.','Apply and message the publisher here.'):t('Nộp video và xem các bài dự thi ngay trong từng cuộc thi.','Submit videos and view entries inside each contest.')))
+ if(kind==='contest'||kind==='job')M.append(kind==='job'&&document.querySelector('script[data-direct]')?document.createDocumentFragment():choices32(kind),p(kind==='job'?t('Khám phá việc từ xa và nộp hồ sơ ngay tại đây.','Find remote opportunities and apply right here.'):t('Nộp video và xem các bài dự thi ngay trong từng cuộc thi.','Submit videos and view entries inside each contest.')))
  const q=e('input');q.type='search';q.maxLength=100;q.value=(Q.get('q')||'').slice(0,100);q.placeholder=t('Tìm theo tên, danh mục…','Search by name or category…')
  M.append(kind==='product'?document.createDocumentFragment():row(a(kind==='product'?t('Đăng sản phẩm','Add a product'):t('Đăng mới','Create'),kind==='product'?newProduct:'/publish?kind='+kind,'vvstart'),kind==='job'&&a(t('Khảo sát →','Surveys →'),'/surveys'),kind!=='product'&&me.handle&&a(t('Của tôi','Mine'),path+'?mine=1'),kind!=='product'&&a(t('Tất cả','All'),path)),q)
  let list=grid()
@@ -692,7 +692,97 @@ if(!item){
   location.assign(path+'?'+query)
  }
  list.replaceChildren(...data.items.map(card25))
-if(kind==='job'&&!Q.has('mine')&&!pageOffset){
+if(kind==='job'&&!Q.has('mine')&&!Q.has('following')&&!pageOffset){
+if(document.querySelector('script[data-direct="39"]')){
+   const result=await api('jobs-direct').catch(()=>null)
+   const groups={all:t('Tất cả','All'),web:'Web',app:t('Ứng dụng','Apps'),design:t('Thiết kế','Design')}
+   const areas={global:t('Toàn cầu','Worldwide'),emea:t('Châu Âu, Trung Đông và châu Phi','Europe, Middle East and Africa'),emeatz:t('Theo múi giờ châu Âu, Trung Đông và châu Phi','EMEA time zones'),utc:t('UTC −5/−4 đến +1/+2 · Giới hạn quốc gia','UTC −5/−4 to +1/+2 · Country restrictions'),wm:t('Chỉ tại các nước Wikimedia tuyển dụng','Wikimedia hiring countries only'),na:t('Mỹ và Canada','US and Canada'),can:t('Canada · Giờ miền Đông hoặc miền Trung','Canada · Eastern or Central time'),us:t('Mỹ · Giờ miền Đông hoặc miền Trung','US · Eastern or Central time')}
+   const clean=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase()
+   const query=clean(q.value.trim()).split(/\s+/)
+   const openings=(result?.items||[]).filter(x=>query.every(word=>clean([x.company,x.title,areas[x.area],groups[x.group],x.group,'remote từ xa',x.area==='global'?'worldwide toàn cầu':'',x.group==='design'?'thiết kế':'lập trình developer',x.id===5150422?'app javascript typescript':'',x.id===8472765?'hợp đồng contract':''].join(' ')).includes(word)))
+   const descriptions={
+    5150422:t('Xây dựng giao diện web với JavaScript, TypeScript và Flutter.','Build web interfaces with JavaScript, TypeScript and Flutter.'),
+    3159992:t('Phát triển dịch vụ máy chủ cho Snap Store và Charmhub.','Develop backend services for Snap Store and Charmhub.'),
+    4417916:t('Dẫn dắt kỹ thuật và phát triển các dự án web quy mô lớn.','Lead engineering on large web projects.'),
+    2804965:t('Xây dựng trang web cùng nhóm thiết kế và nội dung.','Build websites with designers and content specialists.'),
+    7043028:t('Thiết kế các thành phần giao diện dùng chung cho nhiều sản phẩm.','Design reusable interface components across products.'),
+    7043026:t('Cải thiện trải nghiệm sử dụng công cụ dành cho lập trình viên.','Improve the experience of using developer tools.'),
+    6072086:t('Thiết kế trải nghiệm cho người quản lý hạ tầng phần mềm.','Design tools for people managing software infrastructure.'),
+    5326986:t('Thiết kế hình ảnh và nhận diện cho các sản phẩm của Canonical.','Create visual designs for Canonical products.'),
+    8472765:t('Hợp đồng 32 giờ/tuần. Thiết kế nội dung quảng bá sản phẩm Wikimedia.','32 hours/week on contract. Design creative material for Wikimedia products.'),
+    8319366:t('Thiết kế tính năng cho người dùng Wikimedia. Yêu cầu ít nhất 5 năm kinh nghiệm.','Design Wikimedia features. At least five years of design experience required.'),
+    8987667002:t('Thiết kế trải nghiệm người dùng cho hoạt động tiếp thị của GitLab.','Design user experiences for GitLab marketing.'),
+    6259843004:t('Phát triển tính năng xem lại phiên sử dụng trên ứng dụng di động.','Build session replay for mobile apps.'),
+    6259844004:t('Phát triển tính năng xem lại phiên sử dụng trên ứng dụng di động.','Build session replay for mobile apps.')
+   }
+   const openForm=async j=>{
+    const dialog=e('dialog','','form39')
+    const close=btn(t('Đóng','Close'),()=>{if(!dialog.querySelector('iframe')||confirm(t('Đóng biểu mẫu? Nội dung chưa gửi có thể bị mất.','Close this form? Unsaved answers may be lost.')))dialog.close()})
+    const label=e('strong',j.company+' · '+j.title)
+    label.id='jobTitle39';dialog.setAttribute('aria-labelledby',label.id)
+    const top=group('header','top39',label,close),inside=e('section')
+    dialog.addEventListener('cancel',ev=>{ev.preventDefault();close.click()})
+    dialog.addEventListener('close',()=>dialog.remove(),{once:true})
+    dialog.append(top,inside);document.body.append(dialog)
+    inside.append(e('strong',areas[j.area]),p(descriptions[j.id]))
+    if(!me.handle)inside.append(p(t('Đăng nhập VieVot để mở hồ sơ ứng tuyển.','Sign in to VieVot to continue.')),a(t('Đăng nhập','Sign in'),'/login','vvstart'))
+    else if(!me.completion.ready)inside.append(p(t('Hoàn thành hồ sơ VieVot trước khi ứng tuyển.','Complete your VieVot profile before applying.')),a(t('Hoàn thành hồ sơ','Complete profile'),'/profile','vvstart'))
+    else{
+     inside.append(p(t('Nhà tuyển dụng nhận hồ sơ qua Greenhouse ngay trong cửa sổ này. Khi mở biểu mẫu, trình duyệt kết nối với Greenhouse. VieVot không gửi thay bạn, lưu câu trả lời hay xử lý tiền công.','The employer receives your application via Greenhouse in this window. Opening the form connects your browser to Greenhouse. VieVot does not submit for you, store your answers or process compensation.')))
+     if(j.company==='Canonical')inside.append(p(t('Canonical yêu cầu bạn tự viết câu trả lời, không sử dụng AI. Có các đợt gặp mặt trực tiếp trong năm.','Canonical requires answers in your own words without AI and periodic in-person meetings.')))
+     inside.append(p(t('Đọc điều kiện địa điểm, tự điền và nhấn “Submit application”. Chỉ coi hồ sơ đã gửi khi biểu mẫu xác nhận.','Check eligibility, enter your details and select “Submit application”. Wait for confirmation from the form.')))
+     const note=p('');note.setAttribute('role','status')
+     const launch=btn(t('Mở biểu mẫu tại đây','Open form here'),async()=>{
+      note.textContent=t('Đang kiểm tra tin…','Checking opening…')
+      let target
+      try{target=await api('jobs-direct?job='+j.id)}catch(ex){
+       if(ex.message==='expired'||ex.message==='invalid')note.textContent=t('Tin đã thay đổi hoặc ngừng tuyển. Vui lòng tải lại danh sách.','This opening has changed or closed. Refresh the list.')
+       else note.textContent=t('Chưa xác nhận được tình trạng tin. Hãy thử lại sau.','Unable to verify the opening. Please retry later.')
+       return
+      }
+      if(!dialog.open||target.id!==j.id||!/^https:\/\/job-boards\.greenhouse\.io\/(canonical|wikimedia|gitlab|grafanalabs)\/jobs\/[0-9]+$/.test(target.url)||!target.url.endsWith('/'+j.id))return
+      const frame=e('iframe')
+      frame.setAttribute('sandbox','allow-scripts allow-forms allow-same-origin')
+      frame.setAttribute('allow',"camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'")
+      frame.referrerPolicy='no-referrer';frame.title=label.textContent;frame.src=target.url
+      const hint=e('small',t('Biểu mẫu của nhà tuyển dụng · Greenhouse · Nếu không tải được, hãy đóng và thử lại.','Employer form · Greenhouse · If unavailable, close and retry.'))
+      inside.replaceChildren(hint,frame);inside.className='loaded39'
+     },'vvstart')
+     inside.append(launch,note)
+    }
+    dialog.showModal()
+   }
+   if(!result)list.before(p(t('Tạm thời chưa tải được việc quốc tế. Hãy tải lại trang.','Could not load international openings. Please reload.')))
+   if(openings.length){
+    const pane=e('section','','direct39'),controls=row(),counter=e('small'),cards=e('div','','grid22')
+    counter.setAttribute('role','status')
+    const international=e('input');international.type='checkbox'
+    const label=e('label',t('Chỉ toàn cầu','Worldwide only'));label.prepend(international)
+    let active='all'
+    const draw=()=>{
+     const rows=openings.filter(j=>(active==='all'||j.group===active)&&(!international.checked||j.area==='global'))
+     counter.textContent=rows.length+t(' tin tuyển dụng · Làm từ xa',' openings · Remote')
+     for(const button of controls.querySelectorAll('button')){
+      button.setAttribute('aria-pressed',String(active===button.value))
+      button.classList.toggle('active25',active===button.value)
+     }
+     cards.replaceChildren()
+     if(!rows.length)cards.append(p(t('Chưa có tin khớp cả hai điều kiện. Hãy bỏ bộ lọc toàn cầu.','No matches. Try clearing the worldwide filter.')))
+     for(const j of rows){
+      const card=box(e('small',j.company+' · '+groups[j.group]),h(j.title.split(' | ')[0]),p(descriptions[j.id]),e('span',areas[j.area]))
+      card.append(btn(t('Xem và ứng tuyển','View and apply')+' →',()=>openForm(j),'chip25'))
+      cards.append(card)
+     }
+    }
+    for(const [key,value] of Object.entries(groups)){
+     const button=btn(value,()=>{active=key;draw()},'chip25')
+     button.value=key;controls.append(button)
+    }
+    international.onchange=draw
+    controls.append(label);pane.append(controls,counter,cards);list.before(pane);draw()
+   }
+  }
+
   const selection=await api('jobs-world').catch(()=>null)
   for(const j of selection?.items||[]){
    const phrase=(Q.get('q')||'').toLowerCase().trim()
@@ -724,7 +814,7 @@ if(kind==='job'&&!Q.has('mine')&&!pageOffset){
   if(!Q.has('cat')||['tools','design'].includes(Q.get('cat')))list.append(palette32())
   if(!data.items.length&&!Q.has('preview'))displays25(list)
  }
- if(!list.childElementCount){
+ if(!list.childElementCount&&!M.querySelector('.direct39')){
  const copy=Q.has('q')||Q.has('mine')||pageOffset?t('Chưa có tin phù hợp.','No matching listings.'):kind==='job'?t('Chưa có việc đang nhận hồ sơ trực tiếp.','No openings currently accepting applications here.'):kind==='contest'?t('Chưa có cuộc thi đang nhận bài.','No contests accepting entries yet.'):t('Chưa có nội dung phù hợp.','No matching entries yet.')
  const whatsNext=['job','contest'].includes(kind)
  list.append(box(h(copy),p(whatsNext?t('Trong lúc chờ, hãy chia sẻ sản phẩm để người cần hợp tác có thể xem và liên hệ với bạn.','Share a product so potential collaborators can try it and reach you.'):t('Đăng sản phẩm của bạn hoặc gặp gỡ các thành viên.','Share what you built or meet other members.')),row(a(t('Đăng sản phẩm','Add a product'),newProduct,'vvstart'),a(t('Tìm cộng sự','Find collaborators'),'/people/'),a(t('Hợp tác','Partner with us'),'/partners/'))))
