@@ -1,0 +1,532 @@
+'use strict';
+(async()=>{
+const vi=localStorage.vievotLang==='vi',t=(a,b)=>vi?a:b,M=document.querySelector('#page'),path=window.vvPath,Q=new URLSearchParams(location.search)
+const e=(tag,s='',c='')=>Object.assign(document.createElement(tag),{textContent:s,className:c})
+const a=(s,href,c='')=>Object.assign(e('a',s,c),{href}),p=s=>e('p',s),h=s=>e('h2',s)
+function group(tag,cls,...nodes){const g=e(tag,'',cls);g.append(...nodes.filter(Boolean));return g}
+const box=(...ns)=>group('article','',...ns),row=(...ns)=>group('div','row22',...ns)
+const err=e('p','','alert22');err.role='alert'
+function fail(ex){err.textContent=({space:t('Không đủ dung lượng hoặc không thể gửi cho người nhận.','Not enough free space or recipient unavailable.'),incomplete:t('Tệp chưa hoàn tất. Vui lòng gửi lại.','Upload incomplete. Please retry.'),format:t('Kiểm tra định dạng hoặc dung lượng tệp.','Check file size and type.'),paused:t('Tính năng đang tạm dừng.','Temporarily paused.'),domain:t('Cần URL HTTPS hợp lệ, không kèm thông tin đăng nhập, tham số hoặc mã truy cập.','Use HTTPS without credentials, query or tokens.'),dns:t('Chưa thấy bản ghi TXT. Hãy thử lại sau khi DNS cập nhật.','TXT record not found. Retry after DNS propagation.'),billing:t('Đã đủ 100 nhà sáng tạo. Chưa mở thu phí.','All 100 founder places are taken. Billing remains off.'),one_slot:t('Bạn đã có gian hàng. Hãy chỉnh sửa tại Gian hàng & API.','You already have a listing. Edit it in Studio & API.'),changed:t('Dữ liệu đã thay đổi. Hãy tải lại trang.','Content changed. Reload the page.'),cookies:t('Cho phép cookie phân vùng để đăng nhập.','Allow partitioned cookies to sign in.'),expired:t('Phiên xác nhận đã hết hạn. Hãy tải lại trang.','Sign-in expired. Reload the page.'),NotAllowedError:t('Đã hủy hoặc hết thời gian. Hãy thử lại.','Cancelled or timed out. Try again.'),cannot_message:t('Hiện không thể gửi tin nhắn đến tài khoản này.','You cannot message this account right now.'),incorrect:t('Sai thông tin đăng nhập.','Incorrect credentials.'),profile:t('Cần hồ sơ công khai đầy đủ.','Complete and publish your profile.'),taken:t('Tên đã được dùng.','Username taken.'),rate:t('Vui lòng thử lại sau.','Try later.'),quota:t('Đã dự thi hoặc hết lượt tháng này.','Already entered or out of entries.'),duplicate:t('Đã ứng tuyển.','Already applied.')})[ex.message]||t('Kiểm tra dữ liệu và thử lại.','Check your input and try again.');err.scrollIntoView({block:'nearest'})}
+function btn(s,fn,c=''){let b=e('button',s,c);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn()}catch(ex){fail(ex)}finally{b.disabled=false}};return b}
+const api=window.vvApi
+const me=await api('me');window.vievotShell(me)
+document.querySelector('.vvfoot').append(a(t('Hợp tác','Partnerships'),'/partners'),a(t('Quyền riêng tư','Privacy'),'/privacy'),a(t('Khảo sát','Surveys'),'/surveys'))
+function title(s){document.title=s+' · VieVot';M.append(e('h1',s),err)}
+function gate(profile=true){
+ if(!me.handle){M.append(box(h(t('Tham gia VieVot','Join VieVot')),row(a(t('Đăng nhập','Sign in'),'/login','vvstart'),a(t('Tạo tài khoản','Create account'),'/register'))));return false}
+ if(profile&&!me.completion.ready){M.append(a(t('Hoàn thành và công khai hồ sơ →','Complete and publish profile →'),'/profile','vvstart'));return false}return true
+}
+const date=n=>new Date(n).toLocaleString(vi?'vi':'en',{dateStyle:'medium',timeStyle:'short'})
+function form(fields,s,fn){
+ const f=e('form')
+ for(const [key,label,type,n,value='',optional=false] of fields){
+ const l=e('label',label),i=e(type==='area'?'textarea':'input');if(type!=='area')i.type=type
+ i.name=key;i.required=!optional;if(n)i.maxLength=n
+ if(type==='checkbox')i.checked=!!value;else i.value=value
+ if(key==='handle'){i.pattern='[a-zA-Z0-9_]{3,28}';i.autocomplete='username'}
+ if(type==='password'){i.minLength=12;i.autocomplete=path==='/register'?'new-password':'current-password'}
+ l.append(i);f.append(l)
+ }
+ const b=e('button',s,'vvstart');f.append(b)
+ f.onsubmit=async ev=>{ev.preventDefault();if(b.disabled)return;b.disabled=true;err.textContent='';try{await fn(Object.fromEntries(new FormData(f)))}catch(ex){fail(ex)}finally{b.disabled=false}}
+ return f
+}
+const names={post:t('Bài viết','Posts'),product:t('Sản phẩm','Products'),job:t('Việc làm','Jobs'),contest:t('Cuộc thi','Contests')}
+const url=x=>({post:'/community?post=',product:'/products/?item=',contest:'/contests/?item=',job:'/jobs/?item='})[x.kind]+x.id
+const contact=(u,s=t('Nhắn tin','Message'))=>a(s,'/messages?to='+u,'vvstart')
+const author=x=>a('@'+x.handle,'/people/?slug='+x.handle)
+const desc=x=>box(row(e('small',x.category),author(x)),a(x.title,url(x),'name22'),p(x.body.slice(0,220)),x.deadline?e('small',t('Hạn ','Closes ')+date(x.deadline)):e('small','♡ '+x.likes))
+const grid=()=>{let x=e('div','','grid22');M.append(x);return x}
+const empty=()=>p(t('Chưa có nội dung ở mục này.','No entries here yet.'))
+const origin25='https://vievot-api.vieralab-com.workers.dev'
+const productHub='/products/?keys=1',newProduct='/products/?new=1'
+const cats={design:t('Thiết kế','Design'),tools:t('Công cụ','Tools'),ai:'AI',games:'Game',learn:t('Giáo dục','Education'),other:t('Khác','Other')}
+const tags={team:t('Tìm cộng sự','Collaborating'),sale:t('Đang bán','For sale'),fund:t('Gọi vốn','Fundraising')}
+const flags=x=>[x.demo?t('Có bản dùng thử','Live demo'):'',...(x.flags||'').split(',').map(k=>tags[k])].filter(Boolean).map(y=>e('span',y,'tag25'))
+const size25=b=>b<1000000?Math.ceil(b/1000)+' KB':(b/1000000).toFixed(1)+' MB'
+function cover25(x){
+ const art=group('div','art25 c'+Object.keys(cats).indexOf(x.category))
+ if(x.cover25)art.append(Object.assign(e('img'),{crossOrigin:'anonymous',src:origin25+'/api/art?id='+x.id,alt:x.title,loading:'lazy'}))
+ else art.append(e('strong',x.title.slice(0,2).toUpperCase()))
+ return art
+}
+function displays25(list){
+ const examples=[
+ ['design','Nếp · Type Studio','nep',t('Thử chữ trên nhãn cà phê','Preview lettering on a coffee label')],
+ ['tools','Sóng · Focus','song',t('Hẹn giờ tập trung ngay trong ô','Start a focus timer in this card')],
+ ['games','Orbit · 5s','orbit',t('Thử cảm giác thời gian của bạn','Test your sense of time')]]
+ for(const [cat,name,art,desc] of examples){
+ if(Q.has('cat')&&Q.get('cat')!==cat)continue
+ const node=box(),surface=group('div','art25 demo25'),description=e('small',desc)
+ const img=Object.assign(e('img'),{src:'/v25/'+art+'.svg',alt:name})
+ const start=btn(t('Dùng thử','Try here'),run,'chip25')
+ const together=row(e('span',t('Minh họa','Example'),'tag25'),start)
+ let stop,interval
+ function reset(){clearInterval(interval);surface.replaceChildren(img);stop?.remove();start.hidden=false;description.textContent=desc}
+ function run(){
+  start.hidden=true
+  stop=btn(t('Đóng','Close'),reset);together.append(stop)
+  const display=e('strong',name,'display25')
+  const pad=group('div','pad25 '+art,display)
+  if(cat==='design'){
+   display.textContent='Nếp'
+   const inp=e('input');inp.maxLength=16;inp.placeholder=t('Nhập tên thương hiệu','Enter a brand name')
+   inp.oninput=()=>display.textContent=inp.value.trim()||'Nếp'
+   pad.append(inp)
+  }else if(cat==='tools'){
+   const end=Date.now()+25*60*1000
+   const tick=()=>{const left=Math.max(0,Math.ceil((end-Date.now())/1000));display.textContent=[Math.floor(left/60),left%60].map(n=>String(n).padStart(2,'0')).join(':');if(!left)clearInterval(interval)}
+   tick();interval=setInterval(tick,500)
+   pad.append(e('span',t('Một phiên tập trung · 25 phút','Focus session · 25 minutes')))
+  }else{
+   display.textContent='5.00 s'
+   let at=0
+   const play=btn(t('Bắt đầu','Start'),()=>{
+    if(!at){at=performance.now();display.textContent='•••';play.textContent=t('Dừng sau 5 giây','Stop after 5 seconds')}
+    else{display.textContent=((performance.now()-at)/1000).toFixed(2)+' s';at=0;play.textContent=t('Chơi lại','Again')}
+   },'chip25')
+   pad.append(play)
+  }
+  surface.replaceChildren(pad)
+ }
+ reset()
+ node.classList.add('sample25')
+ node.append(surface,row(e('small',cats[cat]),together),h(name),description)
+ list.append(node)
+ }
+}
+
+function card25(x){
+ if(x.kind!=='product')return desc(x)
+ const card=box(),link=a('',url(x),'tile25')
+ link.append(cover25(x),row(e('small',cats[x.category]||x.category),e('small','♡ '+x.likes)),e('strong',x.title,'name22'),p(x.body.slice(0,115)))
+ card.append(link,author(x),row(...flags(x)));return card
+}
+function trial(demo,title,metric){
+ const holder=e('div','','trial25')
+ const run=()=>{
+  const frame=e('iframe')
+  frame.title=title;frame.sandbox='allow-scripts';frame.referrerPolicy='no-referrer'
+  frame.allow="camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; clipboard-read 'none'; clipboard-write 'none'"
+  frame.src=demo
+  const close=btn(t('Dừng','Stop'),()=>{holder.classList.remove('wide25');holder.replaceChildren(start)})
+  const expand=btn(t('Phóng to / Thu nhỏ','Expand / Shrink'),()=>holder.classList.toggle('wide25'))
+  holder.replaceChildren(row(e('strong',new URL(demo).hostname),expand,close),frame,e('small',t('Chỉ dùng dữ liệu thử. Không nhập mật khẩu hay thông tin thanh toán. Nếu khung trống, tác giả cần cho phép nhúng.','Use sample data only. Never enter credentials or payment details. A blank frame may mean embedding is blocked.')))
+  metric?.()
+ }
+ const start=btn(t('▷ Dùng thử ngay','▷ Try here'),run,'vvstart')
+ holder.append(start)
+ return holder
+}
+function selectable(label,items,current){
+ const s=e('select')
+ for(const [k,v] of Object.entries(items)){const opt=e('option',v);opt.value=k;s.append(opt)}
+ s.value=current;return [group('label','',document.createTextNode(label),s),s]
+}
+function checkbox(label,checked){
+ const i=e('input');i.type='checkbox';i.checked=!!checked
+ return [group('label','check25',i,document.createTextNode(label)),i]
+}
+function secret25(panel,v){
+ const input=e('input');input.type='password';input.readOnly=true;input.value=v
+ const tmp=box(h(t('Chỉ hiện lần này','Shown once')),p(t('Lưu trong kho bí mật trên máy chủ. Không đặt trong mã giao diện hay URL.','Keep in a server secret store. Never put it in client code or a URL.')),input)
+ tmp.append(row(btn(t('Sao chép','Copy'),async()=>{await navigator.clipboard.writeText(input.value);tmp.querySelector('h2').textContent=t('Đã sao chép','Copied')}),btn(t('Xem / Ẩn','Show / Hide'),()=>{input.type=input.type==='password'?'text':'password'}),btn(t('Đã lưu','Done'),()=>location.reload())))
+ panel.replaceChildren(tmp)
+ window.addEventListener('pagehide',()=>{input.value='';tmp.remove()},{once:true})
+}
+async function coverFile(file){
+ if(!file?.size)return
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10000000)throw Error('format')
+ const im=await createImageBitmap(file),c=e('canvas')
+ const scale=Math.min(1,1000/Math.max(im.width,im.height))
+ c.width=Math.max(1,im.width*scale);c.height=Math.max(1,im.height*scale)
+ c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.close()
+ for(const q of [.82,.68,.45,.25]){
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q))
+  if(b&&b.size<=140000)return b
+ }
+ throw Error('format')
+}
+function editor(x={}){
+ const [category,select]=selectable(t('Danh mục','Category'),cats,x.category||'tools')
+ const [days,term]=selectable(t('Thời hạn miễn phí','Free term'),{7:t('7 ngày','7 days'),30:t('30 ngày','30 days')},String(x.days||30))
+ const [renew,automatic]=checkbox(t('Tự gia hạn miễn phí','Auto-renew for free'),x.renew)
+ const [pause,paused]=checkbox(t('Tạm ẩn gian hàng','Pause listing'),x.paused)
+ const choices=Object.entries(tags).map(([k,v])=>[k,...checkbox(v,(x.flags||'').split(',').includes(k))])
+ const picture=e('input');picture.type='file';picture.accept='image/png,image/jpeg,image/webp'
+ const preview=e('div')
+ const form25=form([['title',t('Tên sản phẩm','Product name'),'text',90,x.title],['summary',t('Mô tả','Description'),'area',2000,x.summary],['version',t('Phiên bản','Version'),'text',24,x.version||'1.0'],['embed_url',t('Đường dẫn dùng thử HTTPS · tùy chọn','HTTPS demo URL · optional'),'url',1200,x.embed_url||'',true]],x.entry?t('Lưu thay đổi','Save changes'):t('Đăng sản phẩm','Publish product'),async d=>{
+  const image=await coverFile(picture.files[0])
+  const info={...d,flags:choices.filter(a=>a[2].checked).map(a=>a[0]),category:select.value,renew:automatic.checked,days:Number(term.value)}
+  const product=x.entry?await api('studio',{op:'save',id:x.entry,rev:x.rev,paused:paused.checked,...info}):await api('entry',{...info,body:d.summary,kind:'product'})
+  if(image)try{await window.vvBinary('cover?id='+(x.entry||product.id),image,'image/jpeg')}catch{location.href=productHub+'&cover=retry';return}
+  location.href=productHub
+ })
+ const check=btn(t('Xem thử trong ô','Preview in card'),()=>{
+  const u=new URL(form25.elements.embed_url.value)
+  if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||u.hostname==='vievot.com'||u.port||!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(u.hostname))throw Error('domain')
+  preview.replaceChildren(trial(u.href,u.hostname))
+ })
+ const submit=form25.querySelector('button')
+ submit.before(check,preview,category,row(...choices.map(a=>a[1])),group('label','',document.createTextNode(t('Ảnh bìa · JPG, PNG, WebP','Cover · JPG, PNG, WebP')),picture),days,renew)
+ if(x.entry)submit.before(pause)
+ return form25
+}
+function slotPanel(x){
+ const panel=box(row(e('small',cats[x.category]),e('small','v'+x.version)),h(x.title),row(...flags({...x,demo:x.ready})))
+ const expired=!x.renew&&x.until<=Date.now()
+ panel.append(p((x.paused?t('Tạm ẩn','Paused'):expired?t('Hết hạn','Expired'):x.renew?t('Tự gia hạn','Auto-renew'):t('Đến ngày','Until'))+' · '+date(x.until)),p(x.opens+t(' lượt thử từ thành viên · ',' member trials · ')+x.contacts+t(' lượt bấm liên hệ',' contact clicks')))
+ const call=(op,d={})=>api('studio',{id:x.entry,op,...d})
+ const edit=e('details');edit.append(e('summary',t('Chỉnh sửa sản phẩm','Edit product')),editor(x),btn(t('Gỡ ảnh bìa','Remove cover'),async()=>{if(confirm(t('Gỡ ảnh bìa?','Remove cover?'))){await api('studio',{id:x.entry,op:'remove-cover'});location.reload()}}))
+ panel.append(row(a(t('Mở sản phẩm','View product'),'/products/?item='+x.entry),btn(t('Gia hạn 30 ngày miễn phí','Renew free for 30 days'),async()=>{await call('renew',{days:30,renew:!!x.renew});location.reload()})),edit)
+ if(x.embed_url&&!x.ready){
+  panel.append(h(t('Xác minh tên miền','Verify domain')),p(t('Thêm bản ghi TXT tại','Create a TXT record at')+' _vievot.'+new URL(x.embed_url).hostname),e('code','vievot='+x.entry),btn(t('Xác minh và bật dùng thử','Verify and enable demo'),async()=>{await call('verify');location.reload()}))
+ }
+ const keys=e('div','','keys25'),base=origin25+'/v1/slots/'+x.entry
+ keys.append(row(btn(x.hasKey?t('Đổi khóa','Rotate key'):t('Tạo khóa API','Create API key'),async()=>{
+  if(x.hasKey&&!confirm(t('Vô hiệu hóa khóa trước?','Invalidate the existing key?')))return
+  secret25(keys,(await call('key')).key)
+ },'vvstart'),x.hasKey&&btn(t('Thu hồi khóa','Revoke key'),async()=>{if(confirm(t('Thu hồi khóa này?','Revoke this key?'))){await call('revoke');location.reload()}})))
+ panel.append(h(t('API của gian hàng','Listing API')),p(t('Dùng trên máy chủ. Mỗi khóa chỉ cập nhật một gian hàng. Đổi tên miền sẽ thu hồi khóa.','Server use only. One key updates one listing. A domain change revokes the key.')),e('code','GET '+base+'\nPUT '+base+'/demo\nAuthorization: Bearer <SLOT_KEY>\nContent-Type: application/json\n'+JSON.stringify({version:x.version,rev:x.rev,paused:false})),keys)
+ return panel
+}
+async function publishing(panel){
+ const org=await api('publisher')
+ if(!org.allowed)return
+ const secret=e('div')
+ secret.append(row(btn(t('Cấp hoặc đổi khóa đăng tin','Issue or rotate publisher key'),async()=>{
+ if(confirm(t('Thay khóa đăng tin trước đây?','Replace publisher key?')))secret25(secret,(await api('publisher',{op:'key'})).key)
+ }),btn(t('Thu hồi','Revoke'),async()=>{if(confirm(t('Thu hồi khóa?','Revoke key?'))){await api('publisher',{op:'revoke'});location.reload()}})))
+ panel.append(box(h(t('Đồng bộ tin từ tổ chức','Organization publishing')),p(t('Chỉ đăng việc hoặc cuộc thi bạn được quyền tổ chức. VieVot nhận hồ sơ tại Việc của tôi và bài thi ngay dưới cuộc thi. Khóa này không đọc được hồ sơ.','Only publish authorized opportunities. View applications under My work and videos inside each contest. This key cannot read applications.')),e('code','PUT '+origin25+'/v1/opportunities/<EXTERNAL_ID>\nAuthorization: Bearer <ORG_KEY>\nContent-Type: application/json\n'+JSON.stringify({kind:'job',title:'…',body:'…',category:'Web',deadline:Date.now()+604800000,accept_on_vievot:true})),p(t('Dùng job hoặc contest. Hạn nộp tính bằng mili giây Unix. Đóng tin bằng cùng mã và nội dung','Use job or contest. Deadline is in Unix milliseconds. Close with the same ID and body')),e('code','{"close":true,"accept_on_vievot":true}'),secret))
+}
+if(path==='/products/'&&(Q.has('keys')||Q.has('new'))||path==='/publish'&&Q.get('kind')==='product'){
+ const isNew=!Q.has('keys')
+ title(isNew?t('Đăng sản phẩm','Add a product'):t('Gian hàng & API','Studio & API'))
+ if(!gate(isNew))return
+ const data=await api('studio')
+ M.append(row(a(t('Sản phẩm','Products'),'/products/'),a(isNew?t('Quản lý gian hàng','Manage listings'):t('Đăng sản phẩm','New product'),isNew?productHub:newProduct,'vvstart')),p(t('100 nhà sáng tạo đầu tiên được một gian miễn phí. Chưa thu phí.','One free listing for each of the first 100 creators. Billing is off.')))
+ if(Q.get('cover'))M.append(p(t('Đã lưu sản phẩm. Vui lòng tải lại ảnh bìa.','Product saved. Please retry the cover.')))
+ if(isNew)M.append(box(editor()))
+ else{
+  data.slots.forEach(x=>M.append(slotPanel(x)))
+  if(!data.slots.length)M.append(box(h(t('Chưa có gian hàng','No listing yet')),p(t('Đăng một sản phẩm để nhận khóa API riêng.','Add a product to create its API key.')),a(t('Tạo gian hàng','Create a listing'),newProduct,'vvstart')))
+  await publishing(M)
+ }
+ return
+}
+
+if(path==='/admin'){
+ title(t('Quản trị VieVot','VieVot admin'))
+ if(!gate(false))return
+ if(!me.admin)return M.append(box(h(t('Tài khoản không có quyền quản trị','Administrator access required')),p(t('Đăng nhập lại bằng tài khoản Google quản trị của Viera.','Sign in again with the designated Viera Google account.'))))
+ const data=await api('office'),cfg=data.config,stats=data.stats
+ const board=grid()
+ for(const [k,v] of Object.entries({members:t('Thành viên','Members'),jobs:t('Việc còn hạn','Open jobs'),contests:t('Cuộc thi','Contests'),founders:t('Gian miễn phí','Free listings'),bytes:t('Tệp và dung lượng giữ chỗ','File reservations')}))board.append(box(e('small',v),h(k==='bytes'?size25(stats[k]):String(stats[k]))))
+ M.append(row(...Object.keys(names).map(k=>a('+ '+names[k],'/publish/?kind='+k,'vvstart')),a(t('Gian hàng & API','Studio & API'),productHub)))
+ const save=async d=>{await api('office',d);location.reload()}
+ const opts=Object.entries({jobs:t('Đăng việc','Post jobs'),contests:t('Mở cuộc thi','Host contests'),products:t('Đăng sản phẩm','Add products'),uploads:t('Gửi tệp','File sharing')}).map(([k,v])=>[k,...checkbox(v,cfg[k])])
+ const panel=form([['notice',t('Thông báo toàn trang','Announcement'),'area',350,cfg.notice,true]],t('Lưu cài đặt','Save settings'),d=>save({...d,op:'settings',rev:cfg.rev,...Object.fromEntries(opts.map(([k,,i])=>[k,i.checked]))}))
+ panel.querySelector('button').before(row(...opts.map(item=>item[1])))
+ M.append(box(h(t('Cài đặt cộng đồng','Community settings')),panel))
+ const org=form([['handle',t('Tên tài khoản Google đã công khai hồ sơ','Public Google account handle'),'text',28]],t('Cho phép đồng bộ tin','Enable publishing'),async d=>{if(confirm(t('Cho phép đăng việc và cuộc thi qua API?','Allow publishing through the API?'))){await api('publisher',{...d,op:'approve'});location.reload()}})
+ org.append(btn(t('Dừng quyền đồng bộ','Suspend publishing'),async()=>{if(confirm(t('Thu hồi quyền đăng tin tự động?','Suspend automatic publishing?'))){await api('publisher',{handle:org.elements.handle.value,op:'suspend'});location.reload()}}))
+ M.append(box(h(t('Tổ chức đăng tin','Publishers')),org))
+ await publishing(M)
+ M.append(h(t('Kiểm duyệt nội dung','Moderation')))
+ for(const item of data.recent){
+ const closed=item.closed===2
+ M.append(box(e('small','@'+item.handle+' · '+item.kind+' · '+item.reports+t(' báo cáo',' reports')),h(item.title||t('Bình luận','Comment')),p(item.body),...JSON.parse(item.reasonsJson||'[]').map(v=>p('⚑ '+v)),row(btn(closed?t('Hiện lại','Restore'):t('Ẩn nội dung','Hide'),async()=>{if(confirm(t('Xác nhận thay đổi hiển thị?','Confirm visibility change?')))await save({op:closed?'restore':'hide',id:item.id})}),item.reports&&btn(t('Đánh dấu đã xử lý','Resolve reports'),()=>save({op:'resolve',id:item.id})))))
+ }
+ if(!data.recent.length)M.append(empty())
+ M.append(h(t('Nhật ký quản trị','Admin activity')),...data.log.map(x=>p(date(x.at)+' · '+x.op+' '+x.target)))
+ return
+}
+const mb25=512000
+function upload25(target){
+ let file,busy=false,cancelled=false
+ const input=e('input');input.type='file';input.accept='.jpeg,.jpg,.png,.webp,.pdf,.mp4,.webm,.docx,.xlsx,.pptx,.txt,.md,.zip,.json,.csv'
+ const info=e('small'),label=group('label','drop25',e('strong',t('＋ Chọn hoặc thả tệp vào đây','＋ Choose or drop a file')),input,info)
+ const bar=e('progress');bar.hidden=true;bar.max=1
+ const status=e('small');status.role='status'
+ const hints=api('files')
+ hints.then(x=>{info.textContent=x.enabled?t('Tối đa 100 MB/tệp · 120 MB/người · Lưu '+x.days+' ngày','100 MB/file · 120 MB/person · Kept for '+x.days+' days'):t('Đang tạm dừng tải tệp','Uploads paused')}).catch(fail)
+ const choose=f=>{if(!busy){file=f;status.textContent=f?f.name+' · '+size25(f.size):''}}
+ input.onchange=()=>choose(input.files[0])
+ label.ondragover=event=>{event.preventDefault();label.classList.add('over25')}
+ label.ondragleave=()=>label.classList.remove('over25')
+ label.ondrop=event=>{event.preventDefault();label.classList.remove('over25');input.value='';choose(event.dataTransfer.files[0])}
+ const panel=form([['body',t('Nội dung','Message'),'area',2000,'',true]],t('Gửi','Send'),async d=>{
+  if(!file){if(!d.body.trim())throw Error('invalid');await api('message',{...d,target});location.reload();return}
+  const quota=await hints
+  if(!quota.enabled)throw Error('paused')
+  if(file.size>quota.max||!file.size)throw Error('format')
+  busy=true;input.disabled=true;cancelled=false;cancel.hidden=false;let pending
+  try{
+   const r=await api('files',{op:'start',name:file.name,bytes:file.size,target})
+   pending=r.id;bar.hidden=false;bar.value=0
+   for(let i=0;i*r.part<file.size;i++){
+    if(cancelled)throw Error('cancelled')
+    const payload=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(file.slice(i*r.part,(i+1)*r.part))})
+    await window.vvBinary('piece?id='+r.id+'&part='+i,payload)
+    bar.value=Math.min(1,(i+1)*r.part/file.size)
+   }
+   if(cancelled)throw Error('cancelled')
+   cancel.hidden=true
+   await api('files',{op:'finish',id:r.id,body:d.body})
+   location.reload()
+  }catch(ex){if(pending)await api('files',{op:'abort',id:pending}).catch(()=>{});if(!cancelled)throw ex;status.textContent=t('Đã hủy','Cancelled')}finally{input.disabled=false;busy=false;bar.hidden=true;cancel.hidden=true}
+ })
+ const cancel=btn(t('Hủy gửi tệp','Cancel upload'),()=>{cancelled=true});cancel.hidden=true
+ panel.classList.add('compose25');panel.querySelector('button').before(label,status,bar,cancel)
+ return panel
+}
+function bubble25(m){
+ const block=box(row(contact(m.handle,(m.mine?'→ ':'← ')+'@'+m.handle),e('small',date(m.created))),m.body&&p(m.body))
+ block.classList.add(m.mine?'out25':'in25')
+ if(m.fileState==null)return block
+ if(m.fileState!==1||m.fileExpiry<=Date.now()){block.append(e('small',t('Tệp đã hết hạn','Attachment expired')));return block}
+ const download=btn('↓ '+m.filename+' · '+size25(m.bytes),async()=>{
+  const chunks=[]
+  try{
+   for(let i=0;i*mb25<m.bytes;i++){
+    download.textContent=Math.floor(i*mb25*100/m.bytes)+'%'
+    const data=new TextDecoder().decode(await window.vvBinary('piece?id='+m.id+'&part='+i))
+    chunks.push(Uint8Array.fromBase64?Uint8Array.fromBase64(data):Uint8Array.from(atob(data),v=>v.charCodeAt(0)))
+   }
+   const b=new Blob(chunks,{type:'application/octet-stream'})
+   if(b.size!==m.bytes)throw Error()
+   const link=a('',URL.createObjectURL(b));link.download=m.filename;link.click()
+   setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  }finally{download.textContent='↓ '+m.filename+' · '+size25(m.bytes)}
+ },'download25')
+ block.append(download,e('small',(m.fileExpiry-Date.now()<259200000?'⚠ ':'')+t('Tải trước ','Download by ')+date(m.fileExpiry)))
+ return block
+}
+
+if(path==='/login'||path==='/register'){
+ const reg=path==='/register',s=reg?t('Tạo tài khoản','Create account'):t('Đăng nhập','Sign in');title(s)
+ if(me.handle)return M.append(a('@'+me.handle,'/profile'))
+const googleArea=e('div'),help=p(t('Đang tải Google…','Loading Google…'))
+ const finish=async(flow,credential)=>{
+  await api('auth/finish',{flow,credential})
+  location.replace('/profile/')
+ }
+ const pass=async d=>{
+  const flow=reg?'register':'login',opts=await api('auth/begin',{flow,...d})
+  const key=reg?await navigator.credentials.create({publicKey:PublicKeyCredential.parseCreationOptionsFromJSON(opts)}):await navigator.credentials.get({publicKey:PublicKeyCredential.parseRequestOptionsFromJSON(opts)})
+  await finish(flow,key.toJSON())
+ }
+ const supports=window.PublicKeyCredential?.parseCreationOptionsFromJSON&&window.PublicKeyCredential?.parseRequestOptionsFromJSON
+ const fallback=supports?form(reg?[['handle',t('Tên đăng nhập · 3–28 ký tự a–z, 0–9, _','Username · 3–28 characters a–z, 0–9, _'),'text',28]]:[],reg?t('Tạo khóa truy cập','Create a passkey'):t('Dùng khóa truy cập','Sign in with a passkey'),pass):p(t('Cập nhật trình duyệt để dùng khóa truy cập.','Update your browser to use passkeys.'))
+ const panel=box(h(t('Tiếp tục với Google','Continue with Google')),googleArea,help,e('hr'),h(t('Khóa truy cập thiết bị','Device passkey')),fallback,a(reg?t('Đã có khóa? Đăng nhập','Already have a passkey? Sign in'):t('Tạo tài khoản bằng khóa truy cập','Create an account with a passkey'),reg?'/login/':'/register/'),p(t('Chọn cùng cách đăng nhập mỗi lần. Tài khoản Google và tài khoản dùng khóa truy cập được tạo riêng. Hãy lưu khóa trong trình quản lý có đồng bộ để dùng trên thiết bị khác.','Use the same method each time. Google and passkeys create separate accounts. Save your passkey in a synced manager to use it across devices.')),a(t('Quyền riêng tư','Privacy'),'/privacy/'))
+ panel.classList.add('login24');M.append(panel)
+ const script=e('script');script.src='https://accounts.google.com/gsi/client'
+ const unavailable=()=>{help.textContent=t('Không tải được Google. Hãy tải lại trang hoặc dùng khóa truy cập.','Google is unavailable. Reload or use your passkey.')}
+ script.onerror=unavailable
+ script.onload=async()=>{
+  try{
+   const g=await api('auth/begin',{flow:'google'})
+   google.accounts.id.initialize({client_id:g.audience,nonce:g.challenge,auto_select:false,callback:r=>finish('google',r.credential).catch(fail)})
+   google.accounts.id.renderButton(googleArea,{theme:'outline',size:'large',type:'standard',text:'continue_with',locale:vi?'vi':'en'})
+   help.textContent=t('Lần đầu đăng nhập sẽ tạo hồ sơ riêng trên VieVot.','Your first sign-in creates a private VieVot profile.')
+  }catch{unavailable()}
+ }
+ document.head.append(script)
+ return
+
+}
+if(path==='/profile'){
+ title(t('Hồ sơ của tôi','My profile'));if(!gate(false))return
+ if(me.photo)M.append(Object.assign(e('img'),{src:me.photo,alt:me.name,width:64,height:64,referrerPolicy:'no-referrer'}))
+ M.append(box(h('@'+me.handle),form([['name',t('Tên hiển thị','Display name'),'text',65,me.name],['skills',t('Kỹ năng','Skills'),'text',200,me.skills],['about',t('Giới thiệu','About'),'area',800,me.about],['visible',t('Công khai hồ sơ và các bài đã đăng','Make profile and posts public'),'checkbox',0,me.visible,true]],t('Lưu hồ sơ','Save profile'),async d=>{await api('profile',{...d,visible:!!d.visible});location.href=d.visible?'/people/?slug='+me.handle:'/profile?saved=1'}),Q.has('saved')&&p(t('Đã lưu hồ sơ riêng tư.','Private profile saved.'))));return
+}
+if(path==='/surveys'||path==='/hub'&&Q.get('tab')==='survey'){
+ title(t('Khảo sát','Surveys'));if(!gate(false))return
+ const summary=box(p(t('Đang kiểm tra…','Checking…'))),list=grid()
+ list.before(summary,box(h(t('Chưa mở nhận thưởng','Rewards are not open yet')),p(t('Danh sách xem trước. VieVot đang xác minh khả năng trả lời khảo sát và nhận tiền tại đây. Chưa thể bắt đầu.','Preview only. VieVot is checking on-site completion and payouts. No surveys are open for participation yet.')),a(t('Cách dùng dữ liệu vị trí','How location is used'),'/privacy')))
+ let busy=false,more=10,last=0
+ async function refresh(){
+ if(document.hidden||busy||Date.now()-last<30000)return
+ busy=true
+ try{const x=await api('surveys');last=Date.now()
+ const region=x.country?new Intl.DisplayNames([vi?'vi':'en'],{type:'region'}).of(x.country):''
+ const info={desktop:t('Máy tính','Desktop'),mobile:t('Điện thoại','Mobile'),tablet:t('Máy tính bảng','Tablet')}[x.device]
+ summary.replaceChildren(e('small',[region,info].filter(Boolean).join(' · ')));list.replaceChildren()
+ if(!x.items){summary.append(p(x.state==='unsupported'?t('Chưa xác định được khu vực được hỗ trợ.','No supported region detected.'):t('Chưa lấy được danh sách. Hệ thống sẽ thử lại.','Unavailable. VieVot will retry.')));return}
+ summary.append(h(x.items.length+(x.capped?t(' khảo sát trong lần cập nhật này',' surveys in this update'):t(' khảo sát được tìm thấy',' surveys found'))),p((x.state==='stale'?t('Dữ liệu trước đó','Last available data'):t('Cập nhật','Updated'))+' · '+date(x.at)+' · RevOpinion'),p(t('Tự làm mới theo quốc gia kết nối và thiết bị mỗi 15 phút khi mở trang.','Refreshes every 15 minutes while open, by network country and device.')))
+ function paint(){
+ list.replaceChildren(...x.items.slice(0,more).map(i=>box(e('small','RevOpinion'),h(t('Khảo sát #','Survey #')+i.id),i.minutes?p(i.minutes+t(' phút',' min')):null)))
+ if(x.items.length>more)list.append(btn(t('Xem thêm','Show more'),()=>{more+=10;paint()}))
+ }
+ paint()
+ }catch(ex){summary.replaceChildren(p(t('Không thể cập nhật danh sách.','Unable to refresh.')));list.replaceChildren();if(ex.message==='login')location.replace('/login')}
+ finally{busy=false}
+ }
+ await refresh();setInterval(refresh,60000);document.addEventListener('visibilitychange',refresh);return
+}
+
+const pageOffset=/^\d{1,6}$/.test(Q.get('offset'))?Number(Q.get('offset')):0
+function pages(n,count,cls=''){ 
+ const at=k=>{const qs=new URLSearchParams(Q);qs.set('offset',k);return path+'?'+qs}
+ if(pageOffset||count===n){const links=row(pageOffset&&a(t('← Trang trước','← Previous'),at(Math.max(pageOffset-n,0))),count===n&&a(t('Trang tiếp →','Next →'),at(pageOffset+n)));if(cls)links.classList.add(cls);M.append(links)}
+}
+if(path==='/people'||path.startsWith('/u/')){
+ const slug=(Q.get('slug')||'').slice(0,28);title(slug?'@'+slug:t('Thành viên','People'))
+ const d=await api('people?slug='+encodeURIComponent(slug)+'&offset='+(slug?0:pageOffset));let list=grid()
+ for(const x of d.items){
+ const follow=btn(x.following?t('Đang theo dõi','Following'):t('Theo dõi','Follow'),async()=>{await api('follow',{target:x.id,on:!x.following});location.reload()})
+ list.append(box(author(x),h(x.name),e('strong',x.title),p(x.about),x.id===me.id?a(t('Chỉnh sửa hồ sơ','Edit profile'),'/profile'):me.handle?row(follow,contact(x.handle)):a(t('Đăng nhập để liên hệ','Sign in to contact'),'/login')))
+ }
+ if(!d.items.length)list.append(empty());if(!slug)pages(100,d.items.length);return
+}
+if(path==='/messages'){
+ title(t('Tin nhắn','Messages'));if(!gate(false))return
+ const to=(Q.get('to')||'').toLowerCase()
+ if(to&&!/^[a-z0-9_]{3,28}$/.test(to))return M.append(empty())
+ const peer=to?(await api('people?slug='+encodeURIComponent(to))).items[0]:null
+ const conversation=e('div');M.append(conversation)
+ let previous=null
+ function compose(x){
+  if(!to||previous===x.blocked)return
+  previous=x.blocked
+  const target=peer?.id||x.items[0]?.peer
+  conversation.replaceChildren()
+  if(!target||target===me.id)return
+  const mute=btn(x.blocked?t('Bỏ chặn tin nhắn','Unblock messages'):t('Chặn tin nhắn','Block messages'),async()=>{
+   await api('message-preference',{target,block:!x.blocked});location.reload()
+  })
+  const panel=box(row(h('@'+to),mute));conversation.append(panel)
+  if(!x.blocked&&peer&&gate())panel.append(upload25(target))
+
+ }
+ const msgs=e('div','','stream25');M.append(msgs)
+ const read=async()=>{if(document.hidden)return;const x=await api('messages?'+new URLSearchParams({to,offset:pageOffset}));compose(x);msgs.replaceChildren(...x.items.map(bubble25));if(!msgs.childElementCount)msgs.append(empty());M.querySelector('.msgNav')?.remove();pages(150,x.items.length,'msgNav')}
+ await read();setInterval(()=>read().catch(()=>msgs.replaceChildren()),60000);return
+}
+if(path==='/desk'){
+ title(t('Việc của tôi','My work'));if(!gate(false))return
+ M.append(row(a(t('Việc đã đăng','My listings'),'/jobs?mine=1'),a(t('Cuộc thi của tôi','My contests'),'/contests?mine=1')))
+ const d=await api('desk');for(const x of d.items)M.append(box(e('small',x.mine?t('Đã ứng tuyển','Applied'):t('Hồ sơ ứng tuyển','Application')),a(x.title,'/jobs/?item='+x.id,'name22'),p(x.body),contact(x.handle,'@'+x.handle)))
+ if(!d.items.length)M.append(empty());return
+}
+if(path==='/publish'||path==='/products/'&&Q.has('new')){
+ const kind=path==='/products/'?'product':Object.hasOwn(names,Q.get('kind'))?Q.get('kind'):'job'
+ title(t('Đăng trên VieVot','Publish on VieVot'));if(!gate())return
+ const parent=Q.get('parent')||'',timed=['contest','job'].includes(kind)
+ M.append(row(...Object.keys(names).map(k=>a(names[k],'/publish?kind='+k,kind===k?'vvstart':''))))
+ const fields=[['title',t('Tiêu đề','Title'),'text',90],['category',t('Danh mục','Category'),'text',48],['body',timed?t('Yêu cầu, ngân sách hoặc giải thưởng, cách bàn giao','Requirements, budget or prize, delivery terms'):t('Mô tả, nhu cầu hợp tác','Description and collaboration goals'),'area',2000]]
+ if(timed)fields.push(['deadline',t('Hạn chót theo giờ của bạn','Deadline in local time'),'datetime-local'])
+ fields.push(['video',t('Video YouTube','YouTube video')+(parent?'':t(' · tùy chọn',' · optional')),'url',400,'',!parent])
+ M.append(box(h(names[kind]),p(t('Nội dung sẽ hiển thị công khai. VieVot chưa xử lý tiền công hay giải thưởng.','This will be public. VieVot does not handle payments or prize money yet.')),form(fields,t('Đăng công khai','Publish'),async d=>{
+ if(d.video){const u=new URL(d.video);if(u.protocol!=='https:'||!['youtu.be','www.youtube.com','youtube.com','m.youtube.com'].includes(u.hostname))throw Error();d.video=u.hostname==='youtu.be'?u.pathname.slice(1):u.searchParams.get('v')||u.pathname.split('/shorts/')[1];if(!d.video)throw Error()}
+ if(timed)d.deadline=new Date(d.deadline).getTime()
+ const r=await api('entry',{...d,kind,parent});location.href=url({...r,kind})
+ })));return
+}
+if(path==='/privacy'||path==='/partners'||path==='/security'){
+ if(path==='/security'){
+  title(t('Bảo mật','Security'));if(!gate(false))return
+  const status=p('');status.role='status'
+  const panel=btn(t('Đăng xuất các phiên khác','Sign out other sessions'),async()=>{
+   if(!confirm(t('Giữ phiên này và đăng xuất các thiết bị khác?','Keep this session and sign out other devices?')))return
+   await api('security',{confirm:true})
+   status.textContent=t('Chỉ còn phiên đăng nhập này.','All other sessions signed out.')
+  })
+  M.append(box(h('@'+me.handle),panel,status));return
+ }
+ const privacy=path==='/privacy'
+ title(privacy?t('Quyền riêng tư','Privacy'):t('Hợp tác cùng VieVot','Partner with VieVot'))
+ M.append(box(...(privacy?[
+ p(t('Tệp tin nhắn chỉ hai bên tải được. Free lưu 7 ngày, Pro lưu 30 ngày. Nội dung chat giữ lại sau khi tệp hết hạn. Chỉ mở tệp từ người bạn tin tưởng. Bản dùng thử kết nối máy chủ tác giả khi bấm mở.','Message files are available only to participants for 7 days on Free or 30 days on Pro. Chat text remains. Only open trusted files. Demos connect to the creator’s host on demand.')),
+ p(t('Đăng nhập Google sẽ điền tên và ảnh vào hồ sơ riêng. VieVot lưu mã nhận dạng Google đã băm, không lưu mật khẩu Google. Với khóa truy cập, thiết bị giữ khóa riêng. Trang web tĩnh được phân phối qua GitHub Pages.','Google sign-in fills your private profile with your name and picture. VieVot stores a hashed Google identifier and never stores Google passwords. Your authenticator holds your private passkey. GitHub Pages delivers the static site.')),
+ p(t('VieVot dùng cookie đăng nhập trong 7 ngày. Bạn có thể ẩn hồ sơ và gỡ bài. Bài đăng và bình luận là công khai. Không đưa thông tin nhạy cảm vào bài đăng.','Sign-in cookies last 7 days. You can hide your profile and remove your posts. Posts and comments are public. Keep sensitive data out of posts.')),
+ p(t('Cloudflare lưu tài khoản, tin nhắn và hồ sơ ứng tuyển. Tin nhắn dành cho hai bên, hồ sơ ứng tuyển dành cho người nộp và chủ tin. Không có mã hóa đầu cuối. Liên hệ để yêu cầu xóa dữ liệu hoặc báo cáo vi phạm.','Cloudflare stores accounts, messages and applications. Messages are for participants, applications for the applicant and listing owner. There is no end-to-end encryption. Contact us for deletion or abuse reports.')),
+ p(t('Trang khảo sát dùng quốc gia kết nối do Cloudflare cung cấp. VieVot chỉ gửi mã quốc gia và loại thiết bị tới RevOpinion để lấy danh sách. Video chỉ kết nối YouTube khi bạn nhấn phát.','Surveys use the network country supplied by Cloudflare. Only the country code and device class are sent to RevOpinion for listings. YouTube connects when you play a video.'))]:[p(t('Tổ chức cuộc thi, tìm cộng sự hoặc giới thiệu sản phẩm. Gửi mục tiêu, phạm vi, thời gian dự kiến và ngân sách để chúng tôi cùng trao đổi.','Organize a challenge, find collaborators or showcase your product. Tell us your goals, scope, dates and budget.'))]),a('vieralab.com@gmail.com','mailto:vieralab.com@gmail.com')));return
+}
+
+const kind=path==='/products/'?'product':path.startsWith('/contests')||Q.get('tab')==='contest'?'contest':path==='/community'?'post':'job'
+const item=path.split('/')[2]||Q.get('item')||Q.get('post')||''
+title(names[kind])
+const qs=new URLSearchParams({kind,item,offset:item?0:pageOffset});for(const k of ['mine','following'])if(Q.has(k)&&me.handle)qs.set(k,'1')
+if(kind==='product'&&!item&&Q.get('cat'))qs.set('cat',Q.get('cat'))
+if(!item&&Q.get('q'))qs.set('q',Q.get('q').slice(0,100))
+const data=await api('feed?'+qs)
+if(!item){
+ if(kind==='product'){
+  const top=row(a(t('Gian hàng & API','Studio & API'),productHub),me.handle&&a(t('Của tôi','My products'),'/products/?mine=1'),a('+ '+t('Đăng sản phẩm','Add product'),newProduct,'vvstart'))
+  M.querySelector('h1').classList.add('studioTitle25')
+  M.querySelector('h1').after(top)
+  M.append(row(...Object.entries({all:t('Tất cả','All'),...cats}).map(([k,v])=>a(v,k==='all'?'/products/':'/products/?cat='+k,(Q.get('cat')||'all')===k?'chip25 active25':'chip25'))))
+ }
+ if(kind==='contest'||kind==='job')M.append(p(kind==='job'?t('Ứng tuyển và trao đổi trực tiếp với người đăng.','Apply and message the publisher here.'):t('Nộp video và xem các bài dự thi ngay trong từng cuộc thi.','Submit videos and view entries inside each contest.')))
+ const q=e('input');q.type='search';q.maxLength=100;q.value=(Q.get('q')||'').slice(0,100);q.placeholder=t('Tìm theo tên, danh mục…','Search by name or category…')
+ M.append(kind==='product'?document.createDocumentFragment():row(a(kind==='product'?t('Đăng sản phẩm','Add a product'):t('Đăng mới','Create'),kind==='product'?newProduct:'/publish?kind='+kind,'vvstart'),kind==='job'&&a(t('Khảo sát →','Surveys →'),'/surveys'),kind!=='product'&&me.handle&&a(t('Của tôi','Mine'),path+'?mine=1'),kind!=='product'&&a(t('Tất cả','All'),path)),q)
+ let list=grid()
+ const search=e('form');search.className='row22 search25';q.before(search)
+ const go=e('button',t('Tìm kiếm','Search'),'vvstart')
+ search.append(q,go);search.onsubmit=ev=>{
+  ev.preventDefault();const query=new URLSearchParams(Q);query.delete('offset')
+  if(q.value.trim())query.set('q',q.value.trim());else query.delete('q')
+  location.assign(path+'?'+query)
+ }
+ list.replaceChildren(...data.items.map(card25))
+ if(!data.items.length&&kind==='product'&&!Q.has('mine')&&!Q.has('q'))displays25(list)
+ if(!list.childElementCount){
+ const copy=kind==='job'?t('Chưa có việc đang nhận hồ sơ trực tiếp.','No openings currently accepting applications here.'):kind==='contest'?t('Chưa có cuộc thi đang nhận bài.','No contests accepting entries yet.'):t('Chưa có nội dung phù hợp.','No matching entries yet.')
+ list.append(box(h(copy),p(t('Bạn có thể đăng nội dung của mình hoặc kết nối với các thành viên.','Publish your own work or meet other members.')),row(a(t('Tìm thành viên','Find people'),'/people/'),a(t('Hợp tác','Partner with us'),'/partners/'))))
+ }
+ pages(80,data.items.length);return
+}
+const x=data.items[0];if(!x)return M.append(empty())
+if(x.mine&&!me.visible)return M.append(box(h(x.title),p(x.body),a(t('Hồ sơ đang ẩn','Profile is hidden'),'/profile'),btn(t('Gỡ bài','Remove post'),async()=>{if(confirm(t('Gỡ bài này?','Remove this post?'))){await api('remove',{id:x.id});location.href='/profile'}})))
+const card=box(row(author(x),e('small',x.category)),h(x.title),p(x.body),x.deadline&&p(t('Hạn ','Deadline ')+date(x.deadline)))
+M.append(card)
+if(kind==='product'){
+ const metric=type=>{if(me.handle&&!x.mine)api('slot-metric',{id:x.id,type}).catch(()=>{})}
+ card.classList.add('detail25')
+ if(x.cover25)card.prepend(cover25(x))
+ card.append(row(...flags(x),x.version&&e('small','v'+x.version)))
+ if(x.mine)card.append(a(t('Quản lý gian & API','Studio & API'),productHub))
+ if(x.demo&&!x.paused&&(x.renew||x.until>Date.now())){
+  const live=trial(x.demo,x.title,()=>metric('opens'))
+  card.append(live)
+  const check=()=>{if(x.renew||Date.now()<x.until)return;live.replaceChildren(e('small',t('Đã hết hạn','Expired')))}
+  setInterval(check,3000)
+  let checking=false
+  setInterval(async()=>{if(document.hidden||checking||!live.querySelector('iframe'))return
+   checking=true
+   try{const update=await api('feed?kind=product&item='+x.id);if(update.items[0]?.rev!==x.rev){live.replaceChildren();location.reload()}}
+   catch{live.replaceChildren()}finally{checking=false}
+  },20000)
+ }
+ card.addEventListener('click',ev=>{if(ev.target.closest('a[href^="/messages"]'))metric('contacts')})
+}
+if(me.handle&&!x.mine)card.append(btn(t('Báo cáo','Report'),async()=>{const reason=prompt(t('Lý do báo cáo','Reason for report'));if(reason){await api('report',{id:x.id,reason});card.append(p(t('Đã gửi báo cáo','Reported')))}}))
+if(x.video)card.append(btn(t('▶ Phát video YouTube','▶ Play YouTube video'),()=>{let frame=e('iframe');frame.title=x.title;frame.src='https://www.youtube-nocookie.com/embed/'+x.video+'?autoplay=1';frame.allow='autoplay; fullscreen';frame.referrerPolicy='strict-origin';card.querySelector('.play22').replaceWith(frame)},'play22'))
+const remove=i=>btn(t('Gỡ','Remove'),async()=>{if(confirm(t('Gỡ nội dung này?','Remove this content?'))){await api('remove',{id:i});location.href=i===x.id?({job:'/jobs',contest:'/contests',post:'/community',product:'/products/'})[kind]:location.href}})
+if(me.handle){
+ card.append(row(btn((x.liked?'♥ ':'♡ ')+x.likes,async()=>{await api('like',{target:x.id,on:!x.liked});location.reload()}),x.mine?remove(x.id):contact(x.handle)))
+ if(kind==='job'&&!x.mine&&x.deadline>Date.now()&&gate())card.append(form([['body',t('Đề xuất của bạn','Your proposal'),'area',1800]],t('Ứng tuyển','Apply'),async d=>{await api('apply',{...d,target:x.id});location.href='/desk'}))
+ if(kind==='contest'&&!x.mine&&x.deadline>Date.now())card.append(a(t('Dự thi bằng video','Enter with video'),'/publish?kind=post&parent='+x.id,'vvstart'))
+}else gate(false)
+async function thread(type,container,render){
+ let offset=0
+ const more=btn(t('Xem thêm','Load more'),load)
+ const seen=new Set()
+ async function load(){
+  const result=await api('feed?'+new URLSearchParams({kind:type,parent:item,offset}))
+  for(const r of result.items)if(!seen.has(r.id)){seen.add(r.id);container.append(render(r))}
+  offset+=result.items.length
+  if(result.items.length===80)container.after(more);else more.remove()
+ }
+ await load()
+}
+if(kind==='contest'){
+ M.append(h(t('Bài dự thi','Entries')))
+ await thread('post',grid(),desc)
+}
+M.append(h(t('Bình luận','Comments')))
+if(me.handle)M.append(form([['body',t('Viết bình luận','Leave a comment'),'area',600]],t('Gửi','Post'),async d=>{await api('comment',{...d,target:x.id});location.reload()}))
+const comments=e('div');M.append(comments)
+await thread('comment',comments,c=>box(row(author(c),e('small',date(c.created)),c.mine&&remove(c.id)),p(c.body)))
+})().catch(()=>{document.querySelector('#page').append('Không tải được dữ liệu. / Could not load data.')})

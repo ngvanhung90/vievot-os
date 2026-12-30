@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="172" height="48" viewBox="0 0 430 120" role="img" aria-label="vievot">
+<title>vievot</title>
+<defs>
+  <linearGradient id="outer" gradientUnits="userSpaceOnUse" x1="96" y1="220" x2="130" y2="311">
+   <stop stop-color="#97276b"/><stop offset=".41" stop-color="#83205d"/><stop offset=".77" stop-color="#521646"/><stop offset="1" stop-color="#35132d"/>
+  </linearGradient>
+  <linearGradient id="inner" gradientUnits="userSpaceOnUse" x1="124" y1="220" x2="142" y2="306">
+   <stop stop-color="#ff805b"/><stop offset=".21" stop-color="#ea5258"/><stop offset=".54" stop-color="#b82c5a"/><stop offset=".85" stop-color="#801b4e"/><stop offset="1" stop-color="#5c1847"/>
+  </linearGradient>
+  <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="155" y1="239" x2="140" y2="258">
+   <stop stop-color="#ef5752"/><stop offset=".55" stop-color="#b62b58"/><stop offset="1" stop-color="#521644"/>
+  </linearGradient>
+  <linearGradient id="tip" gradientUnits="userSpaceOnUse" x1="184" y1="208" x2="143" y2="306">
+   <stop stop-color="#ff9639"/><stop offset=".45" stop-color="#ff7140"/><stop offset=".72" stop-color="#ea3b55"/><stop offset="1" stop-color="#92204e"/>
+  </linearGradient>
+</defs>
+<g transform="translate(1.5 1.5) scale(.97) translate(-77.5 -197)"><g>
+  <path fill="url(#outer)" d="M80.2 219.4C103 224.6 112.7 238.1 122.4 257.3C132.9 278.1 139 296.5 140 317.3C122.4 280.1 102 235.6 80.2 219.4Z"/>
+  <path fill="url(#fold)" d="M134.7 252.1C151.4 244.5 169.1 220.9 194.5 197.2L173 226.2C162.8 239.2 154 250.7 141.3 264.8Z"/>
+  <path fill="url(#inner)" d="M90.9 219.9C110.6 218.1 120.5 219.2 127.5 232.3C134 244 138.6 256.7 142.5 265.8C143.5 268.2 145.8 270.3 147.7 269.2L142.9 308.6C139.9 286 126 253.3 115.4 236.8C108.9 226.9 101.3 222.6 90.9 219.9Z"/>
+  <path fill="url(#tip)" d="M194.5 197.2C178.9 227.6 154.9 276.7 142.9 308.6C140.8 295.5 143.8 277.4 147.1 269.4L173 226.2Z"/>
+</g></g>
+<g fill="#211729" fill-rule="evenodd" transform="translate(133 21.5) scale(1.525) translate(-214 -232)">
+  <path d="M214.2 245.6h8.1l10.4 23.1 10.1-23.1h7.6l-14.1 30.7h-7.8Z"/>
+  <ellipse cx="258.5" cy="235.9" rx="4.55" ry="4.15"/>
+  <path d="M254.9 245.6h7.3v30.7h-7.3Z"/>
+  <path d="M302.3 263.1h-25.7c.95 5.4 5.1 8.56 11.71 8.56 4.05 0 7.58-1.24 10.42-3.14l2.66 4.82c-3.81 2.61-8.4 3.92-13.76 3.92-11.09 0-18.37-6.51-18.37-16.3 0-9.45 7.04-16.1 16.92-16.1 10.57 0 17.09 7.35 16.12 18.24Zm-25.64-4.94h18.61c-.76-4.88-4.16-7.94-9.13-7.94-5.09 0-8.52 2.93-9.48 7.94Z"/>
+  <path d="M304.9 245.6h8.1l10.4 23.1 10.1-23.1h7.6L327 276.3h-7.8Z"/>
+  <path d="M360.3 244.85c10.3 0 17.75 6.72 17.75 16.21s-7.45 16.21-17.75 16.21c-10.27 0-17.67-6.72-17.67-16.21s7.4-16.21 17.67-16.21Zm0 5.78c-6.09 0-10.27 4.31-10.27 10.43s4.18 10.43 10.27 10.43c6.18 0 10.34-4.31 10.34-10.43s-4.16-10.43-10.34-10.43Z"/>
+  <path d="M386.1 237.5h7.24v8.1h10.55v5.1h-10.55v14.49c0 4.31 1.85 6.16 5.62 6.16 1.92 0 3.78-.46 5.44-1.52l1.99 5.29c-2.29 1.42-5.22 2.1-8.66 2.1-7.63 0-11.63-3.89-11.63-11.34V250.7h-5.4v-5.1h5.4Z"/>
+</g>
+</svg>
