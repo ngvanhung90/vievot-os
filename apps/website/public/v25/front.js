@@ -19,42 +19,39 @@ const go=el('button','','↗');go.setAttribute('aria-label',t('Tìm kiếm','Sea
 const icon=el('span','vvglass');icon.setAttribute('aria-hidden','true');
 search.append(icon,q,go);
 const quick=box('vvquick',a(t('Đăng sản phẩm','Add a product')+' ↗',window.productsURL+'?new=1'),a(t('Tìm cộng sự','Find collaborators'),'/people'),a(t('Tham gia cuộc thi','Enter a contest'),'/contests'));
+quick.prepend(a(t('Dùng thử sản phẩm','Try products'),'/products/','try32'));
 hero.append(headline,el('p','',t('Khám phá tác phẩm, gặp gỡ nhà sáng tạo và tìm cơ hội hợp tác.','Discover work, meet creators and find opportunities together.')),search,quick);
 const grid=box('vvgrid'),panel=el('section','vvpanel'),tabs=box('vvtabs'),right=box('vvextra');
-const filters={all:t('Nổi bật','Featured'),projects:t('Tác phẩm','Work'),members:t('Nhà sáng tạo','People'),saved:t('Đã lưu','Saved')};
+const filters={all:t('Nổi bật','Featured'),products:t('Sản phẩm','Products'),projects:t('Tác phẩm','Work'),members:t('Nhà sáng tạo','People'),saved:t('Đã lưu','Saved')};
 const index=box('vvhead',tabs,right);panel.append(index,grid);main.append(hero,panel);
-const [db,people,entries,jobs]=await Promise.all([get('feed?kind=product'),get('people'),get('feed?kind=post'),get('feed?kind=job')]);
+const [db,people,entries,jobs,contests]=await Promise.all(['feed?kind=product','people','feed?kind=post','feed?kind=job','feed?kind=contest'].map(k=>get(k).catch(()=>({items:[],failed:true}))))
+if([db,people,entries,jobs,contests].some(x=>x.failed))hero.append(el('p','',t('Một phần nội dung chưa tải được. Hãy tải lại trang.','Some sections could not load. Please reload.')))
 const base=window.productsURL+'?item=';
 const samples=[
- ['Nếp — Coffee Roasters',t('Nhận diện thương hiệu','Brand identity'),'nep'],
- ['Orbit Studio',t('Đồ họa 3D','3D design'),'orbit'],
- [t('Mầm — Sổ tay cây xanh','Mầm — Plant journal'),t('Ứng dụng di động','Mobile design'),'mam'],
- ['Forma 04',t('Thiết kế áp phích','Poster design'),'forma'],
- ['Sóng Audio',t('Thiết kế website','Web design'),'song'],
- ['HUE / 26',t('Minh họa','Illustration'),'hue']
-].map(([title,kind,art])=>({title,id:'sample-'+art,art,kind,group:'all',sample:true}));
+ ['Nếp · Type Studio',t('Thử kiểu chữ','Lettering preview'),'nep'],
+ ['Orbit · 5s',t('Trò chơi thời gian','Timing game'),'orbit'],
+ ['Sóng · Focus',t('Hẹn giờ tập trung','Focus timer'),'song']
+].map(([title,kind,art])=>({title,id:'sample-'+art,art,kind,group:'products',sample:true,href:'/products/?preview='+art}));
 const real=[
- ...db.items.filter(x=>true).map(x=>({...x,cover:x.cover25?'https://vievot-api.vieralab-com.workers.dev/api/art?id='+x.id:undefined,href:base+x.id,group:'products',kind:x.handle+' · '+x.category})),
+ {id:'studio-contrast',title:t('Độ tương phản màu','Contrast checker'),kind:t('VieVot Studio · Dùng thử','VieVot Studio · Try here'),group:'products',href:'/products/?tool=contrast',art:'contrast'},
+ ...db.items.map(x=>({...x,cover:x.cover25?'https://vievot-api.vieralab-com.workers.dev/api/art?id='+x.id:undefined,href:base+x.id,group:'products',kind:x.handle+' · '+x.category})),
  ...entries.items.map(x=>({...x,group:'projects',href:'/community?post='+x.id,kind:x.name+' · '+x.category})),
  ...people.items.map(x=>({...x,title:x.name,id:'profile-'+x.slug,kind:x.title,cover:x.photo,href:'/people/?slug='+x.slug,group:'members'})),
- ...jobs.items.filter(x=>x.kind==='contest'||true).map(x=>({...x,group:'jobs',kind:x.kind==='contest'?t('Cuộc thi','Contest'):t('Việc làm','Job'),href:(x.kind==='contest'?'/contests/?item=':'/jobs/?item=')+x.id}))
+ ...[...jobs.items,...contests.items].filter(x=>x.deadline>Date.now()).map(x=>({...x,group:'jobs',kind:x.kind==='contest'?t('Cuộc thi','Contest'):t('Việc làm','Job'),href:(x.kind==='contest'?'/contests/?item=':'/jobs/?item=')+x.id}))
 ];
 const saveKey='vv.saved.'+(me.id||'guest');let saved=new Set(),active='all';try{const list=JSON.parse(localStorage.getItem(saveKey));if(Array.isArray(list))saved=new Set(list.filter(id=>typeof id==='string'))}catch{}
-const dialog=el('dialog','vvproject');document.body.append(dialog);
+
 function artwork(item){
  const cover=el('div','vvworkart '+(item.art||''));
- if(item.sample)cover.append(Object.assign(el('img'),{src:'/v25/'+item.art+'.svg',alt:item.title}));
+ if(item.art==='contrast')cover.append(el('strong','contrast32','Aa'),el('span','contrastTag32','Aa / 01'))
+ else if(item.sample)cover.append(Object.assign(el('img'),{src:'/v25/'+item.art+'.svg',alt:item.title}));
  else if(item.cover)cover.append(Object.assign(el('img'),{crossOrigin:'anonymous',src:item.cover,alt:item.title}));
  else if(item.mime){const video=el('video');video.src='/media38/'+item.id+'#t=0.2';video.preload='metadata';video.muted=true;video.playsInline=true;cover.append(video)}
  else cover.append(el('span','bigletter',item.title.slice(0,2).toUpperCase()));
  return cover
 }
-function inspect(item){
- dialog.replaceChildren(artwork(item),box('vvcaption',box('',el('strong','',item.title),el('p','',item.kind+' · '+t('Thiết kế minh họa','Example design'))),a(t('Đăng sản phẩm của bạn','Add your product'),window.productsURL+'?new=1','vvstart')),btn('×',()=>dialog.close(),'vvcross'));
- dialog.showModal()
-}
 function card(item){
- const target=item.sample?btn('',()=>inspect(item),'vvtarget'):a('',item.href,'vvtarget');
+ const target=a('',item.href,'vvtarget');
  target.setAttribute('aria-label',item.title);
  target.append(artwork(item),box('vvdesc',el('strong','',item.title),el('span','',item.kind)));
  const star=btn('',()=>{if(saved.has(item.id))saved.delete(item.id);else saved.add(item.id);localStorage.setItem(saveKey,JSON.stringify([...saved]));if(active==='saved')render();else paint()},'vvsave');
@@ -69,13 +66,13 @@ function render(){
  refreshHome();
  for(const x of tabs.children)x.setAttribute('aria-pressed',String(x.dataset.key===active));
  const term=normalize(q.value.trim());
- const items=real.concat(real.length<6?samples.slice(0,6-real.length):[]).filter(x=>x.group!=='jobs'||term||active==='saved').filter(x=>(active==='all'||active===x.group||active==='saved'&&saved.has(x.id))&&normalize([x.title,x.kind,x.summary,x.body,x.skills,x.body].join(' ')).includes(term));
+ const items=real.concat(db.items.length===0?samples:[]).filter(x=>x.group!=='jobs'||term||active==='saved').filter(x=>(active==='all'||active===x.group||active==='saved'&&saved.has(x.id))&&normalize([x.title,x.kind,x.summary,x.body,x.skills,x.body].join(' ')).includes(term));
  grid.replaceChildren(...items.map(card));
  const dest={members:'/people',projects:'/community',jobs:'/jobs',products:window.productsURL}[active]||window.productsURL;
  right.replaceChildren(a((active==='all'?t('Xem cộng đồng','Community'):t('Xem thêm','See more'))+' →',active==='all'?'/community':dest));
  if(term && active==='all'){
   const suffix='&q='+encodeURIComponent(q.value.trim());
-  const more=box('vvquick',a(t('Tìm trong việc làm','Search jobs'),' /hub?tab=job'.trim()+suffix),a(t('Tìm trong cuộc thi','Search contests'),'/hub?tab=contest'+suffix));
+  const more=box('vvquick',a(t('Tìm trong việc làm','Search jobs'),'/jobs/?'+suffix.slice(1)),a(t('Tìm trong cuộc thi','Search contests'),'/contests/?'+suffix.slice(1)));
   grid.prepend(more);more.style.gridColumn='1 / -1'
  }
  if(!items.length){
@@ -87,36 +84,21 @@ for(const [key,s] of Object.entries(filters)){const b=btn(s,()=>{active=key;q.va
 q.oninput=()=>{active='all';render()};
 search.onsubmit=e=>{e.preventDefault();active='all';render();panel.scrollIntoView({behavior:'smooth'})};
 const live=box('live3');
-panel.append(live);
+panel.prepend(live);
 const jobsLink=a(t('Tìm việc','Find jobs'),'/jobs','browse3');
-quick.prepend(jobsLink);
+quick.insertBefore(jobsLink,quick.children[1]);
 quick.append(a(t('Đăng việc','Post a job')+' ↗','/publish','hire3'));
-let turn=0,wait3;
-async function loadOpportunities(term){
- const serial=++turn;
- const cards=await Promise.all(['jobs','events'].map(async tab=>{
-  const event=tab==='events',mode=event?'contest':'job',suffix=new URLSearchParams({tab:mode,q:term});
-  const href='/hub?'+suffix;
-  if(!event){
-   const fresh=await Promise.resolve(jobs).catch(()=>null);if(!fresh||serial!==turn)return;
-   const local=fresh.items.filter(x=>true&&!x.mine&&x.deadline>Date.now());
-   if(!term)jobsLink.textContent=t('Tìm việc','Find jobs')+(local.length?' · '+local.length:'');
-   const shown=local.filter(x=>(x.title+' '+x.body).toLowerCase().includes(term.toLowerCase())).slice(0,3);
-   if(!shown.length)return;
-   const group=box('livegroup3',box('dirinfo3',el('h2','',t('Ứng tuyển trên VieVot','Apply on VieVot')),a(t('Tất cả →','View all →'),'/jobs','plain3')));
-   for(const x of shown)group.append(a(x.title,'/jobs/?item='+x.id,'liveitem3'));return group
-  }
-  return null
- }));
- if(serial!==turn)return;
- live.replaceChildren(...cards.filter(Boolean));
-
-}
 function refreshHome(){
- clearTimeout(wait3);turn++;live.replaceChildren();
- if(active==='all')wait3=setTimeout(()=>loadOpportunities(q.value.trim()),q.value?300:0)
+ live.replaceChildren()
+ if(active!=='all'||q.value.trim())return
+ for(const [arr,prefix,label] of [[jobs.items,'jobs',t('Việc mới','Latest jobs')],[contests.items,'contests',t('Cuộc thi đang mở','Open contests')]]){
+  const shown=arr.filter(x=>x.deadline>Date.now()).slice(0,3)
+  if(!shown.length)continue
+  const path='/'+prefix+'/'
+  const group=box('livegroup3',box('dirinfo3',el('h2','',label),a(t('Tất cả →','View all →'),path,'plain3')))
+  for(const x of shown)group.append(a(x.title,path+'?item='+x.id,'liveitem3'))
+  live.append(group)
+ }
 }
-
-
 render();
 })().catch(()=>{document.querySelector('#page').textContent='Không thể tải trang. Vui lòng tải lại. / Please reload the page.'});
