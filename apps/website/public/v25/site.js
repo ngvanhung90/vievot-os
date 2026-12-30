@@ -375,7 +375,7 @@ if(path==='/admin'){
  }
 
 {
-  const world=e('details'),head=e('summary',t('Việc từ xa quốc tế · Gmail Viera','International remote jobs · Viera Gmail'))
+  const world=e('details'),head=e('summary',t('Việc từ xa quốc tế','International remote jobs'))
   world.append(head)
   M.append(box(world))
   let loaded=false
@@ -395,8 +395,39 @@ if(path==='/admin'){
     for(const x of chosen)world.append(p(x.company+' · '+x.title+' · '+x.requirements))
     world.append(h(t('Thụy Điển · Nộp qua email','Sweden · Email applications')))
     for(const x of s.sweden)world.append(p(x.company+' · '+x.title+' · '+x.requirements))
+const forms=s.items.filter(x=>!x.eligible&&x.form38)
+    const box=e('details'),area=e('select'),results=e('div')
+    box.dataset.forms='38'
+    const areas={all:t('Mọi khu vực','All locations'),world:t('Toàn cầu','Worldwide'),us:t('Chỉ Hoa Kỳ','US only'),usca:t('Hoa Kỳ và Canada','US and Canada'),unknown:t('Chưa rõ khu vực','Location unconfirmed')}
+    const notes={
+     login:t('UI/UX và kỹ thuật · Yêu cầu đăng nhập Google · Chỉ trả cổ phần','UI/UX and engineering · Google login required · Equity only'),
+     commission:t('Kinh doanh · Chỉ trả hoa hồng 40% khi bán được hàng','Sales · 40% commission only'),
+     study:t('Nghiên cứu thị trường theo đợt · Có cuộc gọi bên ngoài','Occasional market research · External call'),
+     engineer:t('Kỹ sư hệ thống AI cấp cao · Toàn thời gian','Staff / Senior Staff AI systems · Full-time'),
+     hybrid:t('Kỹ sư phần mềm · Từ xa hoặc kết hợp · Cần tiếng Anh','Software engineering · Remote or hybrid · English required'),
+     fullstack:t('AI và lập trình full-stack · Toàn thời gian hoặc bán thời gian','AI and full-stack engineering · Full-time or part-time')
+    }
+    area.setAttribute('aria-label',t('Khu vực nhận ứng viên','Applicant location'))
+    for(const [value,label] of Object.entries(areas))area.append(new Option(label,value))
+    const count=e('small')
+    count.setAttribute('role','status')
+    const show=()=>{
+     const filtered=forms.filter(x=>area.value==='all'||area.value===x.form38.area)
+     results.replaceChildren()
+     count.textContent=filtered.length+t(' tin · Chỉ quản trị viên xem được',' posts · Admins only')
+     for(const x of filtered){
+      const m=x.form38,article=e('article')
+      article.append(e('strong',m.org||x.summary),p(notes[m.reason]||t('Cần kiểm tra điều kiện ứng tuyển.','Review application requirements.')),e('small',areas[m.area]+' · '+m.provider+' · HN #'+x.id+' · '+t('Đăng ','Posted ')+date(x.created)))
+      results.append(article)
+     }
+    }
+    area.onchange=show
+    show()
+    box.append(e('summary',t('Tin có biểu mẫu','Posts with forms')+' ('+forms.length+')'),p(t('Chưa mở ứng tuyển. Cần kiểm tra bên tuyển dụng, quyền nhúng và khả năng gửi hồ sơ.','Applications closed. Verify the employer, embedding permission and submission flow.')),row(area,count),results)
+    world.append(box)
+
     const other=e('details');other.append(e('summary',t('Tin đang sàng lọc','Under review')))
-    for(const item of s.items.filter(x=>!x.eligible))other.append(p(item.summary))
+    for(const item of s.items.filter(x=>!x.eligible&&!x.form38))other.append(p(item.summary))
     world.append(other)
    }catch{world.append(p(t('Không tải được nguồn.','Source unavailable.')))}
   }
