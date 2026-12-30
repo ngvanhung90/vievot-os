@@ -694,7 +694,8 @@ if(!item){
  list.replaceChildren(...data.items.map(card25))
 if(kind==='job'&&!Q.has('mine')&&!Q.has('following')&&!pageOffset){
 if(document.querySelector('script[data-direct="40"]')){
-   const result=await api('jobs-direct?v=40').catch(()=>null)
+   const readJobs=()=>api('jobs-direct').catch(()=>null)
+   const result=await readJobs()
    const groups={all:t('Tất cả','All'),web:'Web',app:t('Ứng dụng','Apps'),design:t('Thiết kế','Design')}
    const areas={global:t('Toàn cầu','Worldwide'),emea:t('Châu Âu, Trung Đông và châu Phi','Europe, Middle East and Africa'),emeatz:t('Theo múi giờ châu Âu, Trung Đông và châu Phi','EMEA time zones'),utc:t('UTC −5/−4 đến +1/+2 · Giới hạn quốc gia','UTC −5/−4 to +1/+2 · Country restrictions'),wm:t('Chỉ tại các nước Wikimedia tuyển dụng','Wikimedia hiring countries only'),na:t('Mỹ và Canada','US and Canada'),can:t('Canada · Giờ miền Đông hoặc miền Trung','Canada · Eastern or Central time'),us:t('Mỹ · Giờ miền Đông hoặc miền Trung','US · Eastern or Central time')}
    const descriptions={
@@ -728,7 +729,7 @@ Object.assign(groups,{code:t('Lập trình','Coding'),training:t('Huấn luyện
    const heading=j=>j.title.split(' | ')[0].replace(/\s*[-–]\s*Freelance AI Trainer.*$/i,'').replace(/ - Freelance - US Remote$/,'').replace(/\s*\(US-Based.*$/,'')+(j.id===4606998101?t(' · Tiếng Ý',' · Italian'):'')
    const clean=v=>v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d')
    const query=clean(q.value.trim()).split(/\s+/)
-   const openings=(result?.items||[]).filter(x=>{
+   const matching=items=>items.filter(x=>{
     const corpus=clean([x.company,x.title,areas[x.area],groups[x.group],x.group,desc(x),pay(x),workTime(x),types[x.kind],x.kind==='part'?'bán thời gian part-time':'',x.kind==='project'?'dự án contract freelance':'',x.area==='global'?'worldwide toàn cầu':'',x.group==='design'?'thiết kế design':'',x.group==='app'?'mobile ứng dụng':'',x.id===5150422?'app javascript typescript':'',x.tag==='vi'?'Vietnam tiếng Việt':''].join(' '))
     return query.every(word=>corpus.includes(word))
    })
@@ -773,7 +774,8 @@ Object.assign(groups,{code:t('Lập trình','Coding'),training:t('Huấn luyện
     dialog.showModal()
    }
    if(!result)list.before(p(t('Tạm thời chưa tải được việc quốc tế. Hãy tải lại trang.','Could not load international openings. Please reload.')))
-if(openings.length){
+   let openings=matching(result?.items||[])
+   if(openings.length){
     const pane=e('section','','direct39'),controls=row(),filters=row(),counter=e('small'),cards=e('div','','grid22')
     counter.setAttribute('role','status')
     const select=(name,values)=>{
@@ -821,6 +823,25 @@ if(openings.length){
     for(const field of [type,money,region])field.onchange=draw
     filters.classList.add('filters40')
     pane.append(controls,filters,counter,cards);list.before(pane);draw()
+    // Reconcile a restored tab without navigating away from an application or a search.
+    let checkedAt=Date.now(),pending=false
+    const available=()=>pane.isConnected&&!document.hidden&&!document.querySelector('dialog[open]')
+    const resume=async()=>{
+     if(pending||!available()||Date.now()-checkedAt<300000)return
+     pending=true
+     try{
+      const next=await readJobs()
+      if(!available()||!Array.isArray(next?.items))return
+      const latest=matching(next.items)
+      checkedAt=Date.now()
+      if(latest.length===openings.length&&latest.every((j,i)=>j.id===openings[i].id&&j.checked===openings[i].checked))return
+      openings=latest
+      draw()
+     }finally{pending=false}
+    }
+    document.addEventListener('visibilitychange',resume)
+    window.addEventListener('pageshow',resume)
+    window.addEventListener('focus',resume)
    }
   }
 
