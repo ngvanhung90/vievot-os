@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 120 120" role="img" aria-label="vievot">
+<title>vievot</title>
+<defs>
+  <linearGradient id="outer" gradientUnits="userSpaceOnUse" x1="96" y1="220" x2="130" y2="311">
+   <stop stop-color="#97276b"/><stop offset=".41" stop-color="#83205d"/><stop offset=".77" stop-color="#521646"/><stop offset="1" stop-color="#35132d"/>
+  </linearGradient>
+  <linearGradient id="inner" gradientUnits="userSpaceOnUse" x1="124" y1="220" x2="142" y2="306">
+   <stop stop-color="#ff805b"/><stop offset=".21" stop-color="#ea5258"/><stop offset=".54" stop-color="#b82c5a"/><stop offset=".85" stop-color="#801b4e"/><stop offset="1" stop-color="#5c1847"/>
+  </linearGradient>
+  <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="155" y1="239" x2="140" y2="258">
+   <stop stop-color="#ef5752"/><stop offset=".55" stop-color="#b62b58"/><stop offset="1" stop-color="#521644"/>
+  </linearGradient>
+  <linearGradient id="tip" gradientUnits="userSpaceOnUse" x1="184" y1="208" x2="143" y2="306">
+   <stop stop-color="#ff9639"/><stop offset=".45" stop-color="#ff7140"/><stop offset=".72" stop-color="#ea3b55"/><stop offset="1" stop-color="#92204e"/>
+  </linearGradient>
+</defs>
+<g transform="translate(1.5 1.5) scale(.97) translate(-77.5 -197)"><g>
+  <path fill="url(#outer)" d="M80.2 219.4C103 224.6 112.7 238.1 122.4 257.3C132.9 278.1 139 296.5 140 317.3C122.4 280.1 102 235.6 80.2 219.4Z"/>
+  <path fill="url(#fold)" d="M134.7 252.1C151.4 244.5 169.1 220.9 194.5 197.2L173 226.2C162.8 239.2 154 250.7 141.3 264.8Z"/>
+  <path fill="url(#inner)" d="M90.9 219.9C110.6 218.1 120.5 219.2 127.5 232.3C134 244 138.6 256.7 142.5 265.8C143.5 268.2 145.8 270.3 147.7 269.2L142.9 308.6C139.9 286 126 253.3 115.4 236.8C108.9 226.9 101.3 222.6 90.9 219.9Z"/>
+  <path fill="url(#tip)" d="M194.5 197.2C178.9 227.6 154.9 276.7 142.9 308.6C140.8 295.5 143.8 277.4 147.1 269.4L173 226.2Z"/>
+</g></g>
+
+</svg>
