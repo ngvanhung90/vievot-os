@@ -374,6 +374,32 @@ if(path==='/admin'){
   }
  }
 
+{
+  const world=e('details'),head=e('summary',t('Việc từ xa quốc tế · Gmail Viera','International remote jobs · Viera Gmail'))
+  world.append(head)
+  M.append(box(world))
+  let loaded=false
+  world.ontoggle=async()=>{
+   if(!world.open||loaded)return
+   loaded=true
+   try{
+    const s=await api('office-world')
+    const marks={queued:t('Chờ Google chạy setup','Waiting for setup'),sending:t('Đang chờ kết quả gửi','Waiting for confirmation'),accepted:t('Google đã nhận lệnh gửi','Accepted by Google'),uncertain:t('Chưa rõ kết quả, không tự gửi lặp','Uncertain, no automatic retry')}
+    const chosen=s.items.filter(x=>x.eligible)
+    world.append(h(t('Kênh gửi hồ sơ','Application channel')),p(marks[s.test]||s.test),p(s.poll?t('Kết nối gần nhất · ','Last contact · ')+date(s.poll):t('Chưa có lượt kết nối.','No connection yet.')),p(s.enabled?t('Đang nhận hồ sơ.','Open for applications.'):t('Chưa nhận hồ sơ công khai.','Public applications closed.')))
+    if(s.open||s.connected)world.append(btn(s.open?t('Dừng nhận hồ sơ','Pause applications'):t('Xác nhận đã nhận thư thử và mở ứng tuyển','Confirm test receipt and enable applications'),async()=>{
+     if(!confirm(s.open?t('Dừng nhận hồ sơ mới?','Stop new applications?'):t('Anh đã thấy thư VV-37 tại Gmail Viera và đồng ý cho thành viên gửi từng hồ sơ đến các tin đã kiểm tra bên dưới?','Received the VV-37 test in Viera Gmail and ready to allow individual applications to reviewed listings below?')))return
+     await api('office-world',{open:!s.open,received:!s.open});location.reload()
+    }))
+    world.append(h('Hacker News · Who is hiring?'),p(s.seen+t(' bài gốc · ',' original posts · ')+s.items.length+t(' tin từ xa phù hợp bộ lọc · ',' remote matches · ')+chosen.length+t(' tin đã kiểm tra kênh nộp',' submission routes checked')),e('small',t('Tình trạng tuyển dụng cần xác nhận với doanh nghiệp.','Hiring status depends on the employer.')))
+    for(const x of chosen)world.append(p(x.company+' · '+x.title+' · '+x.requirements))
+    const other=e('details');other.append(e('summary',t('Tin đang sàng lọc','Under review')))
+    for(const item of s.items.filter(x=>!x.eligible))other.append(p(item.summary))
+    world.append(other)
+   }catch{world.append(p(t('Không tải được nguồn.','Source unavailable.')))}
+  }
+ }
+
  const save=async d=>{await api('office',d);location.reload()}
  const opts=Object.entries({jobs:t('Đăng việc','Post jobs'),contests:t('Mở cuộc thi','Host contests'),products:t('Đăng sản phẩm','Add products'),uploads:t('Gửi tệp','File sharing')}).map(([k,v])=>[k,...checkbox(v,cfg[k])])
  const panel=form([['notice',t('Thông báo toàn trang','Announcement'),'area',350,cfg.notice,true]],t('Lưu cài đặt','Save settings'),d=>save({...d,op:'settings',rev:cfg.rev,...Object.fromEntries(opts.map(([k,,i])=>[k,i.checked]))}))
@@ -633,6 +659,32 @@ if(!item){
   location.assign(path+'?'+query)
  }
  list.replaceChildren(...data.items.map(card25))
+if(kind==='job'&&!Q.has('mine')&&!pageOffset){
+  const selection=await api('jobs-world').catch(()=>null)
+  for(const j of selection?.items||[]){
+   const phrase=(Q.get('q')||'').toLowerCase().trim()
+   if(phrase&&!(j.title+' '+j.company+' '+j.summary+' app web').toLowerCase().includes(phrase))continue
+   const content=e('div')
+   const open=btn(t('Xem yêu cầu','View requirements'),async()=>{
+    if(!gate())return
+    const x=await api('jobs-world?job='+j.id)
+    const status={queued:t('Đang chờ gửi','Queued'),sending:t('Đang chờ xác nhận gửi','Awaiting confirmation'),accepted:t('Google đã nhận lệnh gửi. Đang chờ nhà tuyển dụng phản hồi.','Accepted by Google. Awaiting employer reply.'),uncertain:t('Chưa rõ kết quả gửi','Delivery uncertain'),changed:t('Tin đã thay đổi, chưa gửi.','Listing changed, not sent.'),expired:t('Hồ sơ hết hạn trong hàng đợi.','Queue entry expired.')}
+    content.replaceChildren(p(x.body),p(t('Hồ sơ sẽ gửi qua Gmail Viera. Nhà tuyển dụng trả lời trực tiếp cho bạn.','Viera Gmail sends your application. The employer replies directly to you.')))
+    if(x.status)return content.append(p(status[x.status]||x.status))
+    if(!x.verified)return content.append(p(t('Vui lòng đăng nhập lại bằng Google với địa chỉ Gmail để xác minh địa chỉ trả lời.','Sign in again with Google using Gmail to verify your reply address.')))
+    content.append(p(t('Gửi đến ','Send to ')+x.recipient),p(j.requirements),form([['reply',t('Gmail đã dùng để đăng nhập','Gmail used to sign in'),'email',160],['note',j.id==='50841946'?t('CV dạng văn bản và vài dòng về dự án đã làm','Plain text résumé and a short note about a project'):t('Vị trí, kinh nghiệm và đường dẫn sản phẩm','Track, experience and a link to your work'),'area',5800]],t('Xem lại trước khi gửi','Review application'),async d=>{
+     if(d.note.trim().length<90)return alert(t('Cần ít nhất 90 ký tự.','Write at least 90 characters.'))
+     if(!confirm(t('Tôi trực tiếp ứng tuyển và đồng ý gửi tên, địa chỉ Gmail cùng nội dung dưới đây tới ','I am applying personally and consent to send my name, Gmail and the following message to ')+x.recipient+'\n\n'+me.name+'\n'+d.reply+'\n\n'+d.note))return
+     try{
+      await api('jobs-world',{...d,job:j.id,consent:true,revision:x.revision})
+      content.replaceChildren(p(t('Đã xếp hàng. Mở lại để kiểm tra kết quả gửi.','Queued. Reopen to check status.')))
+     }catch(ex){if(ex.message==='reply37')return alert(t('Địa chỉ Gmail không trùng với phiên đăng nhập.','Use the Gmail address you signed in with.'));throw ex}
+    }))
+   })
+   list.append(box(e('small','Hacker News · '+date(j.created)),h(j.title),p(j.company+' · '+(j.scope==='anywhere'?t('Từ xa toàn cầu','Worldwide remote'):t('Từ xa tại nhiều quốc gia','Remote in many countries'))),p(t('Nộp qua email trên VieVot. Hợp đồng và thanh toán do hai bên thỏa thuận.','Apply here by email. Contract and payment are arranged directly.')),open,content))
+  }
+ }
+
  if(kind==='product'&&!Q.has('mine')&&!Q.has('q')&&!pageOffset){
   if(!Q.has('cat')||['tools','design'].includes(Q.get('cat')))list.append(palette32())
   if(!data.items.length&&!Q.has('preview'))displays25(list)
