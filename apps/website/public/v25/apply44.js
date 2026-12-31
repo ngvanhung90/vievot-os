@@ -228,7 +228,7 @@ const text=(x,k,fallback='')=>x[k]??fallback
   save.type='submit'
   const actions=row(save),next=a(t('Tìm việc →','Browse jobs →'),'/jobs/')
   const remove=btn(t('Xóa hồ sơ ứng tuyển','Delete application profile'),async()=>{
-   if(!rev||save.disabled||!confirm(t('Xóa hồ sơ ứng tuyển và tệp CV? Nội dung đơn đã gửi vẫn được giữ.','Delete your application profile and file? Submitted text will remain.')))return
+   if(!rev||save.disabled||!confirm(t('Xóa hồ sơ và ngừng chia sẻ tệp CV trên VieVot? Nội dung đơn đã gửi vẫn được giữ.','Delete this profile and revoke shared files on VieVot? Submitted text will remain.')))return
    await commit(null)
   },'delete44')
   actions.classList.add('wide44','actions46');actions.append(note,next)
@@ -289,7 +289,7 @@ function vcard(x){
   const help=e('details','','info45')
   help.append(e('summary',t('Dùng trên thiết bị khác','Use on another device')))
   help.append(p(t('Đăng nhập VieVot để dùng lại hồ sơ. Tin đăng trực tiếp trên VieVot tự điền trên mọi thiết bị.','Sign in to reuse your profile. VieVot-hosted applications fill automatically on any device.')))
-  help.append(p(t('Với biểu mẫu Greenhouse, VieVot Apply chỉ hoạt động trên trình duyệt đã cài tiện ích. Nếu chưa có tiện ích, hãy chạm ô tên hoặc email để chọn thông tin đã lưu trong trình duyệt. Khả năng điền tùy thiết bị và biểu mẫu.','For Greenhouse, VieVot Apply works in browsers with the helper installed. Otherwise, tap a name or email field and choose a browser autofill suggestion. Support varies by device and form.')))
+  help.append(p(t('Với tin nhận hồ sơ trực tiếp, VieVot tự điền thông tin và đính kèm CV tự tạo hoặc tệp bạn đã lưu. Tin chỉ có biểu mẫu của nhà tuyển dụng sẽ ghi rõ trước khi bạn mở đơn.','Direct applications include your saved details and generated or uploaded résumé. Employer forms are marked before you start.')))
   const save=btn(t('Tải thẻ liên hệ .vcf','Download contact .vcf'),async()=>{
    const x=await getData()
    if(x?.given&&x.email)vcard(x)
@@ -348,157 +348,98 @@ function vcard(x){
  function wordDownload(x){
   exportFile(new Blob([resumeWord(x)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),'docx')
  }
- async function buildAttachment(data){
-  if(data.profile.mode==='file'&&data.file){
-   const file=await api('resume46?doc='+encodeURIComponent(data.file.doc))
-   if(file.ext!==data.file.ext||atob(file.payload).length!==data.file.bytes)throw Error('changed')
-   return {ext:file.ext,payload:file.payload}
+function attachment48(data){
+  const x=data.profile,area=e('div','','attachment48')
+  if(x?.mode==='auto'){
+   area.append(e('strong',t('Đã đính kèm CV · Word','Résumé attached · Word')))
+   const details=e('details')
+   details.append(e('summary',t('Xem CV sẽ gửi','Preview attached résumé')),buildCV(x))
+   area.append(details)
+  }else if(x?.mode==='file'&&data.file){
+   area.append(e('strong',t('Đã đính kèm CV','Résumé attached')+' · '+data.file.ext.toUpperCase()),fileButton({...data.file,mine:true}))
+  }else area.append(e('strong',t('Đơn dùng liên kết CV','Résumé link in application')))
+  return area
+ }
+ function employer(inside,dialog,j,launch,note){
+  const change=settings()
+  const external=()=>{
+   launch.textContent=t('Mở đơn Greenhouse','Open Greenhouse form')
+   inside.append(p(t('Tin này nhận đơn qua Greenhouse. Bạn cần điền và chọn CV trong biểu mẫu của nhà tuyển dụng. VieVot chưa thể chuyển hồ sơ cho tin này.','This employer uses Greenhouse. Complete the form and choose a résumé there. VieVot cannot forward your profile for this opening.')),row(launch,change),note)
   }
-  if(data.profile.mode==='auto'){
-   const bytes=resumeWord(data.profile)
-   return {ext:'docx',payload:btoa(String.fromCharCode(...bytes))}
+  const receipt=state=>{
+   const message=state==='accepted'?t('Greenhouse đã xác nhận đơn của bạn.','Greenhouse confirmed receipt.'):state==='rejected'?t('Greenhouse từ chối đơn. Kiểm tra lại thông tin trước khi thử lại.','Greenhouse rejected this application. Check the details before trying again.'):t('Chưa có xác nhận. Kiểm tra email trước khi nộp lại. VieVot không tự gửi lại.','No confirmation yet. Check your email. VieVot will not resubmit automatically.')
+   inside.replaceChildren(p(message))
   }
-  return null
+  async function prepare(){
+   const id=String(j.id)
+   note.textContent=t('Đang chuẩn bị hồ sơ…','Preparing your application…')
+   inside.append(note)
+   let spec
+   try{spec=await api('bridge48',{id,step:'prepare'})}catch(ex){
+    note.textContent=''
+    if(ex.message==='profile48'){
+     inside.append(p(t('Lưu CV tự tạo hoặc tệp PDF, Word trước khi ứng tuyển.','Save a generated résumé or a PDF or Word file first.')),change);return
+    }
+    if(ex.message!=='external')throw ex
+    external();return
+   }
+   if(spec.state){receipt(spec.state);return}
+   const data=await read()
+   if(!dialog.open)return
+   if(!data.profile||data.rev!==spec.profileRev){note.textContent=t('Hồ sơ vừa đổi. Mở lại tin.','Profile changed. Reopen the job.');return}
+   const x=data.profile,form=e('form','','direct48'),inputs=new Map()
+   const defaults={first_name:x.given,last_name:x.family,email:x.email,phone:x.phone}
+   form.append(attachment48(data),change,p(t('Thông tin từ hồ sơ đã được điền. Dấu * là câu bắt buộc.','Saved details filled in. * Required.')))
+   for(const q of spec.schema){
+    const l=e('label',q.label+(q.required?' *':''))
+    const input=e(q.options?'select':q.type==='textarea'?'textarea':'input')
+    input.required=q.required
+    if(q.description)l.append(e('small',q.description))
+    if(q.options){
+     input.multiple=q.type==='multiple'
+     if(!input.multiple)input.add(new Option(t('Chọn câu trả lời','Choose an answer'),''))
+     for(const o of q.options)input.add(new Option(o.text,o.value))
+    }else{
+     input.maxLength=q.type==='textarea'?4000:500
+     if(q.key==='email')input.type='email'
+     if(q.key==='phone')input.type='tel'
+     const k=q.label.toLowerCase().replace(/\*/g,'').trim()
+     const value=defaults[q.key]||(/^linkedin( profile)?( url)?$/.test(k)?x.linkedin:/^(link to (your )?(online )?)?(website\/)?portfolio( link| url)?$/.test(k)?x.portfolio:'')
+     input.value=value||''
+    }
+    l.append(input);form.append(l);inputs.set(q.key,input)
+   }
+   note.textContent=''
+   const go=e('button',t('Gửi đơn và CV','Submit application and résumé'),'vvstart')
+   go.type='submit'
+   form.append(p(t('Khi bấm gửi, bạn chuyển câu trả lời và CV qua Greenhouse cho ','Submitting shares your answers and résumé through Greenhouse with ')+j.company.trim()+'.'),go,note)
+   form.onsubmit=async ev=>{
+    ev.preventDefault()
+    if(go.disabled)return
+    const answers={}
+    for(const [key,f] of inputs)answers[key]=f.multiple?Array.from(f.selectedOptions,o=>o.value):f.value
+    const payload={id,step:'send',confirm:true,answers,rev:spec.rev,lang:t('vi','en')}
+    if(new TextEncoder().encode(JSON.stringify(payload)).length>16000){note.textContent=t('Câu trả lời quá dài.','Answers exceed the size limit.');return}
+    go.disabled=true;note.textContent=t('Đang gửi…','Submitting…')
+    try{const result=await api('bridge48',payload);receipt(result.state)}
+    catch(ex){note.textContent=ex.message==='changed'?t('Thông tin đã đổi. Mở lại tin trước khi gửi.','Details changed. Reopen this job.'):t('Chưa xác nhận được kết quả. Mở lại tin để kiểm tra.','Could not confirm receipt. Reopen to check status.')}
+   }
+   inside.append(form)
+  }
+  if(j.connected48)prepare().catch(()=>{note.textContent=t('Tải lại để kiểm tra hồ sơ.','Reload to check the application.')})
+  else external()
+  return async (target,frame)=>{
+   if(!dialog.open)return
+   const bar=e('div','','auto45')
+   const current=await read().catch(()=>null)
+   if(!dialog.open)return
+   if(current?.file&&current.profile?.mode==='file')bar.append(fileButton({...current.file,mine:true}))
+   else if(current?.profile?.mode==='auto')bar.append(btn(t('Tải CV Word','Download Word résumé'),()=>wordDownload(current.profile)))
+   bar.append(change)
+   inside.replaceChildren(bar,frame);inside.className='loaded39'
+  }
  }
 
- function employer(inside,dialog,j,launch,note,open){
-  const edit=settings();edit.target='_blank';edit.rel='noopener noreferrer'
-  let available=false,choice=null,canAttach=false
-  const attachmentBox=e('div','','attach47')
-  let attachChoice,reviewedRev,allowFile=true
-  const omitted=new Set()
-  function selectedCV(profile){
-   const x={...profile}
-   for(const k of omitted)x[k]=''
-   return x
-  }
-  function updateLaunch(){
-   launch.textContent=attachChoice?.checked?t('Mở đơn và đính kèm CV','Open and attach résumé'):t('Mở và tự điền hồ sơ','Open and autofill')
-  }
-  const tip=p(''),actions=row(launch,edit)
-  const normal=t('Mở đơn của nhà tuyển dụng','Open employer form')
-  const chooser=e('details','','info45')
-  chooser.append(e('summary',t('Thông tin sẽ điền','Details to fill')))
-  let seq=0
-  const detect=ev=>{available=true;canAttach=ev.detail==='attachment47'}
-  window.addEventListener('vv45-here',detect,{once:true})
-  window.dispatchEvent(new Event('vv45-check'))
-  window.removeEventListener('vv45-here',detect)
-  async function sync(){
-   const k=++seq
-   if(!inside.contains(launch)||launch.disabled)return
-   let data
-   try{data=await read()}catch{}
-   if(seq!==k||!inside.contains(launch)||launch.disabled)return
-   choice=data?.profile&&available?data:null
-   chooser.hidden=!choice
-   attachmentBox.replaceChildren();attachmentBox.hidden=true;attachChoice=null
-   if(data?.rev!==reviewedRev){omitted.clear();allowFile=true;reviewedRev=data?.rev}
-   if(!choice){
-    launch.textContent=normal;delete launch.dataset.fill45
-    tip.textContent=!data?.profile?t('Lưu hồ sơ ứng tuyển một lần để dùng lại.','Save an application profile to reuse it.'):t('Greenhouse nhận đơn này. Trình duyệt này chưa có VieVot Apply 0.2. Bạn cần chọn tệp CV trong đơn.','Greenhouse handles this application. VieVot Apply 0.2 is not connected. Select the résumé file in the form.')
-    return
-   }
-   launch.dataset.fill45=String(j.id)
-   const auto=data.profile.mode==='auto',uploaded=data.profile.mode==='file'&&data.file
-   if(canAttach&&(auto||uploaded)){
-    const toggle=e('input');toggle.type='checkbox';toggle.checked=allowFile;toggle.dataset.cv47='1'
-    attachChoice=toggle
-    toggle.onchange=()=>{allowFile=toggle.checked;updateLaunch()}
-    const l=e('label')
-    l.append(toggle,e('strong',auto?t('Đính kèm CV tạo từ hồ sơ · DOCX','Attach résumé from my profile · DOCX'):t('Đính kèm CV đã lưu · ','Attach saved résumé · ')+uploaded.ext.toUpperCase()))
-    const desc=e('small',t('Khi mở đơn, Greenhouse có thể nhận tệp ngay. Bạn vẫn tự quyết định gửi đơn.','Greenhouse may receive your file when the form opens. You decide when to submit.'))
-    if(uploaded)desc.textContent+=t(' Tệp đã lưu được gửi nguyên vẹn.',' Your saved file is shared unchanged.')
-    attachmentBox.append(l,desc)
-    if(auto){
-     const preview=e('details')
-     preview.append(e('summary',t('Xem nội dung tệp','Review file contents')),buildCV(selectedCV(data.profile)))
-     attachmentBox.append(preview)
-    }
-    attachmentBox.hidden=false
-   }else if(auto||uploaded){
-    attachmentBox.hidden=false
-    attachmentBox.append(e('small',t('Cần VieVot Apply 0.2 để đính kèm tệp tự động.','Update to VieVot Apply 0.2 to attach a file automatically.')))
-   }else if(data.profile.mode==='link'){
-    attachmentBox.hidden=false
-    attachmentBox.append(e('small',t('CV dạng liên kết chỉ điền vào ô đường dẫn. Chọn CV tự tạo hoặc tệp đã lưu để đính kèm.','Links fill URL fields only. Choose a generated or uploaded résumé to attach a file.')))
-   }
-   updateLaunch()
-   tip.textContent=t('Khi bấm, bạn chia sẻ các thông tin bên dưới với biểu mẫu của ','This shares the details below with the application form for ')+j.company.trim()+t('. Bạn kiểm tra và tự bấm gửi.','. Review and submit it yourself.')
-   chooser.replaceChildren(e('summary',t('Thông tin sẽ điền','Details to fill')))
-   for(const [key,label] of fields){
-    if(key==='resume'&&data.profile.mode&&data.profile.mode!=='link')continue
-    const value=data.profile[key]
-    if(!['given','family','email','phone','portfolio','linkedin','resume'].includes(key)||!value)continue
-    const toggle=e('input');toggle.type='checkbox';toggle.checked=!omitted.has(key);toggle.value=key
-    toggle.onchange=()=>{
-     if(toggle.checked)omitted.delete(key);else omitted.add(key)
-     attachmentBox.querySelector('.paper46')?.replaceWith(buildCV(selectedCV(data.profile)))
-    }
-    const l=e('label');l.append(toggle,document.createTextNode(label+' · '+value));chooser.append(l)
-    if(key==='email')toggle.disabled=true
-   }
-  }
-  const start=async(target,frame,hint)=>{
-   const v=choice
-   let current=null
-   const bar=e('div','','auto45')
-   if(v){
-    const fresh=await read().catch(()=>null)
-    if(!fresh){note.textContent=t('Không đọc được hồ sơ. Thử lại.','Could not load your profile. Try again.');return}
-    current=fresh
-    if(!dialog.open)return
-    if(fresh.rev!==v.rev){
-     note.textContent=t('Hồ sơ vừa thay đổi. Vui lòng kiểm tra lại.','Your profile just changed. Review the latest details.')
-     setTimeout(sync,0);return
-    }
-    const payload={}
-    for(const input of chooser.querySelectorAll('input:checked'))payload[input.value]=v.profile[input.value]
-    let attachment=null,result=''
-    if(attachChoice?.checked){
-     try{attachment=await buildAttachment({...fresh,profile:selectedCV(fresh.profile)});if(!attachment)throw Error('file')}
-     catch{note.textContent=t('Chưa lấy được CV. Thử lại hoặc bỏ chọn đính kèm.','Could not retrieve your résumé. Retry or uncheck the attachment.');return}
-     if(!dialog.open||!inside.contains(launch))return
-     if(!attachChoice.checked)attachment=null
-    }
-    const id=String(j.id)
-    const label=status()
-    label.textContent=t('Đang tự điền…','Filling details…')
-    const timeout=setTimeout(()=>label.textContent=t('Chưa xác nhận được kết quả điền. Kiểm tra đơn trước khi gửi.','Could not confirm autofill. Check the form before submitting.'),22000)
-    dialog.addEventListener('vv47-attached',ev=>{result=ev.detail},{once:true})
-    dialog.addEventListener('vv45-done',ev=>{
-     clearTimeout(timeout)
-     label.textContent=ev.detail?t('Đã điền '+ev.detail+' trường. Kiểm tra trước khi gửi.','Filled '+ev.detail+' fields. Review before submitting.'):t('Không có trường trống phù hợp.','No matching empty fields.')
-     if(attachment){
-      const msg=result==='shown'?t('Đã đính kèm CV','Résumé attached'):t('Chưa xác nhận được tệp. Kiểm tra ô CV.','File not confirmed. Check the résumé field.')
-      label.textContent=msg+' · '+label.textContent
-     }
-    },{once:true})
-    dialog.addEventListener('close',()=>clearTimeout(timeout),{once:true})
-    bar.append(label)
-    window.dispatchEvent(new CustomEvent('vv45-start',{detail:{id,url:target.url,fields:payload,attachment}}))
-   }else bar.append(e('small',t('Greenhouse · Chọn ô tên để xem gợi ý của trình duyệt.','Greenhouse · Select a name field for browser suggestions.')))
-   const file=btn(t('Tải CV .txt','Download résumé .txt'),async()=>{
-    const x=(await read()).profile
-    if(x)download(x);else file.textContent=t('Chưa có CV','No saved résumé')
-   })
-   if(!dialog.open)return
-   if(!v)current=await read().catch(()=>null)
-   if(!dialog.open)return
-   if(current?.file&&current?.profile?.mode==='file')bar.append(fileButton({...current.file,mine:true}))
-   else if(current?.profile?.mode==='auto')bar.append(btn(t('Tải CV Word','Download Word résumé'),()=>wordDownload(current.profile)))
-   bar.append(file,edit)
-   inside.replaceChildren(bar,frame);inside.className='loaded39'
-   window.removeEventListener('focus',sync)
-  }
-  chooser.hidden=true
-  launch.textContent=normal
-  inside.append(tip,attachmentBox,chooser,actions,note)
-  window.addEventListener('focus',sync)
-  dialog.addEventListener('close',()=>window.removeEventListener('focus',sync),{once:true})
-  sync()
-  return start
- }
 
 async function native(card,x){
   const section=e('div','','native44')
@@ -525,8 +466,8 @@ async function native(card,x){
     const f=form([['body',t('Nội dung đơn','Application text'),'area',6500,body]],t('Ứng tuyển ngay','Apply now'),async d=>{
      if(sending||loading)return
      sending=true
-     try{await api('apply',{body:d.body,target:x.id,...(attached?{doc:attached.doc}:{})});location.href='/desk/'}
-     catch(ex){sending=false;if(ex.message==='duplicate'){section.replaceChildren(h(t('Đã ứng tuyển','Already applied')),a(t('Xem đơn đã gửi','View application'),'/desk/'));window.removeEventListener('focus',onfocus);return}throw ex}
+     try{await api('apply',{body:d.body,target:x.id,...(z.mode?{rev:data.rev,lang:t('vi','en'),confirm:true}:{}),...(attached?{doc:attached.doc}:{})});location.href='/desk/'}
+     catch(ex){sending=false;if(ex.message==='changed'){note.textContent=t('Hồ sơ đã đổi. Tải lại trước khi gửi.','Your profile changed. Reload before sending.');return}if(ex.message==='duplicate'){section.replaceChildren(h(t('Đã ứng tuyển','Already applied')),a(t('Xem đơn đã gửi','View application'),'/desk/'));window.removeEventListener('focus',onfocus);return}throw ex}
     })
     const text=f.querySelector('textarea');text.rows=12
     text.oninput=()=>{dirty=true;note.textContent=t('Chỉ sửa đơn này. Hồ sơ gốc được giữ nguyên.','Editing only this application. Your profile stays unchanged.')}
@@ -538,7 +479,11 @@ async function native(card,x){
     const submit=f.querySelector('button')
     submit.type='submit'
     f.insertBefore(copy,submit)
-    if(attached)f.insertBefore(row(p(t('Sẽ gửi kèm CV','Résumé attached')),fileButton({...attached,mine:true})),submit)
+    if(z.mode==='file'||z.mode==='auto'){
+     f.insertBefore(attachment48(data),submit)
+     f.insertBefore(p(t('Chỉnh sửa nội dung đơn không làm thay đổi tệp CV.','Editing the application text does not change your attachment.')),submit)
+     submit.textContent=t('Ứng tuyển kèm CV','Apply with résumé')
+    }
     f.insertBefore(row(edit,change,retry),submit)
     section.replaceChildren(head,p(t('Gửi bản dưới đây kèm tài khoản VieVot cho @','Share the preview below and your VieVot account with @')+x.handle+'.'),note,f)
     rev=data.rev;current=f;dirty=false

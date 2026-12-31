@@ -753,7 +753,7 @@ Object.assign(groups,{marketing:t('Tiếp thị','Marketing'),code:t('Lập trì
     if(!me.handle)inside.append(p(t('Đăng nhập VieVot để mở hồ sơ ứng tuyển.','Sign in to VieVot to continue.')),a(t('Đăng nhập','Sign in'),'/login','vvstart'))
     else if(!me.completion.ready)inside.append(p(t('Hoàn thành hồ sơ VieVot trước khi ứng tuyển.','Complete your VieVot profile before applying.')),a(t('Hoàn thành hồ sơ','Complete profile'),'/profile','vvstart'))
     else{
-     inside.append(p(t('Nhà tuyển dụng nhận hồ sơ qua Greenhouse ngay trong cửa sổ này. Mở đơn sẽ kết nối bạn với Greenhouse. Bạn tự xác nhận nộp trong biểu mẫu.','The employer receives your application via Greenhouse in this window. Opening it connects you to Greenhouse. You decide when to submit.')))
+
      if(j.company==='Canonical')inside.append(p(t('Canonical yêu cầu bạn tự viết câu trả lời, không sử dụng AI. Có các đợt gặp mặt trực tiếp trong năm.','Canonical requires answers in your own words without AI and periodic in-person meetings.')))
      const note=p('');note.setAttribute('role','status')
      const launch=btn(t('Mở biểu mẫu tại đây','Open form here'),async()=>{
@@ -819,7 +819,7 @@ Object.assign(groups,{marketing:t('Tiếp thị','Marketing'),code:t('Lập trì
      if(!rows.length)cards.append(p(t('Không có tin phù hợp. Thử bỏ một bộ lọc.','No matches. Try removing a filter.')))
      for(const j of rows){
       const card=box(e('small',j.company.trim()+' · '+groups[j.group]),h(heading(j)),e('strong',pay(j),'pay40'+(j.rate?'':' nodata40')),e('div',workTime(j),'hours40'),p(desc(j)),e('span',(j.company==='Mozilla'&&j.area==='can'?'Canada':areas[j.area]||j.place)))
-      card.append(btn(t('Xem và ứng tuyển','View and apply')+' →',()=>openForm(j),'chip25'))
+      card.append(btn((j.connected48?t('Xem cách ứng tuyển','Application details'):t('Xem đơn Greenhouse','Greenhouse form'))+' →',()=>openForm(j),'chip25'))
       cards.append(card)
      }
     }
