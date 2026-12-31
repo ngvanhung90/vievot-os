@@ -780,12 +780,12 @@ Object.assign(groups,{marketing:t('Tiếp thị','Marketing'),code:t('Lập trì
     }
     const type=select('schedule',{any:t('Mọi hình thức','All work types'),part:types.part,project:types.project,regular:types.regular})
     const money=select('rate',{any:t('Mọi mức trả','Any pay'),published:t('Có công bố mức trả','Pay disclosed'),hour:t('Trả theo giờ','Hourly')})
-    const region=select('region',{any:t('Mọi khu vực','All locations'),global:t('Chỉ toàn cầu','Worldwide only'),vi:t('Yêu cầu tiếng Việt','Vietnamese required')})
+    const region=select('region',{any:t('Mọi khu vực','All locations'),global:t('Chỉ toàn cầu','Worldwide only')})
     let active=Object.hasOwn(groups,Q.get('field'))?Q.get('field'):'all'
     const clear=btn(t('Xóa bộ lọc','Reset filters'),()=>{type.value=money.value=region.value='any';active='all';draw()},'reset40')
     filters.append(clear)
     const draw=()=>{
-     const rows=openings.filter(j=>(active==='all'||j.group===active)&&(type.value==='any'||j.kind===type.value)&&(money.value==='any'||(money.value==='hour'?j.unit==='h':!!j.rate))&&(region.value==='any'||(region.value==='vi'?j.tag==='vi':j.area==='global')))
+     const rows=openings.filter(j=>(active==='all'||j.group===active)&&(type.value==='any'||j.kind===type.value)&&(money.value==='any'||(money.value==='hour'?j.unit==='h':!!j.rate))&&(region.value==='any'||j.area==='global'))
      const params=new URLSearchParams(location.search)
      for(const [name,value] of Object.entries({field:active,schedule:type.value,rate:money.value,region:region.value})){
       if(value==='all'||value==='any')params.delete(name)
