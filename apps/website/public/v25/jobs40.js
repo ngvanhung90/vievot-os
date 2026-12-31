@@ -753,9 +753,8 @@ Object.assign(groups,{marketing:t('Tiếp thị','Marketing'),code:t('Lập trì
     if(!me.handle)inside.append(p(t('Đăng nhập VieVot để mở hồ sơ ứng tuyển.','Sign in to VieVot to continue.')),a(t('Đăng nhập','Sign in'),'/login','vvstart'))
     else if(!me.completion.ready)inside.append(p(t('Hoàn thành hồ sơ VieVot trước khi ứng tuyển.','Complete your VieVot profile before applying.')),a(t('Hoàn thành hồ sơ','Complete profile'),'/profile','vvstart'))
     else{
-     inside.append(p(t('Nhà tuyển dụng nhận hồ sơ qua Greenhouse ngay trong cửa sổ này. Khi mở biểu mẫu, trình duyệt kết nối với Greenhouse. VieVot không gửi thay bạn, lưu câu trả lời hay xử lý tiền công.','The employer receives your application via Greenhouse in this window. Opening the form connects your browser to Greenhouse. VieVot does not submit for you, store your answers or process compensation.')))
+     inside.append(p(t('Nhà tuyển dụng nhận hồ sơ qua Greenhouse ngay trong cửa sổ này. Mở đơn sẽ kết nối bạn với Greenhouse. Bạn tự xác nhận nộp trong biểu mẫu.','The employer receives your application via Greenhouse in this window. Opening it connects you to Greenhouse. You decide when to submit.')))
      if(j.company==='Canonical')inside.append(p(t('Canonical yêu cầu bạn tự viết câu trả lời, không sử dụng AI. Có các đợt gặp mặt trực tiếp trong năm.','Canonical requires answers in your own words without AI and periodic in-person meetings.')))
-     inside.append(p(t('Dùng thanh điền nhanh để sao chép hoặc kéo thông tin đã lưu. Kiểm tra điều kiện, nhấn “Submit application” rồi chờ xác nhận.','Use the quick-fill bar to copy or drag saved details. Check eligibility, select “Submit application” and wait for confirmation.')))
      const note=p('');note.setAttribute('role','status')
      const launch=btn(t('Mở biểu mẫu tại đây','Open form here'),async()=>{
       note.textContent=t('Đang kiểm tra tin…','Checking opening…')
@@ -771,9 +770,9 @@ Object.assign(groups,{marketing:t('Tiếp thị','Marketing'),code:t('Lập trì
       frame.setAttribute('allow',"camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; clipboard-read 'none'; clipboard-write 'none'")
       frame.referrerPolicy='no-referrer';frame.title=label.textContent;frame.src=target.url
       const hint=e('small',t('Biểu mẫu của nhà tuyển dụng · Greenhouse · Nếu không tải được, hãy đóng và thử lại.','Employer form · Greenhouse · If unavailable, close and retry.'))
-      inside.replaceChildren(applications.tools(),hint,frame);inside.className='loaded39'
+      await openEmployer(target,frame,hint)
      },'vvstart')
-     const edit=a(t('Thiết lập hồ sơ ứng tuyển','Set up application profile')+' ↗','/profile/?application=1','edit44');edit.target='_blank';edit.rel='noopener noreferrer';inside.append(row(launch,edit),note)
+     const openEmployer=applications.employer(inside,dialog,j,launch,note)
     }
     dialog.showModal()
    }
