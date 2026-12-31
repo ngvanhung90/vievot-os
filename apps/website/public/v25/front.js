@@ -126,9 +126,9 @@ function refreshHome(){
  }
  left.append(title(t('Việc đang tuyển','Open roles'),total?t('Xem ','See ')+total+t(' tin',' roles'):t('Việc làm','Jobs'),'/jobs/'),links,list)
  paintJobs('all')
- side.append(title(t('Cuộc thi','Contests'),t('Tất cả','See all'),'/contests/'))
+ side.append(title(t('Cuộc thi','Contests'),t('Tất cả','See all')+' ('+(competitions.length+contests.items.filter(x=>x.deadline>Date.now()).length)+')','/contests/'))
  const available=competitions.filter(c=>Date.now()<c.until)
- for(const c of available){
+ for(const c of available.slice(0,2)){
   const r=a('','/contests/?call='+c.id,'event42 '+c.id+'42')
   r.append(el('small','',t('Hạn ','Due ')+c.short+' · 2027'),el('strong','',c.name+' ↗'),el('span','',c.reward),el('small','',c.who))
   side.append(r)

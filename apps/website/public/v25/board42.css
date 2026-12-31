@@ -61,3 +61,7 @@
 @media(max-width:540px){.position42{grid-template-columns:36px minmax(0,1fr) 16px;gap:4px 10px;padding:14px 0}.rate42{grid-column:2;max-width:none;text-align:left}.badge42{grid-row:1/3;width:36px;height:36px;font-size:12px}.arr42{grid-column:3;grid-row:1/3}.live42 .chips42 button{font-size:12px;padding:8px 10px}.live42 .chips42{gap:6px}.front .vvhero .vvquick a{font-size:11px;padding:6px 8px}.front .vvhero .vvquick{gap:5px}.front .vvhero h1{font-size:34px}.front .vvhero p{font-size:14px}.site22 .wide42 .call42{padding:13px}.site22 .call42 ul{padding-left:19px}}
 @media(max-width:540px){.live42 .chips42{gap:4px}.live42 .chips42 button{font-size:11px;padding:8px}.front .vvhero h1{font-size:clamp(26px,7.3vw,34px)}.front .vvhero .vvquick a{font-size:12px}.front .vvhero p{font-size:13px}}
 @media(max-width:540px){.front .vvhero .vvquick .hire3{display:none}.front .vvhero .vvquick a{font-size:11px;padding:7px 8px}.live42 .chips42{justify-content:space-between}.front .vvhero h1 em{display:inline}.live42 .chips42 button{padding-inline:7px}}
+
+.tip42,.site22 article.tip42{background:linear-gradient(128deg,#ffedf4,#f1e6ff);color:#552149}
+.fcs42,.site22 article.fcs42{background:linear-gradient(128deg,#edf6dd,#d6f1e9);color:#1c4c3f}
+.usa42,.site22 article.usa42{background:linear-gradient(128deg,#e7efff,#e6e6fa);color:#2a4167}
