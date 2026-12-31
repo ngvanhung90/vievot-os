@@ -418,7 +418,7 @@ async function cloudProfile(){
    const info=p(who.join(x.order==='compact'?'':' ')+' · '+x.email)
    const company=j.company.trim()
    label.append(check,document.createTextNode(t('Tôi đồng ý chuyển thông tin liên hệ, liên kết nghề nghiệp'+(generated?' và CV dạng văn bản':'')+' qua Cloudflare vào đơn Greenhouse của '+company+'.','I agree to share my contact details, professional links'+(generated?' and résumé text':'')+' through Cloudflare with '+company+' on Greenhouse.')))
-   const extra=p(t('Bạn tự điền phần còn thiếu và bấm nộp. Dữ liệu có thể được nhận ngay khi mở. Phiên dùng chung hạn mức 10 phút/ngày, có thể ngắt giữa chừng.','Complete missing fields and submit yourself. Data may be received on opening. Sessions share 10 minutes per day and may end early.'))
+   const extra=p(t('Bạn tự điền phần còn thiếu và bấm nộp. Dữ liệu có thể được nhận ngay khi mở. Thời gian dùng chung có hạn. Phiên dự phòng kéo dài tối đa 6 phút. Nếu cần nhiều thời gian hơn, hãy chọn tự điền.','Complete missing fields and submit yourself. Data may be received on opening. Shared capacity is limited. Backup sessions last up to 6 minutes. For longer applications, choose manual entry.'))
    let busy=false
    const go=btn(t('Mở đơn với hồ sơ','Open with profile'),async()=>{
     if(busy||!check.checked||!dialog.open)return
@@ -426,11 +426,11 @@ async function cloudProfile(){
     state.textContent=t('Đang mở đơn Greenhouse…','Opening Greenhouse…')
     let end
     try{
-     const result=await api('cloud53',{action:'open',job:String(j.id),rev:data.rev,consent:'greenhouse-profile-53',width:Math.min(1080,Math.max(320,Math.floor(inside.clientWidth-24)))})
-     let finished=false
+     const result=await api('cloud53',{action:'open',job:String(j.id),rev:data.rev,consent:'greenhouse-profile-54',width:Math.min(1080,Math.max(320,Math.floor(inside.clientWidth-24)))})
+     let finished=false,timer54
      end=()=>{
       if(finished)return
-      finished=true
+      finished=true;clearInterval(timer54)
       window.removeEventListener('pagehide',end)
       api('cloud53',{action:'close',session:result.session}).catch(()=>{})
      }
@@ -455,6 +455,20 @@ async function cloudProfile(){
      },'edit44')
      const toolbar=e('div','','auto45 handoff53')
      toolbar.append(hint,manual)
+      if(Number.isFinite(result.remaining)){
+       const clock=e('strong'),until=Date.now()+result.remaining
+       toolbar.prepend(clock)
+       const tick=()=>{
+        const seconds=Math.max(0,Math.floor((until-Date.now())/1000))
+        clock.textContent=t('Còn ','Time left ')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+        if(seconds<=0){
+         end();viewer.remove();clock.remove()
+         hint.textContent=t('Phiên đã hết giờ. Kiểm tra xác nhận của nhà tuyển dụng trước khi nộp lại.','Session ended. Check for a confirmation before applying again.')
+        }
+       }
+       timer54=setInterval(tick,1000)
+       tick()
+      }
      inside.replaceChildren(toolbar,viewer);inside.className='loaded39'
     }catch(err){
      if(end)end()
