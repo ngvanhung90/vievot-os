@@ -756,23 +756,7 @@ Object.assign(groups,{marketing:t('Tiếp thị','Marketing'),code:t('Lập trì
      if((j.connected48||!me.completion.ready)&&!await applications.require49(inside,'opening',j.id)||!dialog.open)return
      if(j.company==='Canonical')inside.append(p(t('Canonical yêu cầu bạn tự viết câu trả lời, không sử dụng AI. Có các đợt gặp mặt trực tiếp trong năm.','Canonical requires answers in your own words without AI and periodic in-person meetings.')))
      const note=p('');note.setAttribute('role','status')
-     const launch=btn(t('Mở biểu mẫu tại đây','Open form here'),async()=>{
-      note.textContent=t('Đang kiểm tra tin…','Checking opening…')
-      let target
-      try{target=await api('jobs-direct?job='+j.id)}catch(ex){
-       if(ex.message==='expired'||ex.message==='invalid')note.textContent=t('Tin đã thay đổi hoặc ngừng tuyển. Vui lòng tải lại danh sách.','This opening has changed or closed. Refresh the list.')
-       else note.textContent=t('Chưa xác nhận được tình trạng tin. Hãy thử lại sau.','Unable to verify the opening. Please retry later.')
-       return
-      }
-      if(!dialog.open||target.id!==j.id||!/^https:\/\/job-boards\.(?:eu\.)?greenhouse\.io\/(velir|b12|amaehealth|goodinside|agency|implicit|newlabcareers|cofertility|lockwood|craftsman|springboardmentors|flex|hugeinc|dept|humansignal|canonical|wikimedia|grafanalabs|gitlab|costar|correlationone|generalassembly|nttdatausa|agencywithin|udacity|housebuyersofamerica|alphalion|mozilla|twilio|codepath|hook|atariinc|nex|sponsorsforeducationalopportunity|heygen|doxim|tubescience52|bungie|enumerate|sociallyin|carrotfertility|alphasense|reddit|unknownworlds|axios|oliver|teravision|datacamp|lumimeds|counterpart|osano|openmined|mirakllabs|sonyinteractiveentertainmentglobal|affirm)\/jobs\/[0-9]+$/.test(target.url)||!target.url.endsWith('/'+j.id))return
-      const frame=e('iframe')
-      frame.setAttribute('sandbox','allow-scripts allow-forms allow-same-origin')
-      frame.setAttribute('allow',"camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; clipboard-read 'none'; clipboard-write 'none'")
-      frame.referrerPolicy='no-referrer';frame.title=label.textContent;frame.src=target.url
-      const hint=e('small',t('Biểu mẫu của nhà tuyển dụng · Greenhouse · Nếu không tải được, hãy đóng và thử lại.','Employer form · Greenhouse · If unavailable, close and retry.'))
-      await openEmployer(target,frame,hint)
-     },'vvstart')
-     const openEmployer=applications.employer(inside,dialog,j,launch,note)
+     applications.employer(inside,dialog,j,null,note)
     }
     if(!dialog.open)dialog.showModal()
    }
@@ -819,7 +803,7 @@ Object.assign(groups,{marketing:t('Tiếp thị','Marketing'),code:t('Lập trì
      if(!rows.length)cards.append(p(t('Không có tin phù hợp. Thử bỏ một bộ lọc.','No matches. Try removing a filter.')))
      for(const j of rows){
       const card=box(e('small',j.company.trim()+' · '+groups[j.group]),h(heading(j)),e('strong',pay(j),'pay40'+(j.rate?'':' nodata40')),e('div',workTime(j),'hours40'),p(desc(j)),e('span',(j.company==='Mozilla'&&j.area==='can'?'Canada':areas[j.area]||j.place)))
-      card.append(btn((j.connected48?t('Xem cách ứng tuyển','Application details'):t('Xem đơn Greenhouse','Greenhouse form'))+' →',()=>openForm(j),'chip25'))
+      card.append(btn(t('Xem chi tiết','View details')+' →',()=>openForm(j),'chip25'))
       cards.append(card)
      }
     }

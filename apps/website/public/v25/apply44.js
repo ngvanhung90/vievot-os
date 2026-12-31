@@ -24,13 +24,19 @@ const route49=(type,value)=>((type==='opening'||type==='world')&&/^\d{1,14}$/.te
  function setup49(host,type,value,data){
   const publicReady=me.completion.ready
   const dest=route49(type,value)
-  const ready=!!(data?.profile?.mode&&data.rev&&(data.profile.mode!=='file'||data.file))
+  const ready=!!(data?.rev&&data.profile?.given?.trim()&&data.profile.email?.trim()&&(data.profile.mode==='auto'||data.profile.mode==='link'&&data.profile.resume?.trim()||data.profile.mode==='file'&&data.file))
   if(publicReady&&ready)return true
   const box49=e('div','','setup49')
   const url='/profile/?'+(publicReady?'application=1&':'')+dest
-  box49.append(e('strong',t('Chuẩn bị hồ sơ ứng tuyển','Set up your application profile')),
-   p(publicReady?t('Lưu tên, email và chọn CV một lần để dùng lại trên mọi thiết bị. Sau khi lưu, bạn sẽ trở về tin này.','Save your name, email and résumé once for all devices. You’ll return to this job after saving.'):t('Hoàn thành hồ sơ cá nhân và bật hiển thị để ứng tuyển. Email và CV ứng tuyển được lưu riêng.','Complete and publish your member profile first. Your application email and résumé stay private.')),
-   a(publicReady?t('Thiết lập hồ sơ ứng tuyển','Set up application profile'):t('Hoàn thành hồ sơ cá nhân','Complete member profile'),url,'vvstart'))
+  if(type==='opening'){
+   box49.className='setup49 action56'
+   box49.append(a(t('Hoàn tất hồ sơ','Complete profile'),url,'vvstart'))
+   host.append(box49)
+   return false
+  }
+  box49.append(e('strong' ,t('Hoàn tất hồ sơ trước khi ứng tuyển','Set up your application profile')),
+   p(publicReady?t('Lưu tên, email và chọn CV một lần. VieVot sẽ đưa bạn về tin này và dùng hồ sơ để điền đơn.','Save your name, email and résumé once for all devices. You’ll return to this job after saving.'):t('Hoàn thành hồ sơ cá nhân và bật hiển thị để ứng tuyển. Email và CV ứng tuyển được lưu riêng.','Complete and publish your member profile first. Your application email and résumé stay private.')),
+   a(publicReady?t('Hoàn tất hồ sơ ứng tuyển','Set up application profile'):t('Hoàn thành hồ sơ cá nhân','Complete member profile'),url,'vvstart'))
   host.append(box49)
   return false
  }
@@ -326,7 +332,7 @@ function vcard(x){
   const help=e('details','','info45')
   help.append(e('summary',t('Dùng trên thiết bị khác','Use on another device')))
   help.append(p(t('Đăng nhập VieVot để dùng lại hồ sơ. Tin đăng trực tiếp trên VieVot tự điền trên mọi thiết bị.','Sign in to reuse your profile. VieVot-hosted applications fill automatically on any device.')))
-  help.append(p(t('Với tin nhận hồ sơ trực tiếp, VieVot tự điền thông tin và đính kèm CV tự tạo hoặc tệp bạn đã lưu. Tin chỉ có biểu mẫu của nhà tuyển dụng sẽ ghi rõ trước khi bạn mở đơn.','Direct applications include your saved details and generated or uploaded résumé. Employer forms are marked before you start.')))
+  help.append(p(t('Với tin nhận hồ sơ trực tiếp, VieVot tự điền thông tin và đính kèm CV tự tạo hoặc tệp bạn đã lưu. Với biểu mẫu của nhà tuyển dụng, VieVot điền các mục tương thích để bạn kiểm tra trước khi nộp.','Direct applications include your saved details and generated or uploaded résumé. VieVot fills matching fields on employer forms for you to review.')))
   const save=btn(t('Tải thẻ liên hệ .vcf','Download contact .vcf'),async()=>{
    const x=await getData()
    if(x?.given&&x.email)vcard(x)
@@ -397,33 +403,34 @@ function attachment48(data){
   }else area.append(e('strong',t('Đơn dùng liên kết CV','Résumé link in application')))
   return area
  }
- function employer(inside,dialog,j,launch,note){
+
+function employer(inside,dialog,j,launch,note){
   const change=settings()
-async function cloudProfile(){
+  async function cloudProfile(){
+   note.textContent=t('Đang kiểm tra hồ sơ…','Checking your profile…')
+   inside.append(note)
    const data=await read()
-   if(!dialog.open||!inside.contains(launch))return
-   const x=data?.profile,edit=a(title,'/profile/?application=1&opening='+j.id,'edit44')
-   const wrap=e('section','','setup49 cloud53')
-   inside.insertBefore(wrap,launch.parentElement)
-   wrap.append(e('strong',t('Dùng hồ sơ VieVot','Use your VieVot profile')))
-   if(!x?.given||!x.email){
-    wrap.append(p(t('Lưu tên và email một lần để dùng lại khi ứng tuyển. Bạn vẫn có thể tự điền đơn bên dưới.','Save your name and email once for future applications, or fill out the form yourself.')),edit)
-    return
-   }
+   if(!dialog.open||!inside.contains(note))return
+   note.remove()
+   if(!setup49(inside,'opening',j.id,data))return
+   const x=data.profile, company=j.company.trim()
+   const wrap=e('div','','apply56')
    const generated=x.mode==='auto'&&[x.role,x.skills,x.letter,x.education,x.experience].some(v=>v?.trim())
-   const state=status(),check=e('input'),label=e('label','','agree53')
-   check.type='checkbox'
-   const who=[x.given,x.family].filter(Boolean)
-   if(['family','compact'].includes(x.order))who.reverse()
-   const info=p(who.join(x.order==='compact'?'':' ')+' · '+x.email)
-   const company=j.company.trim()
-   label.append(check,document.createTextNode(t('Tôi đồng ý chuyển thông tin liên hệ, liên kết nghề nghiệp'+(generated?' và CV dạng văn bản':'')+' qua Cloudflare vào đơn Greenhouse của '+company+'.','I agree to share my contact details, professional links'+(generated?' and résumé text':'')+' through Cloudflare with '+company+' on Greenhouse.')))
-   const extra=p(t('Bạn tự điền phần còn thiếu và bấm nộp. Dữ liệu có thể được nhận ngay khi mở. Thời gian dùng chung có hạn. Phiên dự phòng kéo dài tối đa 6 phút. Nếu cần nhiều thời gian hơn, hãy chọn tự điền.','Complete missing fields and submit yourself. Data may be received on opening. Shared capacity is limited. Backup sessions last up to 6 minutes. For longer applications, choose manual entry.'))
+   const state=status()
+   const top=dialog.querySelector('.top39')
+   const details=e('details','','privacy56')
+   const tip=e('summary','ⓘ')
+   tip.title=t('Thông tin chia sẻ hồ sơ','Profile sharing')
+   tip.setAttribute('aria-label',tip.title)
+   const policy=p(t('Khi bấm Ứng tuyển ngay, bạn chia sẻ thông tin liên hệ, liên kết nghề nghiệp'+(generated?' và nội dung CV':'')+' với '+company+'. Đơn Greenhouse được điền qua Cloudflare. Dữ liệu có thể được nhận khi mở đơn. Bạn tự kiểm tra và nộp. Phiên dự phòng tối đa 6 phút.','Apply now shares your contact details, professional links'+(generated?' and résumé text':'')+' with '+company+'. Cloudflare fills the Greenhouse form. Data may be received when you open it. You review and submit. Backup sessions last up to 6 minutes.'))
+   policy.id='privacy56'
+   details.append(tip,policy)
+   top.lastElementChild.before(details)
    let busy=false
-   const go=btn(t('Mở đơn với hồ sơ','Open with profile'),async()=>{
-    if(busy||!check.checked||!dialog.open)return
-    busy=true;launch.disabled=check.disabled=true
-    state.textContent=t('Đang mở đơn Greenhouse…','Opening Greenhouse…')
+   const go=btn(t('Ứng tuyển ngay','Apply now'),async()=>{
+    if(busy||!dialog.open||!inside.contains(go))return
+    busy=true
+    state.textContent=t('Đang điền đơn…','Filling in your details…')
     let end
     try{
      const result=await api('cloud53',{action:'open',job:String(j.id),rev:data.rev,consent:'greenhouse-profile-54',width:Math.min(1080,Math.max(320,Math.floor(inside.clientWidth-24)))})
@@ -435,62 +442,51 @@ async function cloudProfile(){
       api('cloud53',{action:'close',session:result.session}).catch(()=>{})
      }
      const view=new URL(result.view)
-     if(view.origin!=='https://live.browser.run'||view.pathname!=='/ui/view'||view.searchParams.get('mode')!=='tab')throw Error('view')
+     if(!result.total||view.origin!=='https://live.browser.run'||view.pathname!=='/ui/view'||view.searchParams.get('mode')!=='tab'||!view.searchParams.get('wss'))throw Error('view')
      if(!dialog.open||!inside.contains(go)){end();return}
      dialog.addEventListener('close',end,{once:true})
      window.addEventListener('pagehide',end,{once:true})
      const viewer=e('iframe')
      viewer.setAttribute('sandbox','allow-scripts allow-same-origin')
      viewer.referrerPolicy='no-referrer'
-     viewer.title=company+' · Greenhouse'
+     viewer.title=t('Đơn ứng tuyển · ','Application · ')+company
      viewer.setAttribute('allow',"camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; clipboard-read 'none'; clipboard-write 'none'")
      viewer.src=view.href
-     const hint=e('small',t('Đã điền '+result.total+' mục. ','Filled '+result.total+' fields. ')+(result.cv?t('CV dạng văn bản. ','Résumé text added. '):t('Chưa thêm CV. ','No résumé added. '))+t('Kiểm tra và tự nộp trên Greenhouse. Không đăng nhập dịch vụ khác trong khung này.','Review and submit on Greenhouse. Do not sign into other services here.'))
-     const manual=btn(t('Mở đơn trống','Open blank form'),async()=>{
-      if(!confirm(t('Đóng phiên và mở đơn trống? Nội dung chưa nộp sẽ mất.','Close this session and open a blank form? Unsaved answers will be lost.')))return
-      viewer.remove();end()
-      inside.className='';inside.replaceChildren(launch,note)
-      note.textContent=''
-      launch.disabled=false;launch.click()
-     },'edit44')
+     const hint=e('small',t('Đã điền '+result.total+' mục. ','Filled '+result.total+' fields. ')+(result.cv?t('Đã thêm nội dung CV. ','Résumé text included. '):t('Chưa thêm CV. ','No résumé added. '))+t('Kiểm tra và bổ sung phần còn thiếu trước khi nộp. Không đăng nhập dịch vụ khác trong đơn.','Review and complete missing fields before submitting. Do not sign in to other services here.'))
+     hint.role='status'
      const toolbar=e('div','','auto45 handoff53')
-     toolbar.append(hint,manual)
-      if(Number.isFinite(result.remaining)){
-       const clock=e('strong'),until=Date.now()+result.remaining
-       toolbar.prepend(clock)
-       const tick=()=>{
-        const seconds=Math.max(0,Math.floor((until-Date.now())/1000))
-        clock.textContent=t('Còn ','Time left ')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
-        if(seconds<=0){
-         end();viewer.remove();clock.remove()
-         hint.textContent=t('Phiên đã hết giờ. Kiểm tra xác nhận của nhà tuyển dụng trước khi nộp lại.','Session ended. Check for a confirmation before applying again.')
-        }
+     toolbar.append(hint)
+     details.remove();inside.replaceChildren(toolbar,viewer);inside.className='loaded39'
+     inside.scrollIntoView({block:'nearest'})
+     if(Number.isFinite(result.remaining)){
+      const clock=e('strong'),until=Date.now()+result.remaining
+      toolbar.prepend(clock)
+      const tick=()=>{
+       const seconds=Math.max(0,Math.floor((until-Date.now())/1000))
+       clock.textContent=t('Còn ','Time left ')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+       if(seconds<=0){
+        end();viewer.remove();clock.remove()
+        hint.textContent=t('Phiên đã hết giờ. Kiểm tra xác nhận của nhà tuyển dụng trước khi nộp lại.','Session ended. Check for a confirmation before applying again.')
        }
-       timer54=setInterval(tick,1000)
-       tick()
       }
-     inside.replaceChildren(toolbar,viewer);inside.className='loaded39'
+      timer54=setInterval(tick,1000)
+      tick()
+     }
     }catch(err){
      if(end)end()
-     state.textContent=err.message==='profile_changed'?t('Hồ sơ vừa thay đổi. Hãy đóng và mở lại tin.','Your profile changed. Reopen the job.'):t('Phiên điền hồ sơ chưa sẵn sàng. Bạn vẫn có thể chọn “Tự điền trên Greenhouse” bên dưới.','Profile filling is unavailable. You can still choose “Fill out on Greenhouse” below.')
-     busy=false;launch.disabled=check.disabled=false
+     state.textContent=err.message==='profile_changed'?t('Hồ sơ vừa thay đổi. Hãy đóng và mở lại tin.','Your profile changed. Reopen the job.'):t('Chưa thể điền đơn. Hồ sơ của bạn vẫn được lưu. Vui lòng thử lại sau.','We couldn’t fill this form. Your profile is saved. Please try again later.')
+     busy=false
     }
    },'vvstart')
-   go.disabled=true
-   check.onchange=()=>{go.disabled=!check.checked}
-   wrap.append(info,edit,extra)
-   if(!generated)wrap.append(p(t('Tệp và liên kết CV không tự chuyển. Nếu cần đính kèm tệp, hãy chọn tự điền.','Files and résumé links are not transferred. Use the manual form to attach a file.')))
-   wrap.append(label,go,state)
+   go.setAttribute('aria-describedby',policy.id)
+   go.title=t('Chia sẻ hồ sơ với ','Share your profile with ')+company
+   wrap.append(go,state)
+   inside.append(wrap)
   }
-  const external=()=>{
-   launch.textContent=t('Tự điền trên Greenhouse','Fill out on Greenhouse')
-   launch.dataset.manual53=''
-   inside.append(row(launch),note)
-   cloudProfile().catch(()=>{note.textContent=t('Không đọc được hồ sơ. Bạn vẫn có thể tự điền đơn.','Profile unavailable. You can still fill out the form yourself.')})
-  }
+  const external=()=>cloudProfile().catch(()=>{note.textContent=t('Không đọc được hồ sơ. Hãy tải lại trang để thử lại.','Unable to check your profile. Please reload and retry.')})
 
   const receipt=state=>{
-   const message=state==='accepted'?t('Greenhouse đã xác nhận đơn của bạn.','Greenhouse confirmed receipt.'):state==='rejected'?t('Greenhouse từ chối đơn. Kiểm tra lại thông tin trước khi thử lại.','Greenhouse rejected this application. Check the details before trying again.'):t('Chưa có xác nhận. Kiểm tra email trước khi nộp lại. VieVot không tự gửi lại.','No confirmation yet. Check your email. VieVot will not resubmit automatically.')
+   const message=state==='accepted'?t('Đã tiếp nhận đơn ứng tuyển.','Your application was received.'):state==='rejected'?t('Đơn chưa được chấp nhận. Kiểm tra lại thông tin trước khi thử lại.','This application was not accepted. Check the details before trying again.'):t('Chưa có xác nhận. Kiểm tra email trước khi nộp lại. VieVot không tự gửi lại.','No confirmation yet. Check your email. VieVot will not resubmit automatically.')
    inside.replaceChildren(p(message))
   }
   async function prepare(){
@@ -551,19 +547,7 @@ async function cloudProfile(){
   }
   if(j.connected48)prepare().catch(()=>{note.textContent=t('Tải lại để kiểm tra hồ sơ.','Reload to check the application.')})
   else external()
-  return async (target,frame)=>{
-   if(!dialog.open)return
-   const bar=e('div','','auto45')
-   const current=await read().catch(()=>null)
-   if(!dialog.open)return
-   if(current?.file&&current.profile?.mode==='file')bar.append(fileButton({...current.file,mine:true}))
-   else if(current?.profile?.mode==='auto')bar.append(btn(t('Tải CV Word','Download Word résumé'),()=>wordDownload(current.profile)))
-   bar.append(change)
-   inside.replaceChildren(bar,frame);inside.className='loaded39'
-  }
  }
-
-
 async function native(card,x){
   const section=e('div','','native44')
   card.append(section)
