@@ -4,6 +4,41 @@ window.application44=function({api,t,me,e,a,p,h,btn,box,row,form}){
  const title=t('Hồ sơ ứng tuyển','Application profile')
  const settings=()=>a(title+' ↗',edit,'edit44')
  const read=()=>api(endpoint)
+const route49=(type,value)=>((type==='opening'||type==='world')&&/^\d{1,14}$/.test(value)||type==='item'&&/^[a-f0-9]{32}$/.test(value))?type+'='+value:''
+ const query49=new URLSearchParams(location.search)
+ const back49=['item','opening','world'].map(k=>route49(k,query49.get(k)||'')).find(Boolean)||''
+ const resume49=back49?'/jobs/?'+back49:''
+ const auth49=(type,value)=>{
+  const login=a(t('Đăng nhập','Sign in'),'/login','vvstart')
+  login.addEventListener('click',()=>{try{sessionStorage.setItem('vv49after',JSON.stringify([route49(type,value),Date.now()]))}catch{}})
+  return login
+ }
+ function afterLogin49(){
+  try{
+   const [part,time]=JSON.parse(sessionStorage.getItem('vv49after')||'[]')
+   sessionStorage.removeItem('vv49after')
+   if(part&&Date.now()-time<900000&&Date.now()>=time&&route49(...part.split('='))===part){location.replace('/jobs/?'+part);return true}
+  }catch{}
+  return false
+ }
+ function setup49(host,type,value,data){
+  const publicReady=me.completion.ready
+  const dest=route49(type,value)
+  const ready=!!(data?.profile?.mode&&data.rev&&(data.profile.mode!=='file'||data.file))
+  if(publicReady&&ready)return true
+  const box49=e('div','','setup49')
+  const url='/profile/?'+(publicReady?'application=1&':'')+dest
+  box49.append(e('strong',t('Chuẩn bị hồ sơ ứng tuyển','Set up your application profile')),
+   p(publicReady?t('Lưu tên, email và chọn CV một lần để dùng lại trên mọi thiết bị. Sau khi lưu, bạn sẽ trở về tin này.','Save your name, email and résumé once for all devices. You’ll return to this job after saving.'):t('Hoàn thành hồ sơ cá nhân và bật hiển thị để ứng tuyển. Email và CV ứng tuyển được lưu riêng.','Complete and publish your member profile first. Your application email and résumé stay private.')),
+   a(publicReady?t('Thiết lập hồ sơ ứng tuyển','Set up application profile'):t('Hoàn thành hồ sơ cá nhân','Complete member profile'),url,'vvstart'))
+  host.append(box49)
+  return false
+ }
+ async function require49(host,type,value){
+  try{return setup49(host,type,value,me.completion.ready?await read():null)}
+  catch{host.append(p(t('Không tải được hồ sơ. Hãy tải lại trang để thử lại.','Could not check your profile. Please reload to retry.')));return false}
+ }
+
  const status=()=>Object.assign(e('small','','state44'),{role:'status'})
  const fields=[
  ['given',t('Tên và tên đệm','Given names'),60,'given-name'],
@@ -225,6 +260,7 @@ const text=(x,k,fallback='')=>x[k]??fallback
    notice.textContent=pending===null&&stored?t('Tệp cũ sẽ bị xóa khi lưu.','Saving will delete the old file.'):pending&&x.mode!=='file'?t('Tệp mới vẫn sẽ được lưu riêng.','Your new file will also be saved privately.'):t('Chỉ phương án đang chọn được dùng mặc định khi ứng tuyển.','Only your selected option is used by default.')
   }
   const note=status(),save=e('button',t('Lưu hồ sơ ứng tuyển','Save application profile'),'vvstart')
+  if(resume49)save.textContent=t('Lưu và trở lại tin tuyển dụng','Save and return to job')
   save.type='submit'
   const actions=row(save),next=a(t('Tìm việc →','Browse jobs →'),'/jobs/')
   const remove=btn(t('Xóa hồ sơ ứng tuyển','Delete application profile'),async()=>{
@@ -249,6 +285,7 @@ const text=(x,k,fallback='')=>x[k]??fallback
      }
     }
     const r=await api('upload' in payload?'save46':endpoint,payload)
+    if(r.rev&&resume49){location.assign(resume49);return}
     rev=r.rev;stored=r.file;pending=undefined;picker.value=''
     savedLink=r.profile?.resume||'';inputs.resume.value=savedLink;grid.dispatchEvent(new Event('saved46'))
     if(!rev){
@@ -458,6 +495,10 @@ async function native(card,x){
    if(current)current.querySelector('.vvstart').disabled=true
    try{
     const data=await read()
+    if(!data.profile?.mode||data.profile.mode==='file'&&!data.file){
+     section.replaceChildren();setup49(section,'item',x.id,data);current=null;rev=null;return
+    }
+    if(!section.contains(note))section.replaceChildren(head,note)
     if(sending||(!force&&rev===data.rev))return
     if(dirty&&!force){note.textContent=t('Hồ sơ đã thay đổi. Tải lại để dùng bản mới.','Your profile has changed. Reload to use the latest version.');return}
     const z=data.profile||{},who=name(z)||me.name
@@ -498,5 +539,5 @@ async function native(card,x){
   await refresh(true)
  }
 
- return {editor,shortcut,employer,native,fileButton}
+ return {editor,shortcut,employer,native,fileButton,auth49,afterLogin49,back49,resume49,require49,read}
 }

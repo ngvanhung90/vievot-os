@@ -567,9 +567,11 @@ const googleArea=e('div'),help=p(t('Đang tải Google…','Loading Google…'))
 const applications=window.application44?.({api,t,me,e,a,p,h,btn,box,row,form})
 if(path==='/profile'){
  title(t('Hồ sơ của tôi','My profile'));if(!gate(false))return
+ if(applications&&!Q.has('application')&&!applications.back49&&applications.afterLogin49())return
+ if(applications?.back49&&!Q.has('application'))M.append(p(t('Lưu hồ sơ công khai để trở lại việc đã chọn. Email và CV ứng tuyển vẫn riêng tư.','Publish your profile to return to the selected job. Your application email and résumé remain private.')))
  if(applications){if(Q.has('application')){await applications.editor(M);return}applications.shortcut(M)}
  if(me.photo)M.append(Object.assign(e('img'),{src:me.photo,alt:me.name,width:64,height:64,referrerPolicy:'no-referrer'}))
- M.append(box(h('@'+me.handle),form([['name',t('Tên hiển thị','Display name'),'text',65,me.name],['skills',t('Kỹ năng','Skills'),'text',200,me.skills],['about',t('Giới thiệu','About'),'area',800,me.about],['visible',t('Công khai hồ sơ và các bài đã đăng','Make profile and posts public'),'checkbox',0,me.visible,true]],t('Lưu hồ sơ','Save profile'),async d=>{await api('profile',{...d,visible:!!d.visible});location.href=d.visible?'/people/?slug='+me.handle:'/profile?saved=1'}),Q.has('saved')&&p(t('Đã lưu hồ sơ riêng tư.','Private profile saved.'))));return
+ M.append(box(h('@'+me.handle),form([['name',t('Tên hiển thị','Display name'),'text',65,me.name],['skills',t('Kỹ năng','Skills'),'text',200,me.skills],['about',t('Giới thiệu','About'),'area',800,me.about],['visible',t('Công khai hồ sơ và các bài đã đăng','Make profile and posts public'),'checkbox',0,me.visible,true]],t('Lưu hồ sơ','Save profile'),async d=>{await api('profile',{...d,visible:!!d.visible});location.href=d.visible?(applications?.resume49||'/people/?slug='+me.handle):'/profile/?saved=1'+(applications?.back49?'&'+applications.back49:'')}),Q.has('saved')&&p(t('Đã lưu hồ sơ riêng tư.','Private profile saved.'))));return
 }
 if(path==='/surveys'||path==='/hub'&&Q.get('tab')==='survey'){
  title(t('Góp ý cho VieVot','Feedback for VieVot'))
@@ -749,8 +751,8 @@ if(kind==='contest'&&window.calls42&&!Q.has('mine')&&!Q.has('following')&&!pageO
   const selected=Q.get('call')
   const results=await window.calls42(api,t).catch(()=>null)
   if(!results)list.before(p(t('Chưa kiểm tra được biểu mẫu dự thi. Hãy tải lại trang.','Could not check entry forms. Please reload.')))
-  for(const c of results||[]){
-   if(selected?selected!==c.id:!fold42([c.name,c.org,c.topic,c.who,c.reward,c.id==='haply'?'3d thiết kế sản phẩm product design':'nghệ thuật thiết kế tranh design illustration art'].join(' ')).includes(fold42(q.value.trim())))continue
+  for(const c of (results||[]).sort((x,y)=>x.until-y.until)){
+   if(selected?selected!==c.id:!fold42([c.name,c.org,c.topic,c.who,c.reward,c.id==='firstcut'?'phim film student video animation hoạt hình sinh viên':c.id==='catit'?'cat mèo thủ công art craft':c.id==='haply'?'3d thiết kế sản phẩm product design':'nghệ thuật thiết kế tranh design illustration art'].join(' ')).includes(fold42(q.value.trim())))continue
    const card=box(e('small',c.org),h(c.name),p(c.topic),e('strong',c.reward),p(c.who),p(t('Hạn nộp · ','Deadline · ')+c.date))
    card.classList.add('call42',c.id+'42')
    if(!selected){card.append(a(t('Thể lệ và nộp bài →','Details and entry →'),'/contests/?call='+c.id,'vvstart'));list.append(card);continue}

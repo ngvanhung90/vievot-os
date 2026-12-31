@@ -750,10 +750,10 @@ Object.assign(groups,{marketing:t('Tiếp thị','Marketing'),code:t('Lập trì
     inside.append(e('strong',pay(j)+' · '+workTime(j)),p((j.company==='Mozilla'&&j.area==='can'?'Canada':areas[j.area]||j.place)),p(desc(j)))
     if(j.group==='training')inside.append(p(t('Dự án huấn luyện AI. Mức trả và số giờ thực tế phụ thuộc vào kết quả đánh giá, nơi ở và lượng tác vụ.','AI training project. Actual pay and hours depend on qualifications, location and task availability.')))
     if(j.unit==='h'&&j.id!==4857878101)inside.append(p(t('Mức nhà tuyển dụng công bố, cần xác nhận khi nhận đề nghị.','Posted rate. Confirm the agreed amount in your offer.')))
-    if(!me.handle)inside.append(p(t('Đăng nhập VieVot để mở hồ sơ ứng tuyển.','Sign in to VieVot to continue.')),a(t('Đăng nhập','Sign in'),'/login','vvstart'))
-    else if(!me.completion.ready)inside.append(p(t('Hoàn thành hồ sơ VieVot trước khi ứng tuyển.','Complete your VieVot profile before applying.')),a(t('Hoàn thành hồ sơ','Complete profile'),'/profile','vvstart'))
+    if(!me.handle)inside.append(p(t('Đăng nhập VieVot để mở hồ sơ ứng tuyển.','Sign in to VieVot to continue.')),applications.auth49('opening',j.id))
     else{
-
+     dialog.showModal()
+     if((j.connected48||!me.completion.ready)&&!await applications.require49(inside,'opening',j.id)||!dialog.open)return
      if(j.company==='Canonical')inside.append(p(t('Canonical yêu cầu bạn tự viết câu trả lời, không sử dụng AI. Có các đợt gặp mặt trực tiếp trong năm.','Canonical requires answers in your own words without AI and periodic in-person meetings.')))
      const note=p('');note.setAttribute('role','status')
      const launch=btn(t('Mở biểu mẫu tại đây','Open form here'),async()=>{
@@ -774,7 +774,7 @@ Object.assign(groups,{marketing:t('Tiếp thị','Marketing'),code:t('Lập trì
      },'vvstart')
      const openEmployer=applications.employer(inside,dialog,j,launch,note)
     }
-    dialog.showModal()
+    if(!dialog.open)dialog.showModal()
    }
    if(!result)list.before(p(t('Tạm thời chưa tải được việc quốc tế. Hãy tải lại trang.','Could not load international openings. Please reload.')))
    let openings=matching(result?.items||[])
@@ -859,13 +859,16 @@ Object.assign(groups,{marketing:t('Tiếp thị','Marketing'),code:t('Lập trì
    if(phrase&&!(j.title+' '+j.company+' '+(j.summary||'')+' '+(j.format?.includes('link')?'portfolio ':'')+(/design/i.test(j.title)?' thiết kế design':' app web')).toLowerCase().includes(phrase))continue
    const content=e('div')
    const open=btn(t('Xem yêu cầu','View requirements'),async()=>{
-    if(!gate())return
+    content.replaceChildren()
+    if(!me.handle){content.append(applications.auth49('world',j.id));return}
+    if(!await applications.require49(content,'world',j.id))return
+    const z=(await applications.read()).profile
     const x=await api('jobs-world?job='+j.id)
     const status={queued:t('Đang chờ gửi','Queued'),sending:t('Đang chờ xác nhận gửi','Awaiting confirmation'),accepted:t('Google đã nhận lệnh gửi. Đang chờ nhà tuyển dụng phản hồi.','Accepted by Google. Awaiting employer reply.'),uncertain:t('Chưa rõ kết quả gửi','Delivery uncertain'),changed:t('Tin đã thay đổi, chưa gửi.','Listing changed, not sent.'),expired:t('Hồ sơ hết hạn trong hàng đợi.','Queue entry expired.')}
     content.replaceChildren(p(x.body),p(t('Hồ sơ sẽ gửi qua Gmail Viera. Nhà tuyển dụng trả lời trực tiếp cho bạn.','Viera Gmail sends your application. The employer replies directly to you.')))
     if(x.status)return content.append(p(status[x.status]||x.status))
     if(!x.verified)return content.append(p(t('Vui lòng đăng nhập lại bằng Google với địa chỉ Gmail để xác minh địa chỉ trả lời.','Sign in again with Google using Gmail to verify your reply address.')))
-    content.append(p(t('Gửi đến ','Send to ')+x.recipient),p(t('Tiêu đề · ','Subject · ')+x.subject),p(j.requirements),form([['reply',t('Gmail đã dùng để đăng nhập','Gmail used to sign in'),'email',160],['note',t('Thư ứng tuyển theo yêu cầu bên trên','Cover note addressing the requirements above'),'area',3900],...(x.format.startsWith('cv')?[['cv',t('CV dạng văn bản, tối thiểu 100 ký tự','Plain text résumé, at least 100 characters'),'area',3800]]:[])],t('Xem lại trước khi gửi','Review application'),async d=>{
+    content.append(p(t('Gửi đến ','Send to ')+x.recipient),p(t('Tiêu đề · ','Subject · ')+x.subject),p(j.requirements),form([['reply',t('Gmail đã dùng để đăng nhập','Gmail used to sign in'),'email',160,z.email],['note',t('Thư ứng tuyển theo yêu cầu bên trên','Cover note addressing the requirements above'),'area',3900,[z.letter,z.portfolio].filter(Boolean).join('\n')],...(x.format.startsWith('cv')?[['cv',t('CV dạng văn bản, tối thiểu 100 ký tự','Plain text résumé, at least 100 characters'),'area',3800,[z.given,z.family,z.role,z.skills,z.experience,z.education,z.resume].filter(Boolean).join('\n').slice(0,3800)]]:[])],t('Xem lại trước khi gửi','Review application'),async d=>{
      if(x.format.includes('link')&&!/https:\/\/[^\s]+/i.test(d.note))return alert(t('Nhớ kèm đường dẫn HTTPS theo yêu cầu.','Include the requested HTTPS link.'))
      if(d.cv&&d.cv.trim().length<100)return alert(t('CV cần tối thiểu 100 ký tự.','Please enter at least 100 characters in your résumé.'))
      if(d.note.trim().length<90)return alert(t('Cần ít nhất 90 ký tự.','Write at least 90 characters.'))
@@ -876,6 +879,7 @@ Object.assign(groups,{marketing:t('Tiếp thị','Marketing'),code:t('Lập trì
      }catch(ex){if(ex.message==='reply37')return alert(t('Địa chỉ Gmail không trùng với phiên đăng nhập.','Use the Gmail address you signed in with.'));throw ex}
     }))
    })
+   if(Q.get('world')===String(j.id))open.click()
    list.append(box(e('small',j.scope==='SE'?'Arbetsförmedlingen · '+j.end.slice(0,10):'Hacker News · '+date(j.created)),h(j.title),p(j.company+' · '+(j.scope==='SE'?[t('Thụy Điển','Sweden'),j.town,j.mode].filter(Boolean).join(' · '):j.scope==='anywhere'?t('Từ xa toàn cầu','Worldwide remote'):t('Từ xa tại nhiều quốc gia','Remote in many countries'))),p(t('Nộp qua email trên VieVot. Hợp đồng và thanh toán do hai bên thỏa thuận.','Apply here by email. Contract and payment are arranged directly.')),open,content))
   }
  }
@@ -918,12 +922,15 @@ if(kind==='product'){
 if(me.handle&&!x.mine)card.append(btn(t('Báo cáo','Report'),async()=>{const reason=prompt(t('Lý do báo cáo','Reason for report'));if(reason){await api('report',{id:x.id,reason});card.append(p(t('Đã gửi báo cáo','Reported')))}}))
 const form32=approved32(x)
 if(['job','contest'].includes(kind)&&x.deadline>Date.now())card.append(share32(x.title,url(x)))
-if(form32&&me.handle&&!x.mine&&x.deadline>Date.now()&&(kind==='contest'||gate()))card.append(partner32(x,form32))
+if(form32&&me.handle&&!x.mine&&x.deadline>Date.now()&&(kind==='contest'||await applications.require49(card,'item',x.id)))card.append(partner32(x,form32))
 if(x.video)card.append(btn(t('▶ Phát video YouTube','▶ Play YouTube video'),()=>{let frame=e('iframe');frame.title=x.title;frame.src='https://www.youtube-nocookie.com/embed/'+x.video+'?autoplay=1';frame.allow='autoplay; fullscreen';frame.referrerPolicy='strict-origin';card.querySelector('.play22').replaceWith(frame)},'play22'))
 const remove=i=>btn(t('Gỡ','Remove'),async()=>{if(confirm(t('Gỡ nội dung này?','Remove this content?'))){await api('remove',{id:i});location.href=i===x.id?({job:'/jobs',contest:'/contests',post:'/community',product:'/products/'})[kind]:location.href}})
 if(me.handle){
  card.append(row(btn((x.liked?'♥ ':'♡ ')+x.likes,async()=>{await api('like',{target:x.id,on:!x.liked});location.reload()}),x.mine?remove(x.id):contact(x.handle)))
- if(!form32&&kind==='job'&&!x.mine&&x.deadline>Date.now()&&gate())await applications.native(card,x)
+ if(!form32&&kind==='job'&&!x.mine&&x.deadline>Date.now()){
+  if(!me.completion.ready)await applications.require49(card,'item',x.id)
+  else await applications.native(card,x)
+ }
  if(!form32&&kind==='contest'&&!x.mine&&x.deadline>Date.now())card.append(a(t('Dự thi bằng video','Enter with video'),'/publish?kind=post&parent='+x.id,'vvstart'))
 }else{
  const to=encodeURIComponent(url(x))
