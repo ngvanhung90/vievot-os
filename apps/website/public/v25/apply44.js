@@ -399,10 +399,82 @@ function attachment48(data){
  }
  function employer(inside,dialog,j,launch,note){
   const change=settings()
-  const external=()=>{
-   launch.textContent=t('Mở đơn Greenhouse','Open Greenhouse form')
-   inside.append(p(t('Tin này nhận đơn qua Greenhouse. Bạn cần điền và chọn CV trong biểu mẫu của nhà tuyển dụng. VieVot chưa thể chuyển hồ sơ cho tin này.','This employer uses Greenhouse. Complete the form and choose a résumé there. VieVot cannot forward your profile for this opening.')),row(launch,change),note)
+async function cloudProfile(){
+   const data=await read()
+   if(!dialog.open||!inside.contains(launch))return
+   const x=data?.profile,edit=a(title,'/profile/?application=1&opening='+j.id,'edit44')
+   const wrap=e('section','','setup49 cloud53')
+   inside.insertBefore(wrap,launch.parentElement)
+   wrap.append(e('strong',t('Dùng hồ sơ VieVot','Use your VieVot profile')))
+   if(!x?.given||!x.email){
+    wrap.append(p(t('Lưu tên và email một lần để dùng lại khi ứng tuyển. Bạn vẫn có thể tự điền đơn bên dưới.','Save your name and email once for future applications, or fill out the form yourself.')),edit)
+    return
+   }
+   const generated=x.mode==='auto'&&[x.role,x.skills,x.letter,x.education,x.experience].some(v=>v?.trim())
+   const state=status(),check=e('input'),label=e('label','','agree53')
+   check.type='checkbox'
+   const who=[x.given,x.family].filter(Boolean)
+   if(['family','compact'].includes(x.order))who.reverse()
+   const info=p(who.join(x.order==='compact'?'':' ')+' · '+x.email)
+   const company=j.company.trim()
+   label.append(check,document.createTextNode(t('Tôi đồng ý chuyển thông tin liên hệ, liên kết nghề nghiệp'+(generated?' và CV dạng văn bản':'')+' qua Cloudflare vào đơn Greenhouse của '+company+'.','I agree to share my contact details, professional links'+(generated?' and résumé text':'')+' through Cloudflare with '+company+' on Greenhouse.')))
+   const extra=p(t('Bạn tự điền phần còn thiếu và bấm nộp. Dữ liệu có thể được nhận ngay khi mở. Phiên dùng chung hạn mức 10 phút/ngày, có thể ngắt giữa chừng.','Complete missing fields and submit yourself. Data may be received on opening. Sessions share 10 minutes per day and may end early.'))
+   let busy=false
+   const go=btn(t('Mở đơn với hồ sơ','Open with profile'),async()=>{
+    if(busy||!check.checked||!dialog.open)return
+    busy=true;launch.disabled=check.disabled=true
+    state.textContent=t('Đang mở đơn Greenhouse…','Opening Greenhouse…')
+    let end
+    try{
+     const result=await api('cloud53',{action:'open',job:String(j.id),rev:data.rev,consent:'greenhouse-profile-53',width:Math.min(1080,Math.max(320,Math.floor(inside.clientWidth-24)))})
+     let finished=false
+     end=()=>{
+      if(finished)return
+      finished=true
+      window.removeEventListener('pagehide',end)
+      api('cloud53',{action:'close',session:result.session}).catch(()=>{})
+     }
+     const view=new URL(result.view)
+     if(view.origin!=='https://live.browser.run'||view.pathname!=='/ui/view'||view.searchParams.get('mode')!=='tab')throw Error('view')
+     if(!dialog.open||!inside.contains(go)){end();return}
+     dialog.addEventListener('close',end,{once:true})
+     window.addEventListener('pagehide',end,{once:true})
+     const viewer=e('iframe')
+     viewer.setAttribute('sandbox','allow-scripts allow-same-origin')
+     viewer.referrerPolicy='no-referrer'
+     viewer.title=company+' · Greenhouse'
+     viewer.setAttribute('allow',"camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; clipboard-read 'none'; clipboard-write 'none'")
+     viewer.src=view.href
+     const hint=e('small',t('Đã điền '+result.total+' mục. ','Filled '+result.total+' fields. ')+(result.cv?t('CV dạng văn bản. ','Résumé text added. '):t('Chưa thêm CV. ','No résumé added. '))+t('Kiểm tra và tự nộp trên Greenhouse. Không đăng nhập dịch vụ khác trong khung này.','Review and submit on Greenhouse. Do not sign into other services here.'))
+     const manual=btn(t('Mở đơn trống','Open blank form'),async()=>{
+      if(!confirm(t('Đóng phiên và mở đơn trống? Nội dung chưa nộp sẽ mất.','Close this session and open a blank form? Unsaved answers will be lost.')))return
+      viewer.remove();end()
+      inside.className='';inside.replaceChildren(launch,note)
+      note.textContent=''
+      launch.disabled=false;launch.click()
+     },'edit44')
+     const toolbar=e('div','','auto45 handoff53')
+     toolbar.append(hint,manual)
+     inside.replaceChildren(toolbar,viewer);inside.className='loaded39'
+    }catch(err){
+     if(end)end()
+     state.textContent=err.message==='profile_changed'?t('Hồ sơ vừa thay đổi. Hãy đóng và mở lại tin.','Your profile changed. Reopen the job.'):t('Phiên điền hồ sơ chưa sẵn sàng. Bạn vẫn có thể chọn “Tự điền trên Greenhouse” bên dưới.','Profile filling is unavailable. You can still choose “Fill out on Greenhouse” below.')
+     busy=false;launch.disabled=check.disabled=false
+    }
+   },'vvstart')
+   go.disabled=true
+   check.onchange=()=>{go.disabled=!check.checked}
+   wrap.append(info,edit,extra)
+   if(!generated)wrap.append(p(t('Tệp và liên kết CV không tự chuyển. Nếu cần đính kèm tệp, hãy chọn tự điền.','Files and résumé links are not transferred. Use the manual form to attach a file.')))
+   wrap.append(label,go,state)
   }
+  const external=()=>{
+   launch.textContent=t('Tự điền trên Greenhouse','Fill out on Greenhouse')
+   launch.dataset.manual53=''
+   inside.append(row(launch),note)
+   cloudProfile().catch(()=>{note.textContent=t('Không đọc được hồ sơ. Bạn vẫn có thể tự điền đơn.','Profile unavailable. You can still fill out the form yourself.')})
+  }
+
   const receipt=state=>{
    const message=state==='accepted'?t('Greenhouse đã xác nhận đơn của bạn.','Greenhouse confirmed receipt.'):state==='rejected'?t('Greenhouse từ chối đơn. Kiểm tra lại thông tin trước khi thử lại.','Greenhouse rejected this application. Check the details before trying again.'):t('Chưa có xác nhận. Kiểm tra email trước khi nộp lại. VieVot không tự gửi lại.','No confirmation yet. Check your email. VieVot will not resubmit automatically.')
    inside.replaceChildren(p(message))
