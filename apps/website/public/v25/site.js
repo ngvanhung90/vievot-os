@@ -564,8 +564,10 @@ const googleArea=e('div'),help=p(t('Đang tải Google…','Loading Google…'))
  return
 
 }
+const applications=window.application44?.({api,t,me,e,a,p,h,btn,box,row,form})
 if(path==='/profile'){
  title(t('Hồ sơ của tôi','My profile'));if(!gate(false))return
+ if(applications){if(Q.has('application')){await applications.editor(M);return}applications.shortcut(M)}
  if(me.photo)M.append(Object.assign(e('img'),{src:me.photo,alt:me.name,width:64,height:64,referrerPolicy:'no-referrer'}))
  M.append(box(h('@'+me.handle),form([['name',t('Tên hiển thị','Display name'),'text',65,me.name],['skills',t('Kỹ năng','Skills'),'text',200,me.skills],['about',t('Giới thiệu','About'),'area',800,me.about],['visible',t('Công khai hồ sơ và các bài đã đăng','Make profile and posts public'),'checkbox',0,me.visible,true]],t('Lưu hồ sơ','Save profile'),async d=>{await api('profile',{...d,visible:!!d.visible});location.href=d.visible?'/people/?slug='+me.handle:'/profile?saved=1'}),Q.has('saved')&&p(t('Đã lưu hồ sơ riêng tư.','Private profile saved.'))));return
 }
@@ -698,6 +700,7 @@ if(path==='/privacy'||path==='/partners'||path==='/security'){
  const privacy=path==='/privacy'
  title(privacy?t('Quyền riêng tư','Privacy'):t('Hợp tác cùng VieVot','Partner with VieVot'))
  M.append(box(...(privacy?[
+ p(t('Hồ sơ ứng tuyển riêng được lưu theo tài khoản trên Cloudflare D1. Bạn có thể xóa trong Hồ sơ ứng tuyển. Xóa bản riêng không thu hồi đơn đã gửi. Khi ứng tuyển tin VieVot, chủ tin nhận nội dung bạn xem lại và gửi. Với Greenhouse, bạn tự chuyển dữ liệu vào biểu mẫu của nhà tuyển dụng. Sao chép và tải CV có thể để lại bản trên thiết bị.','Your private application profile is saved to your account in Cloudflare D1. Delete it in Application profile. This does not withdraw sent applications. A VieVot job poster receives your reviewed submission. For Greenhouse, you transfer details to the employer form yourself. Clipboard and downloaded copies can remain on your device.')),
  p(t('Biểu mẫu đối tác chỉ kết nối Tally khi bạn chọn mở. Thông tin đã điền được gửi cho đơn vị nhận hồ sơ qua Tally. Tệp tin nhắn chỉ hai bên tải được. Free lưu 7 ngày, Pro lưu 30 ngày. Nội dung chat giữ lại sau khi tệp hết hạn. Chỉ mở tệp từ người bạn tin tưởng. Bản dùng thử kết nối máy chủ tác giả khi bấm mở.','Partner forms only connect to Tally on request. Form data goes to the organizer via Tally. Message files are available only to participants for 7 days on Free or 30 days on Pro. Chat text remains. Only open trusted files. Demos connect to the creator’s host on demand.')),
  p(t('Đăng nhập Google sẽ điền tên và ảnh vào hồ sơ riêng. VieVot lưu mã nhận dạng Google đã băm, không lưu mật khẩu Google. Với khóa truy cập, thiết bị giữ khóa riêng. Trang web tĩnh được phân phối qua GitHub Pages.','Google sign-in fills your private profile with your name and picture. VieVot stores a hashed Google identifier and never stores Google passwords. Your authenticator holds your private passkey. GitHub Pages delivers the static site.')),
  p(t('VieVot dùng cookie đăng nhập trong 7 ngày. Bạn có thể ẩn hồ sơ và gỡ bài. Bài đăng và bình luận là công khai. Không đưa thông tin nhạy cảm vào bài đăng.','Sign-in cookies last 7 days. You can hide your profile and remove your posts. Posts and comments are public. Keep sensitive data out of posts.')),
@@ -747,7 +750,7 @@ if(kind==='contest'&&window.calls42&&!Q.has('mine')&&!Q.has('following')&&!pageO
   const results=await window.calls42(api,t).catch(()=>null)
   if(!results)list.before(p(t('Chưa kiểm tra được biểu mẫu dự thi. Hãy tải lại trang.','Could not check entry forms. Please reload.')))
   for(const c of results||[]){
-   if(selected?selected!==c.id:!fold42([c.name,c.org,c.topic,c.who,c.reward,'nghệ thuật thiết kế tranh design illustration art'].join(' ')).includes(fold42(q.value.trim())))continue
+   if(selected?selected!==c.id:!fold42([c.name,c.org,c.topic,c.who,c.reward,c.id==='haply'?'3d thiết kế sản phẩm product design':'nghệ thuật thiết kế tranh design illustration art'].join(' ')).includes(fold42(q.value.trim())))continue
    const card=box(e('small',c.org),h(c.name),p(c.topic),e('strong',c.reward),p(c.who),p(t('Hạn nộp · ','Deadline · ')+c.date))
    card.classList.add('call42',c.id+'42')
    if(!selected){card.append(a(t('Thể lệ và nộp bài →','Details and entry →'),'/contests/?call='+c.id,'vvstart'));list.append(card);continue}

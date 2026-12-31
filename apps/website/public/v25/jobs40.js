@@ -31,6 +31,7 @@ function form(fields,s,fn){
  f.onsubmit=async ev=>{ev.preventDefault();if(b.disabled)return;b.disabled=true;err.textContent='';try{await fn(Object.fromEntries(new FormData(f)))}catch(ex){fail(ex)}finally{b.disabled=false}}
  return f
 }
+const applications=window.application44?.({api,t,me,e,a,p,h,btn,box,row,form})
 const names={post:t('Bài viết','Posts'),product:t('Sản phẩm','Products'),job:t('Việc làm','Jobs'),contest:t('Cuộc thi','Contests')}
 const url=x=>({post:'/community?post=',product:'/products/?item=',contest:'/contests/?item=',job:'/jobs/?item='})[x.kind]+x.id
 const contact=(u,s=t('Nhắn tin','Message'))=>a(s,'/messages?to='+u,'vvstart')
@@ -715,6 +716,7 @@ if(document.querySelector('script[data-direct="40"]')){
    }
 Object.assign(groups,{marketing:t('Tiếp thị','Marketing'),code:t('Lập trình','Coding'),training:t('Huấn luyện AI','AI training')})
    Object.assign(areas,{
+    london:t('Luân Đôn · Anh','London · UK'),rome:'Rome',leuven:t('Leuven · Bỉ','Leuven · Belgium'),lat7:t('Argentina, Brazil, Colombia, Chile, Mexico, Cộng hòa Dominica, Peru','Argentina, Brazil, Colombia, Chile, Mexico, Dominican Republic, Peru'),mxla:t('Mexico, Brazil, Nam Mỹ, châu Âu','Mexico, Brazil, South America, Europe'),paris:'Paris / Bordeaux',bordeaux:'Bordeaux',waterloo:'Waterloo · Ontario',japan:t('Nhật Bản','Japan'),
     atari:t('Từ xa · Mỹ hoặc châu Âu','Remote · US or Europe'),mx:'Mexico',mxc:'Mexico City',hk:t('Hồng Kông','Hong Kong'),eastus:t('Miền Đông Mỹ','Eastern US'),canada:'Canada',med:t('Mỹ, Canada, Ấn Độ và châu Âu','US, Canada, India and Europe'),la:'Los Angeles',cal:'San Francisco / Los Angeles',nyc:'New York City',co:'Colombia',atl:'Atlanta · Remote',gl4:t('Canada, Ba Lan, Anh, Mỹ','Canada, Poland, UK, US'),apac:t('Châu Á – Thái Bình Dương','Asia Pacific'),amer:t('Châu Mỹ','Americas'),
     jp:t('Từ xa · Cần am hiểu thị trường Nhật','Remote · Japan expertise required'),brook:t('Brooklyn · Kết hợp','Brooklyn · Hybrid'),sg:t('Singapore · Kết hợp','Singapore · Hybrid'),lat:t('Mỹ Latinh','Latin America'),col:'Medellín',fr:t('Pháp','France'),de:t('Đức','Germany'),uk:t('Anh','UK'),eu6:t('Bỉ, Đan Mạch, Phần Lan, Pháp, Hà Lan, Ba Lan','Belgium, Denmark, Finland, France, Netherlands, Poland'),gl3:t('Anh, Ba Lan hoặc Israel','UK, Poland or Israel'),india:t('Ấn Độ','India'),states:t('Mỹ · Giới hạn bang','US · State limits'),cp:t('Mỹ, châu Âu, Canada hoặc Mỹ Latinh','US, Europe, Canada or LATAM'),ny50:t('Trong 50 dặm quanh New York','Within 50 miles of NYC'),us3:'New York, California, Illinois',caus:'California',
     et:t('Từ xa · Giờ miền Đông Mỹ','Remote · US Eastern hours'),remote:t('Từ xa · Chưa rõ quốc gia','Remote · Countries not specified'),mix:t('Từ xa hoặc kết hợp','Remote or hybrid'),uscit:t('Công dân Mỹ sống tại Mỹ','US citizens residing in the US'),ny:t('Ưu tiên New York','New York preferred'),ar:'Argentina',usa:t('Mỹ','US'),bc:t('Canada · Ontario và British Columbia','Canada · Ontario and British Columbia'),flex:t('Mỹ · Có thể cần đến văn phòng','US · May require office attendance'),west:t('Yêu cầu quyền làm việc tại Mỹ · Xem khu vực','US work authorization · Check eligible regions'),vn:t('Việt Nam','Vietnam'),th:t('Thái Lan','Thailand')
@@ -722,8 +724,8 @@ Object.assign(groups,{marketing:t('Tiếp thị','Marketing'),code:t('Lập trì
    const types={part:t('Bán thời gian','Part-time'),project:t('Freelance / Hợp đồng','Freelance / Contract'),regular:t('Tuyển dụng','Employment')}
    const pay=j=>{
     if(!j.rate)return j.id===2259130?t('Bạn đề xuất giá/giờ','Quote your hourly rate'):t('Chưa công bố thù lao','Pay not disclosed')
-    const amount=vi?j.rate.replaceAll(',',' ').replace('.',','):j.rate
-    const unit={h:t('USD/giờ','USD/hr'),usyr:t('USD/năm · Mỹ','USD/year · US'),usbase:t('USD · Lương cơ bản tại Mỹ','USD · US base salary'),cabase:t('CAD · Lương cơ bản','CAD · Base pay'),base:t('USD · Lương cơ bản','USD · Base pay'),'usd?':t('USD · Chưa rõ kỳ trả','USD · Period unspecified'),'cad?':t('CAD · Chưa rõ kỳ trả','CAD · Period unspecified')}
+    const amount=vi?j.rate.replaceAll(',',' ').replaceAll('.',','):j.rate
+    const unit={gbp:t('GBP/năm','GBP/year'),h:t('USD/giờ','USD/hr'),usyr:t('USD/năm · Mỹ','USD/year · US'),usbase:t('USD · Lương cơ bản tại Mỹ','USD · US base salary'),cabase:t('CAD · Lương cơ bản','CAD · Base pay'),base:t('USD · Lương cơ bản','USD · Base pay'),'usd?':t('USD · Chưa rõ kỳ trả','USD · Period unspecified'),'cad?':t('CAD · Chưa rõ kỳ trả','CAD · Period unspecified')}
     return amount+' '+unit[j.unit]
    }
    const workTime=j=>j.hours?j.hours.endsWith('m')?j.hours.slice(0,-1)+t(' giờ/tháng',' h/month'):j.hours.endsWith('t')?j.hours.slice(0,-1)+t(' giờ tổng cộng',' hours total'):j.hours+t(' giờ/tuần',' h/week'):types[j.kind]
@@ -753,7 +755,7 @@ Object.assign(groups,{marketing:t('Tiếp thị','Marketing'),code:t('Lập trì
     else{
      inside.append(p(t('Nhà tuyển dụng nhận hồ sơ qua Greenhouse ngay trong cửa sổ này. Khi mở biểu mẫu, trình duyệt kết nối với Greenhouse. VieVot không gửi thay bạn, lưu câu trả lời hay xử lý tiền công.','The employer receives your application via Greenhouse in this window. Opening the form connects your browser to Greenhouse. VieVot does not submit for you, store your answers or process compensation.')))
      if(j.company==='Canonical')inside.append(p(t('Canonical yêu cầu bạn tự viết câu trả lời, không sử dụng AI. Có các đợt gặp mặt trực tiếp trong năm.','Canonical requires answers in your own words without AI and periodic in-person meetings.')))
-     inside.append(p(t('Đọc điều kiện địa điểm, tự điền và nhấn “Submit application”. Chỉ coi hồ sơ đã gửi khi biểu mẫu xác nhận.','Check eligibility, enter your details and select “Submit application”. Wait for confirmation from the form.')))
+     inside.append(p(t('Dùng thanh điền nhanh để sao chép hoặc kéo thông tin đã lưu. Kiểm tra điều kiện, nhấn “Submit application” rồi chờ xác nhận.','Use the quick-fill bar to copy or drag saved details. Check eligibility, select “Submit application” and wait for confirmation.')))
      const note=p('');note.setAttribute('role','status')
      const launch=btn(t('Mở biểu mẫu tại đây','Open form here'),async()=>{
       note.textContent=t('Đang kiểm tra tin…','Checking opening…')
@@ -763,15 +765,15 @@ Object.assign(groups,{marketing:t('Tiếp thị','Marketing'),code:t('Lập trì
        else note.textContent=t('Chưa xác nhận được tình trạng tin. Hãy thử lại sau.','Unable to verify the opening. Please retry later.')
        return
       }
-      if(!dialog.open||target.id!==j.id||!/^https:\/\/job-boards\.(?:eu\.)?greenhouse\.io\/(velir|b12|amaehealth|goodinside|agency|implicit|newlabcareers|cofertility|lockwood|craftsman|springboardmentors|flex|hugeinc|dept|humansignal|canonical|wikimedia|grafanalabs|gitlab|costar|correlationone|generalassembly|nttdatausa|agencywithin|udacity|housebuyersofamerica|alphalion|mozilla|twilio|codepath|hook|atariinc|nex|sponsorsforeducationalopportunity|heygen|doxim|tubescience52|bungie|enumerate|sociallyin|carrotfertility|alphasense|reddit)\/jobs\/[0-9]+$/.test(target.url)||!target.url.endsWith('/'+j.id))return
+      if(!dialog.open||target.id!==j.id||!/^https:\/\/job-boards\.(?:eu\.)?greenhouse\.io\/(velir|b12|amaehealth|goodinside|agency|implicit|newlabcareers|cofertility|lockwood|craftsman|springboardmentors|flex|hugeinc|dept|humansignal|canonical|wikimedia|grafanalabs|gitlab|costar|correlationone|generalassembly|nttdatausa|agencywithin|udacity|housebuyersofamerica|alphalion|mozilla|twilio|codepath|hook|atariinc|nex|sponsorsforeducationalopportunity|heygen|doxim|tubescience52|bungie|enumerate|sociallyin|carrotfertility|alphasense|reddit|unknownworlds|axios|oliver|teravision|datacamp|lumimeds|counterpart|osano|openmined|mirakllabs|sonyinteractiveentertainmentglobal|affirm)\/jobs\/[0-9]+$/.test(target.url)||!target.url.endsWith('/'+j.id))return
       const frame=e('iframe')
       frame.setAttribute('sandbox','allow-scripts allow-forms allow-same-origin')
-      frame.setAttribute('allow',"camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'")
+      frame.setAttribute('allow',"camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; clipboard-read 'none'; clipboard-write 'none'")
       frame.referrerPolicy='no-referrer';frame.title=label.textContent;frame.src=target.url
       const hint=e('small',t('Biểu mẫu của nhà tuyển dụng · Greenhouse · Nếu không tải được, hãy đóng và thử lại.','Employer form · Greenhouse · If unavailable, close and retry.'))
-      inside.replaceChildren(hint,frame);inside.className='loaded39'
+      inside.replaceChildren(applications.tools(),hint,frame);inside.className='loaded39'
      },'vvstart')
-     inside.append(launch,note)
+     const edit=a(t('Thiết lập hồ sơ ứng tuyển','Set up application profile')+' ↗','/profile/?application=1','edit44');edit.target='_blank';edit.rel='noopener noreferrer';inside.append(row(launch,edit),note)
     }
     dialog.showModal()
    }
@@ -782,6 +784,7 @@ Object.assign(groups,{marketing:t('Tiếp thị','Marketing'),code:t('Lập trì
     if(linked)openForm(linked)
     else if(Q.has('opening'))list.before(p(t('Tin này không còn trong danh sách hiện tại.','This role is no longer available.')))
     const pane=e('section','','direct39'),controls=row(),filters=row(),counter=e('small'),cards=e('div','','grid22')
+    if(me.handle)pane.append(a(t('Hồ sơ ứng tuyển','Application profile')+' →','/profile/?application=1','edit44'))
     counter.setAttribute('role','status')
     const select=(name,values)=>{
      const id='filter40'+name
@@ -921,7 +924,7 @@ if(x.video)card.append(btn(t('▶ Phát video YouTube','▶ Play YouTube video')
 const remove=i=>btn(t('Gỡ','Remove'),async()=>{if(confirm(t('Gỡ nội dung này?','Remove this content?'))){await api('remove',{id:i});location.href=i===x.id?({job:'/jobs',contest:'/contests',post:'/community',product:'/products/'})[kind]:location.href}})
 if(me.handle){
  card.append(row(btn((x.liked?'♥ ':'♡ ')+x.likes,async()=>{await api('like',{target:x.id,on:!x.liked});location.reload()}),x.mine?remove(x.id):contact(x.handle)))
- if(!form32&&kind==='job'&&!x.mine&&x.deadline>Date.now()&&gate())card.append(form([['body',t('Đề xuất của bạn','Your proposal'),'area',1800]],t('Ứng tuyển','Apply'),async d=>{await api('apply',{...d,target:x.id});location.href='/desk'}))
+ if(!form32&&kind==='job'&&!x.mine&&x.deadline>Date.now()&&gate())await applications.native(card,x)
  if(!form32&&kind==='contest'&&!x.mine&&x.deadline>Date.now())card.append(a(t('Dự thi bằng video','Enter with video'),'/publish?kind=post&parent='+x.id,'vvstart'))
 }else{
  const to=encodeURIComponent(url(x))
