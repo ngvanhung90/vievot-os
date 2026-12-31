@@ -142,3 +142,49 @@
 .form39 .privacy56 summary::-webkit-details-marker{display:none}
 .form39 .privacy56 p{position:absolute;right:12px;top:calc(100% - 4px);background:white;font:14px/1.5 system-ui;max-width:min(390px,85%);margin:0;padding:16px;border:1px solid #e8dce3;border-radius:12px;box-shadow:0 12px 28px #30162618}
 @media(max-width:520px){.form39 :is(.apply56,.action56) .vvstart{width:100%}.form39 .top39{gap:6px;padding:10px 14px}}
+
+.form39 .read58,.form39 .read58 *{-webkit-user-select:text;user-select:text}
+.form39 .bar58 [hidden],.form39 .read58 [hidden]{display:none!important}
+.form39 .read58 summary,.form39 .tools58 button,.form39 .bar58>button{color:#77214c;font-size:14px;font-weight:650;cursor:pointer}
+.form39 .read58 summary{padding:9px 0;width:fit-content}
+.form39 .tools58{display:flex;gap:10px;flex-wrap:wrap;padding:6px 0 12px}
+.form39 .tools58 button,.form39 .bar58>button{padding:7px 12px;background:white;border:1px solid #dfcdd6;border-radius:22px}
+.form39 .text58{padding:4px 16px;overflow:auto;overscroll-behavior:contain;max-height:46dvh;white-space:pre-line;color:#202333;background:white;line-height:1.62;overflow-wrap:anywhere;font-size:16px;border:1px solid #eee6eb;border-radius:12px;scrollbar-gutter:stable}
+.form39 .text58 p,.form39 .text58 li{margin:0 0 10px}
+.form39 .text58 h3{margin:18px 0 9px;font-size:1.03em}
+.form39 .text58 ol{padding-inline-start:24px}
+.form39 .text58 ::selection{background:#ebcfe0;color:#241321}
+.form39 .apply56.busy58{margin-bottom:10px}
+.form39 .apply56.busy58 button::before{content:'';width:14px;height:14px;border-radius:50%;border:2px solid #ffffff70;border-top-color:white;animation:spin58 .75s linear infinite;margin-right:8px}
+@keyframes spin58{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.form39 .apply56.busy58 button::before{animation:none}}
+.form39:has(.live58){display:flex;flex-direction:column;height:93dvh;overflow:hidden}
+.form39:has(.live58):not([open]){display:none}
+.form39 .live58{position:relative;min-height:0;flex:1;display:flex}
+.form39 .bar58{padding:5px 16px;gap:8px;justify-content:space-between}
+.form39 .bar58 small{flex:0 1 auto;padding:0}
+.form39 .bar58 strong{font-size:13px}
+.form39 .bar58:has(.read58[open]){flex:1;min-height:0;display:block;position:relative;padding:8px 14px;overflow:auto}
+.form39 .bar58:has(.read58[open])>strong{position:absolute;top:16px;right:148px}
+.form39 .bar58:has(.read58[open])>button{position:absolute;right:12px;top:8px}
+.form39 .bar58 .read58[open]{display:block;width:100%;height:100%;min-width:0}
+.form39 .bar58 .read58[open]::details-content{display:flex;flex-direction:column;min-height:0;height:calc(100% - 44px)}
+.form39 .bar58 .read58 summary{min-height:26px;box-sizing:content-box}
+.form39 .bar58 .tools58{padding:0 0 10px;gap:6px}
+.form39 .bar58 .text58{flex:1;min-height:160px;max-height:calc(93dvh - 205px);width:100%;box-sizing:border-box;scroll-behavior:auto}
+.form39 .bar58 .read58 small{position:absolute;bottom:12px;right:20px;background:white}
+.form39 .barOption58{display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer}
+.form39 .barOption58 input{width:18px;height:18px;accent-color:#77214c}
+.form39 .stage58{--nav58:49px;position:relative;flex:1;overflow:clip;min-height:0}
+.form39 .stage58.full58{--nav58:0px}
+.form39 .stage58.behind58{visibility:hidden;pointer-events:none;position:absolute;inset:50px 0 0}
+.form39 .stage58 iframe{position:absolute;left:0;top:calc(-1 * var(--nav58));width:100%;height:calc(100% + var(--nav58));min-height:0;border:0}
+@media(max-width:520px){.form39 .bar58{padding:5px 12px;gap:4px}.form39 .bar58 small{font-size:12px}.form39 .bar58 button,.form39 .tools58 button{font-size:13px;padding:8px}.form39 .text58{padding:8px 12px}.form39 .bar58:has(.read58[open]){padding:6px;gap:5px}}
+
+@media(max-width:520px){
+ .form39 .bar58:has(.read58[open])>strong{top:13px;right:127px}
+ .form39 .bar58:has(.read58[open])>button{right:6px;top:6px}
+ .form39 .bar58 .read58[open] summary{font-size:13px}
+ .form39 .bar58 .text58{scrollbar-gutter:auto}
+}
+@media(max-width:355px){.form39 .bar58:has(.read58[open])>strong{right:115px;font-size:11px}}

@@ -406,6 +406,66 @@ function attachment48(data){
 
 function employer(inside,dialog,j,launch,note){
   const change=settings()
+function textPanel(){
+   const panel=e('details','','read58')
+   const trigger=e('summary',t('Mô tả và câu hỏi','Description and questions'))
+   const text=e('div','','text58')
+   text.tabIndex=0
+   text.setAttribute('translate','yes')
+   text.setAttribute('aria-label',trigger.textContent)
+   const name=t('Câu hỏi ứng tuyển','Application questions')
+   const tools=row()
+   const jump=btn(name,()=>{text.scrollTop+=questions.getBoundingClientRect().top-text.getBoundingClientRect().top;text.focus({preventScroll:true})})
+   const questions=e('h3',name)
+   const intro=e('div','','copy58')
+   const body=e('div','','body58')
+   const fallback=Array.from(inside.querySelectorAll(':scope > p')).map(n=>n.textContent).filter(Boolean).join('\n')
+   body.textContent=fallback
+   intro.append(body)
+   const select=btn(t('Chọn văn bản','Select text'),()=>{
+    const range=document.createRange()
+    range.selectNodeContents(intro)
+    const selection=window.getSelection()
+    selection.removeAllRanges();selection.addRange(range)
+   })
+   tools.className='tools58'
+   tools.append(jump,select)
+   jump.hidden=true
+   const notice=e('small',t('Đang tải nội dung…','Loading details…'))
+   notice.role='status'
+   text.append(intro)
+   panel.append(trigger,tools,text,notice)
+   let touched=false
+   for(const ev of ['pointerdown','keydown','wheel','touchstart'])text.addEventListener(ev,()=>{touched=true},{passive:true})
+   tools.addEventListener('click',()=>{touched=true})
+   const fill=async()=>{
+    const result=await api('job-text58?job='+encodeURIComponent(j.id))
+    if(!dialog.open)return
+    if(String(result.id)!==String(j.id)||!result.body&&!result.questions?.length)throw Error('empty')
+    if(result.body){
+     const fragment=document.createDocumentFragment()
+     for(const line of result.body.split('\n')){
+      const heading=line.length<95&&line.length>3&&/[A-Z]/.test(line)&&line===line.toUpperCase()
+      fragment.append(e(heading?'h3':'p',line))
+     }
+     body.replaceChildren(fragment)
+    }
+    if(result.questions?.length){
+     const list=e('ol')
+     for(const q of result.questions){
+      const li=e('li',q.label+(q.required?' *':''))
+      if(q.hint)li.append(p(q.hint))
+      list.append(li)
+     }
+     intro.append(questions,list)
+     jump.hidden=false
+    }
+    notice.remove()
+   }
+   fill().catch(()=>{notice.textContent=t('Chưa tải được bản đầy đủ. Đang hiển thị tóm tắt.','Only the summary is available right now.')})
+   return {panel,text,trigger,retain:()=>panel.open&&(touched||text.scrollTop>0||text.contains(window.getSelection()?.anchorNode))}
+  }
+
   async function cloudProfile(){
    note.textContent=t('Đang kiểm tra hồ sơ…','Checking your profile…')
    inside.append(note)
@@ -415,6 +475,8 @@ function employer(inside,dialog,j,launch,note){
    if(!setup49(inside,'opening',j.id,data))return
    const x=data.profile, company=j.company.trim()
    const wrap=e('div','','apply56')
+   const reader=textPanel(),toolbar=e('div','','intro58')
+   toolbar.append(reader.panel)
    const generated=x.mode==='auto'&&[x.role,x.skills,x.letter,x.education,x.experience].some(v=>v?.trim())
    const state=status()
    const top=dialog.querySelector('.top39')
@@ -430,7 +492,11 @@ function employer(inside,dialog,j,launch,note){
    const go=btn(t('Ứng tuyển ngay','Apply now'),async()=>{
     if(busy||!dialog.open||!inside.contains(go))return
     busy=true
-    state.textContent=t('Đang điền đơn…','Filling in your details…')
+    wrap.classList.add('busy58')
+    go.textContent=t('Đang chuẩn bị đơn…','Preparing form…')
+    reader.panel.open=true
+    const slow=setTimeout(()=>{if(inside.contains(go)&&busy)state.textContent=t('Bạn có thể đọc và chọn văn bản bên dưới trong lúc chờ.','Read and select text below while you wait.')},3500)
+    details.open=false
     let end
     try{
      const result=await api('cloud53',{action:'open',job:String(j.id),rev:data.rev,consent:'greenhouse-profile-54',width:Math.min(1080,Math.max(320,Math.floor(inside.clientWidth-24)))})
@@ -452,12 +518,38 @@ function employer(inside,dialog,j,launch,note){
      viewer.title=t('Đơn ứng tuyển · ','Application · ')+company
      viewer.setAttribute('allow',"camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; clipboard-read 'none'; clipboard-write 'none'")
      viewer.src=view.href
-     const hint=e('small',t('Đã điền '+result.total+' mục. ','Filled '+result.total+' fields. ')+(result.cv?t('Đã thêm nội dung CV. ','Résumé text included. '):t('Chưa thêm CV. ','No résumé added. '))+t('Kiểm tra và bổ sung phần còn thiếu trước khi nộp. Không đăng nhập dịch vụ khác trong đơn.','Review and complete missing fields before submitting. Do not sign in to other services here.'))
+const hint=e('small',t('Đã điền '+result.total+' mục','Filled '+result.total+' fields')+(result.cv?t(' · Đã thêm CV',' · Résumé included'):t(' · Chưa thêm CV',' · No résumé')))
      hint.role='status'
-     const toolbar=e('div','','auto45 handoff53')
-     toolbar.append(hint)
-     details.remove();inside.replaceChildren(toolbar,viewer);inside.className='loaded39'
-     inside.scrollIntoView({block:'nearest'})
+     toolbar.className='auto45 handoff53 bar58'
+     const stage=e('div','','stage58')
+     const showBar=e('input')
+     showBar.type='checkbox'
+     const setting=e('label','','barOption58')
+     setting.append(showBar,document.createTextNode(t('Hiện thanh điều hướng','Show navigation bar')))
+     showBar.onchange=()=>stage.classList.toggle('full58',showBar.checked)
+     policy.append(setting)
+     details.open=false
+     const stay=reader.retain()
+     const again=t('Đơn ứng tuyển','Application form')
+     const action=btn(again,()=>{reader.panel.open=false;reader.trigger.focus()})
+     const update=()=>{
+      const reading=reader.panel.open
+      stage.inert=reading
+      stage.classList.toggle('behind58',reading)
+      reader.trigger.textContent=reading?t('Đang đọc','Reading'):t('Đọc và dịch','Read and translate')
+      hint.hidden=reading
+      action.hidden=!reading
+     }
+     reader.panel.ontoggle=update
+     reader.panel.open=stay
+     toolbar.append(hint,action)
+     stage.append(viewer)
+     inside.className='loaded39 live58'
+     for(const node of [...inside.children])if(node!==toolbar)node.remove()
+     inside.append(stage)
+     update()
+     dialog.scrollTop=0
+
      if(Number.isFinite(result.remaining)){
       const clock=e('strong'),until=Date.now()+result.remaining
       toolbar.prepend(clock)
@@ -465,7 +557,7 @@ function employer(inside,dialog,j,launch,note){
        const seconds=Math.max(0,Math.floor((until-Date.now())/1000))
        clock.textContent=t('Còn ','Time left ')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
        if(seconds<=0){
-        end();viewer.remove();clock.remove()
+        end();viewer.remove();clock.remove();stage.remove();action.remove();reader.panel.ontoggle=null;reader.panel.open=true;hint.hidden=false;reader.trigger.textContent=t('Nội dung','Details')
         hint.textContent=t('Phiên đã hết giờ. Kiểm tra xác nhận của nhà tuyển dụng trước khi nộp lại.','Session ended. Check for a confirmation before applying again.')
        }
       }
@@ -475,13 +567,15 @@ function employer(inside,dialog,j,launch,note){
     }catch(err){
      if(end)end()
      state.textContent=err.message==='profile_changed'?t('Hồ sơ vừa thay đổi. Hãy đóng và mở lại tin.','Your profile changed. Reopen the job.'):t('Chưa thể điền đơn. Hồ sơ của bạn vẫn được lưu. Vui lòng thử lại sau.','We couldn’t fill this form. Your profile is saved. Please try again later.')
+     wrap.classList.remove('busy58')
+     go.textContent=t('Thử lại','Try again')
      busy=false
-    }
+    }finally{clearTimeout(slow)}
    },'vvstart')
    go.setAttribute('aria-describedby',policy.id)
    go.title=t('Chia sẻ hồ sơ với ','Share your profile with ')+company
    wrap.append(go,state)
-   inside.append(wrap)
+   inside.append(wrap,toolbar)
   }
   const external=()=>cloudProfile().catch(()=>{note.textContent=t('Không đọc được hồ sơ. Hãy tải lại trang để thử lại.','Unable to check your profile. Please reload and retry.')})
 
