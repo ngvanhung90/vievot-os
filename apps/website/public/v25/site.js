@@ -46,10 +46,150 @@ const cats={design:t('Thiết kế','Design'),tools:t('Công cụ','Tools'),ai:'
 const tags={team:t('Tìm cộng sự','Collaborating'),sale:t('Đang bán','For sale'),fund:t('Gọi vốn','Fundraising')}
 const flags=x=>[x.demo?t('Có bản dùng thử','Live demo'):'',...(x.flags||'').split(',').map(k=>tags[k])].filter(Boolean).map(y=>e('span',y,'tag25'))
 const size25=b=>b<1000000?Math.ceil(b/1000)+' KB':(b/1000000).toFixed(1)+' MB'
+function note81(label,headline,copy,...actions){
+ const el=box(e('small',label,'kicker81'),h(headline),p(copy),actions.length&&row(...actions))
+ el.classList.add('note81')
+ return el
+}
+function icon81(key){
+ const mark=e('span','','symbol81');mark.setAttribute('aria-hidden','true')
+ const data={user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1"/>',product:'<path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10M7 5l9 5"/>',message:'<path d="M5 18 2 21V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3zM7 8h10M7 13h6"/>',work:'<rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M2 12q10 4 20 0m-10 1v3"/>',prize:'<path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3v1q0 5 5 5m9-6h4v1q0 5-5 5m-4 3v6m-5 1h10"/>',prompt:'<path d="M5 5l7 7-7 7m8 0h7"/>',learn:'<path d="M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 2-4-3-9-2ZM12 6v15"/>',time:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2m4 0h2m-8 4h2m4 0h2"/>'}
+ mark.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+data[key]+'</svg>'
+ return mark
+}
+function person81(x){
+ const wrap=e('span','','portrait81')
+ const fallback=()=>wrap.replaceChildren(icon81('user'))
+ if(x.photo){
+  const img=e('img');img.alt='';img.referrerPolicy='no-referrer';img.onerror=fallback;img.src=x.photo;wrap.append(img)
+ }else fallback()
+ return wrap
+}
+function guideCover81(id){
+ const art=e('div','','illustration81 '+id)
+ const drawing={
+  portfolio:`<rect width="360" height="155" fill="#e4e8fc"/><g transform="rotate(-6 170 86)"><rect x="73" y="24" width="187" height="122" rx="9" fill="#a2a9e0"/><rect x="70" y="20" width="187" height="122" rx="9" fill="#fff"/><circle cx="82" cy="31" r="2.5" fill="#ea947e"/><circle cx="90" cy="31" r="2.5" fill="#e7c278"/><rect x="80" y="41" width="165" height="89" rx="5" fill="#ffe5d3"/><circle cx="183" cy="73" r="22" fill="#fe8862"/><path d="M80 116Q130 42 180 100T245 98V129H80" fill="#6e80d0"/><path d="M80 126Q128 97 175 112T245 79V129H80" fill="#354781"/></g><g transform="rotate(8 259 92)"><rect x="224" y="42" width="64" height="108" rx="10" fill="#202a4a"/><rect x="228" y="46" width="56" height="100" rx="7" fill="white"/><rect x="232" y="52" width="48" height="50" rx="4" fill="#ffe0cb"/><circle cx="255" cy="74" r="12" fill="#ed845e"/><path d="M232 96q10-21 25-9t23-6v21h-48" fill="#5162b6"/><path d="M234 110h42m-42 7h26" stroke="#a3adbf" stroke-width="3"/><rect x="234" y="127" width="44" height="11" rx="5" fill="#374d99"/></g>`,
+  brief:`<rect width="360" height="155" fill="#e1f1ec"/><rect x="94" y="25" width="174" height="116" rx="10" fill="#99c7b9" transform="rotate(5 180 77)"/><rect x="89" y="19" width="174" height="116" rx="10" fill="white"/><path d="M110 41h82" stroke="#244f53" stroke-width="7"/><path d="M132 66h107m-107 22h97m-97 22h79" stroke="#c1d7d1" stroke-width="5"/><path d="m109 65 5 5 9-11m-14 28 5 5 9-11m-14 28 5 5 9-11" fill="none" stroke="#16816f" stroke-width="3"/><g transform="translate(284 39) rotate(31)"><rect width="13" height="85" rx="3" fill="#ec8760"/><path d="M0 83h13l-6 15Z" fill="#724e3b"/><path d="M0 10h13" stroke="#f9e5b9" stroke-width="5"/></g>`,
+  entry:`<rect width="360" height="155" fill="#f9e9da"/><g transform="rotate(-8 171 73)"><rect x="85" y="16" width="160" height="118" rx="8" fill="#fff"/><rect x="95" y="26" width="140" height="98" rx="4" fill="#df714f"/><path d="M95 115Q153 0 235 104V124H95" fill="#ffcb84"/><circle cx="165" cy="75" r="22" fill="white"/><path d="M159 64v22l17-11Z" fill="#77254f"/></g><g transform="rotate(10 249 100)"><path d="M228 106v44l19-11 18 11v-44" fill="#8c335b"/><circle cx="247" cy="92" r="30" fill="#ffbd54"/><circle cx="247" cy="92" r="23" fill="none" stroke="#fff1c7" stroke-width="2"/><path d="m247 76 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#fff1c7"/></g>`}
+ art.innerHTML='<svg aria-hidden="true" viewBox="0 0 360 155" preserveAspectRatio="xMidYMid slice">'+drawing[id]+'</svg>'
+ return art
+}
+function guides81(){
+ return [
+ {id:'portfolio',category:t('Hồ sơ','Portfolio'),title:t('Chọn dự án nào cho hồ sơ của bạn?','Which project belongs in your portfolio?'),summary:t('Dùng một màn hình trước và sau khi sửa để cho thấy cách bạn giải quyết vấn đề.','Use a before-and-after screen to explain how you solved a problem.'),steps:[
+ [t('Bắt đầu từ việc bạn muốn nhận','Start with the work you want'),t('Nếu bạn muốn làm ứng dụng di động, hãy chọn một thao tác bạn từng cải thiện trên điện thoại. Ví dụ, khách đặt lịch thường quay lại vì không thấy giờ hẹn trước khi xác nhận.','If you want mobile work, pick one interaction you improved on a phone. For example, customers might go back because they cannot see the appointment time before confirming.')],
+ [t('Đặt hai phiên bản cạnh nhau','Compare the two versions'),t('Đánh dấu vị trí hiển thị giờ hẹn trên bản mới. Ghi rõ bạn phụ trách nghiên cứu, thiết kế hay lập trình. Nếu làm cùng nhóm, nêu phần việc của từng người và chỉ dùng hình được phép chia sẻ.','Mark where the new version shows the appointment time. Specify what you researched, designed or built. Credit collaborators and use only screens you can share.')],
+ [t('Kết thúc bằng điều đã kiểm tra','End with evidence'),t('Cho người khác thử đổi giờ hẹn. Ghi lại họ tìm thấy bước đổi giờ ở đâu và có cần trợ giúp không. Nếu chưa thử với người dùng, ghi rõ đây là nguyên mẫu.','Ask someone to reschedule. Record where they found the control and whether they needed help. If you have not tested the design, describe it as a prototype.')]],
+ label:t('Chỉnh sửa hồ sơ','Edit profile'),url:'/profile/'},
+ {id:'brief',category:t('Cộng tác','Collaboration'),title:t('Viết yêu cầu làm web để nhận báo giá','Write a web brief people can quote'),summary:t('Một mẫu ngắn giúp hai bên thống nhất phạm vi, thời hạn và cách bàn giao.','A short template for agreeing on scope, timing and delivery.'),steps:[
+ [t('Chọn một kết quả cụ thể','Choose one concrete outcome'),t('Ví dụ, khách xem được lịch trống, chọn khung giờ và nhận xác nhận đặt lịch. Nêu rõ ai cung cấp dữ liệu lịch, nội dung và ảnh.','For example, a customer should see available times, choose one and get a booking confirmation. Name who provides the booking data, copy and images.')],
+ [t('Ghi những gì nằm ngoài báo giá','Define what the quote excludes'),t('Nếu chỉ cần giao diện, hãy ghi rõ chưa bao gồm máy chủ, thanh toán và bảo trì. Tách các tính năng tùy chọn để người nhận việc báo giá riêng.','For a design-only project, specify that hosting, payment processing and maintenance are outside the scope. List optional features separately.')],
+ [t('Dùng mẫu này khi đăng việc','Use this brief when posting'),t('Mục tiêu của trang …\nCác màn hình cần có …\nTài liệu tôi cung cấp …\nTệp và quyền truy cập cần bàn giao …\nNgân sách, loại tiền và mốc thanh toán …\nNgày hoàn thành và múi giờ …\nTôi sẽ nghiệm thu bằng cách …','Page goal …\nRequired screens …\nMaterials I will supply …\nFiles and access to hand over …\nBudget, currency and milestones …\nDeadline and time zone …\nAcceptance test …')]],
+ label:t('Đăng việc','Post a job'),url:'/publish/?kind=job'},
+ {id:'entry',category:t('Cuộc thi','Contests'),title:t('Trước khi công khai bài dự thi','Before you share a contest entry'),summary:t('Kiểm tra quyền công bố, tệp gửi và thời hạn trước khi đăng video.','Check publication rights, files and deadlines before posting a video.'),steps:[
+ [t('Đọc điều khoản về công bố','Check publication rules'),t('Tìm trong thể lệ các mục về độ tuổi, nơi ở, quyền tác giả, công cụ AI và việc đăng công khai trước khi chấm giải. Nếu yêu cầu tác phẩm chưa từng công bố, hãy giữ bản nháp riêng.','Check age, location, ownership, AI tools and whether public sharing is permitted before judging. If the work must be unpublished, keep your draft private.')],
+ [t('Kiểm tra trên thiết bị khác','Review on another device'),t('Đối chiếu dung lượng, định dạng và thời lượng. Nếu gửi liên kết, mở trong cửa sổ riêng tư để kiểm tra quyền xem. So sánh múi giờ của ban tổ chức với giờ địa phương.','Check file size, format and running time. Open shared links in a private window to test access. Compare the organizer’s time zone with your own.')],
+ [t('Lưu xác nhận của ban tổ chức','Keep the organizer’s receipt'),t('Lưu mã xác nhận cùng bản đã gửi. Đăng video trong Cộng đồng chỉ là chia sẻ với người xem. Hãy kiểm tra kênh dự thi mà ban tổ chức chỉ định trước khi kết luận bài đã được nhận.','Save the confirmation and submitted file together. A community video is a public post. Check the official entry channel for proof that the organizer received your work.')]],
+ label:t('Xem các cuộc thi','Browse contests'),url:'/contests/'}]
+}
+function guideList81(arr){
+ const section=group('section','guides81',h(t('Góc chia sẻ của VieVot','Guides from VieVot')))
+ const cards=group('div','guidegrid81')
+ for(const g of arr){
+  const c=a('','/community/?guide='+g.id,'guide81')
+  c.append(guideCover81(g.id),e('small',g.category),e('strong',g.title),p(g.summary),e('span',t('Đọc bài →','Read guide →')))
+  cards.append(c)
+ }
+ section.append(cards)
+ return section
+}
+function readGuide81(g){
+ if(!g){title(t('Không tìm thấy bài viết','Guide not found'));M.append(a(t('Về Cộng đồng','Back to community'),'/community/'));return}
+ M.classList.add('reading81')
+ M.append(a(t('← Cộng đồng','← Community'),'/community/'))
+ title(g.title)
+ M.append(e('small','VieVot　·　'+g.category,'kicker81'),p(g.summary),guideCover81(g.id))
+ g.steps.forEach(([name,body],i)=>M.append(h((i+1)+'. '+name),p(body)))
+ const end=row(a(g.label,g.url,'vvstart'),a(t('Các bài hướng dẫn khác','More guides'),'/community/?guide=all'))
+ M.append(end)
+}
+
+function studio81(list){
+ const tools=[
+ ['ai','prompt',t('Soạn yêu cầu cho AI','AI brief builder'),t('Biến một ý tưởng thành yêu cầu có mục tiêu, đối tượng và đầu ra.','Turn an idea into a prompt with a goal, audience and output.')],
+ ['learn','learn',t('Đọc yêu cầu dự án','Read a project brief'),t('Ba tình huống ngắn để tập nhận diện phạm vi công việc.','Three quick checks to help you understand project scope.')],
+ ['other','time',t('Ước tính thời gian','Project time planner'),t('Chia khối lượng công việc thành các buổi theo lịch của bạn.','Break a project into sessions that fit your schedule.')]]
+ for(const [cat,key,name,intro] of tools){
+  if(Q.get('cat')&&Q.get('cat')!==cat)continue
+  if(!fold42([name,intro,cat,cats[cat],'VieVot Studio',key].join(' ')).includes(fold42((Q.get('q')||'').trim())))continue
+  const card=box(row(icon81(key),e('small','VieVot Studio　·　'+cats[cat])),h(name),p(intro))
+  card.classList.add('tool81')
+  const area=e('div','','toolbody81')
+  area.hidden=true
+  const toggle=btn(t('Dùng thử','Try here'),()=>{
+   area.hidden=!area.hidden;toggle.textContent=area.hidden?t('Dùng thử','Try here'):t('Thu gọn','Collapse');toggle.setAttribute('aria-expanded',String(!area.hidden))
+  },'chip25')
+  toggle.setAttribute('aria-expanded','false')
+  card.append(toggle,area);list.append(card)
+  const result=e('output');result.setAttribute('aria-live','polite')
+  const input=(label,val,number=false)=>{
+   const node=e('input');node.type=number?'number':'text';node.value=val
+   if(number){node.min='0.25';node.max='10000';node.step='0.25'}else node.maxLength=200
+   area.append(group('label','',e('span',label),node));return node
+  }
+  if(key==='prompt'){
+   const goal=input(t('Cần làm gì?','Goal'),t('Viết mô tả ứng dụng du lịch','Write a travel app description'))
+   const who=input(t('Dành cho ai?','Audience'),t('Người đi du lịch tự túc','Independent travelers'))
+   const format=input(t('Đầu ra mong muốn','Output'),t('Ba câu, tối đa 60 từ','Three sentences, up to 60 words'))
+   const update=()=>{result.textContent=[goal,who,format].some(x=>!x.value.trim())?t('Điền đủ ba mục.','Complete all three fields.'):t('Mục tiêu: ','Goal: ')+goal.value.trim()+'\n'+t('Đối tượng: ','Audience: ')+who.value.trim()+'\n'+t('Kết quả: ','Output: ')+format.value.trim()+'\n'+t('Nếu thiếu dữ liệu, hãy hỏi lại trước khi viết.','Ask for missing details before writing.')}
+   area.oninput=update;update();area.append(result,e('small',t('Mẫu được ghép trên thiết bị. Không gửi nội dung tới AI.','Built locally. Nothing is sent to an AI service.')))
+  }else if(key==='time'){
+   const work=input(t('Tổng số giờ dự kiến','Estimated hours'),'18',true),session=input(t('Số giờ mỗi buổi','Hours per session'),'2',true)
+   const update=()=>{result.textContent=[work,session].some(x=>!x.value||!x.validity.valid)?t('Nhập số giờ dương theo bước 0,25.','Enter positive hours in 0.25 increments.'):t('Số buổi cần sắp xếp: ','Sessions needed: ')+Math.ceil(work.valueAsNumber/session.valueAsNumber)}
+   area.oninput=update;update();area.append(result)
+  }else{
+   const questions=[
+    [t('“Thiết kế bốn màn hình” đã bao gồm viết mã chưa?','Does designing four screens include coding?'),t('Chưa rõ, cần hỏi lại','Clarify the scope'),t('Chắc chắn có','Yes, always'),0,t('Bản thiết kế và mã chạy được là hai đầu ra khác nhau.','A design file and working code are separate deliverables.')],
+    [t('Hạn nộp là thứ Sáu. Cần hỏi thêm gì?','Delivery is due Friday. What is missing?'),t('Tên thư mục','A folder name'),t('Giờ và múi giờ','Time and time zone'),1,t('Hai bên nên xác nhận cùng một mốc thời gian.','Agree on a deadline in one time zone.')],
+    [t('Làm sao biết hạng mục đã xong?','How do you know a task is done?'),t('Đạt tiêu chí nghiệm thu','It meets the agreed criteria'),t('Đã làm đủ giờ','Time is up'),0,t('Chốt tiêu chí trước khi bắt đầu.','Confirm the criteria before starting.')]]
+   let i=0
+   function show(){
+    const [q,x,y,correct,why]=questions[i]
+    const choose=k=>{result.textContent=(k===correct?t('Đúng. ','Correct. '):t('Xem lại. ','Review. '))+why
+     if(k===correct){next.hidden=false;options.querySelectorAll('button').forEach(b=>b.disabled=true)}}
+    const options=row(...[x,y].map((s,k)=>{const b=e('button',s,'chip25');b.type='button';b.onclick=()=>choose(k);return b}))
+    const next=btn(i===2?t('Làm lại','Start over'):t('Câu tiếp theo','Next question'),()=>{i=(i+1)%3;show()})
+    next.hidden=true;result.textContent=''
+    area.replaceChildren(e('small',(i+1)+' / 3'),e('strong',q),options,result,next)
+   }show()
+  }
+ }
+}
+function partner81(){
+ const links=[
+ ['work',t('Tuyển người theo dự án','Hire for a project'),t('Nêu sản phẩm cần bàn giao, thời hạn, ngân sách và tiêu chí nghiệm thu.','Specify deliverables, deadlines, budget and acceptance criteria.'),t('Đăng việc','Post a job'),'/publish/?kind=job'],
+ ['prize',t('Tổ chức cuộc thi','Host a contest'),t('Công bố thể lệ, điều kiện dự thi, quyền sử dụng bài và cách trao giải.','Define eligibility, entry rules, usage rights and how prizes are awarded.'),t('Tạo cuộc thi','Create a contest'),'/publish/?kind=contest'],
+ ['product',t('Giới thiệu sản phẩm','Show a product'),t('Đưa bản dùng thử vào gian hàng và cập nhật phiên bản bằng khóa API riêng.','Show a demo in your listing and update releases with its own API key.'),t('Gian hàng và API','Listings and API'),productHub]]
+ const cards=grid()
+ for(const [key,name,copy,action,href] of links)cards.append(box(icon81(key),h(name),p(copy),a(action+' →',href)))
+ M.append(note81(t('Kết nối nguồn tin','Job distribution'),t('Đồng bộ tin của tổ chức','Sync your organization’s listings'),t('Để trao đổi về tích hợp, hãy gửi tên tổ chức, tên miền, lĩnh vực, khu vực tuyển dụng và cách cập nhật hoặc gỡ tin. Không gửi CV, mật khẩu hay khóa API qua email.','For integration enquiries, include your organization, domain, job categories, locations and how listings are updated or removed. Never email résumés, passwords or API keys.'),a('vieralab.com@gmail.com','mailto:vieralab.com@gmail.com'),a(t('Quyền riêng tư','Privacy'),'/privacy/')))
+}
+function blank81(k){
+ const reset=k==='post'?'/community/':k==='product'?'/products/':k==='contest'?'/contests/':'/jobs/'
+ if(Q.has('q')||pageOffset||Q.has('cat'))return note81(names[k],t('Chưa tìm thấy kết quả phù hợp','No matches found'),t('Thử từ khóa ngắn hơn hoặc bỏ bộ lọc để xem thêm.','Try a shorter keyword or clear the filters.'),a(t('Xem tất cả','Show all'),reset,'vvstart'))
+ if(Q.has('following'))return note81(names[k],t('Theo dõi tác giả bạn yêu thích','Follow creators you like'),t('Bài công khai từ những người bạn theo dõi sẽ xuất hiện tại đây.','Public posts from creators you follow will appear here.'),a(t('Tìm cộng sự','Find talent'),'/people/','vvstart'),a(t('Tất cả bài viết','All posts'),'/community/'))
+ const label={post:t('Chia sẻ tác phẩm','Share a project'),product:t('Đăng sản phẩm','Add a product'),job:t('Đăng việc','Post a job'),contest:t('Tạo cuộc thi','Create a contest')}[k]
+ const hint={post:t('Giới thiệu dự án, vai trò của bạn và điều bạn muốn được góp ý.','Introduce your project, your role and the feedback you want.'),product:t('Chuẩn bị tên, ảnh bìa và địa chỉ dùng thử nếu có.','Prepare a name, cover and optional demo URL.'),job:t('Mô tả việc cần làm, ngân sách và hạn bàn giao.','Describe the task, budget and deadline.'),contest:t('Chuẩn bị thể lệ, tiêu chí chấm và cách trao giải.','Prepare eligibility, judging and prize details.')}[k]
+ return note81(names[k],label,hint,a(t('Bắt đầu','Get started'),k==='product'?newProduct:'/publish/?kind='+k,'vvstart'),a(t('Xem tất cả','Show all'),reset))
+}
+
 function cover25(x){
  const art=group('div','art25 c'+Object.keys(cats).indexOf(x.category))
- if(x.cover25)art.append(Object.assign(e('img'),{crossOrigin:'anonymous',src:origin25+'/api/art?id='+x.id,alt:x.title,loading:'lazy'}))
- else art.append(e('strong',x.title.slice(0,2).toUpperCase()))
+ function fallback(){art.classList.add('noart81');art.replaceChildren(icon81('product'))}
+ if(x.cover25){
+  const img=e('img');img.crossOrigin='anonymous';img.alt=x.title;img.loading='lazy';img.onerror=fallback
+  img.src=origin25+'/api/art?id='+x.id;art.append(img)
+ }else fallback()
  return art
 }
 // VV32 • Local instruments, sharing and partner forms
@@ -96,7 +236,7 @@ function inline32(x){
 }
 window.addEventListener('pagehide',()=>stopTrial32?.())
 function palette32(){
- const card=box(),area=e('div','','palette32'),large=e('strong','Aa'),ratio=e('span')
+ const card=box(),area=e('div','','palette32'),large=e('strong',t('Bạn có đọc rõ dòng chữ này?','Can you read this line easily?')),ratio=e('span')
  const ink=e('input'),paper=e('input')
  ink.type=paper.type='color';ink.value='#712049';paper.value='#ffe4ce'
  const text=t('Màu chữ','Text'),bg=t('Màu nền','Background')
@@ -169,6 +309,7 @@ function displays25(list){
  ['games','Orbit · 5s','orbit',t('Thử cảm giác thời gian của bạn','Test your sense of time')]]
  for(const [cat,name,art,desc] of examples){
  if(Q.has('preview')?Q.get('preview')!==art:Q.has('cat')&&Q.get('cat')!==cat)continue
+ if(!Q.has('preview')&&!fold42([name,cat,desc,cats[cat]].join(' ')).includes(fold42((Q.get('q')||'').trim())))continue
  const node=box(),surface=group('div','art25 demo25'),description=e('small',desc)
  const img=Object.assign(e('img'),{src:'/v25/'+art+'.svg',alt:name})
  const start=btn(t('Dùng thử','Try here'),run,'chip25')
@@ -324,7 +465,7 @@ if(path==='/products/'&&(Q.has('keys')||Q.has('new'))||path==='/publish'&&Q.get(
  if(isNew)M.append(box(editor()))
  else{
   data.slots.forEach(x=>M.append(slotPanel(x)))
-  if(!data.slots.length)M.append(box(h(t('Chưa có gian hàng','No listing yet')),p(t('Đăng một sản phẩm để nhận khóa API riêng.','Add a product to create its API key.')),a(t('Tạo gian hàng','Create a listing'),newProduct,'vvstart')))
+  if(!data.slots.length)M.append(note81(t('Gian hàng đầu tiên','Your first listing'),t('Chuẩn bị bản dùng thử','Prepare your demo'),t('Thêm ảnh bìa, mô tả ngắn và địa chỉ bản web cho phép nhúng. Sau khi đăng, bạn có thể cấp khóa riêng cho từng sản phẩm tại đây.','Add a cover, a short description and an embeddable web demo URL. Once published, create a separate key for each product here.'),a(t('Tạo gian hàng','Create a listing'),newProduct,'vvstart'),a(t('Xem ví dụ','See an example'),'/products/?preview=song')))
   await publishing(M)
  }
  return
@@ -538,6 +679,7 @@ const googleArea=e('div'),help=p(t('Đang tải Google…','Loading Google…'))
  const finish=async(flow,credential)=>{
   await api('auth/finish',{flow,credential})
   const back=Q.get('back')||''
+  if(back==='/surveys/'){location.replace('/surveys/');return}
   location.replace(/^\/(?:(?:products|jobs|contests)\/\?item=|community\?post=)[a-f0-9]{32}$/.test(back)?back:'/profile/')
  }
  const pass=async d=>{
@@ -575,6 +717,10 @@ if(path==='/profile'){
 }
 if(path==='/surveys'||path==='/hub'&&Q.get('tab')==='survey'){
  title(t('Góp ý cho VieVot','Feedback for VieVot'))
+ if(!me.handle){
+  M.append(note81(t('Góp ý cùng VieVot','Share feedback'),t('Bạn muốn làm gì dễ hơn?','What could be easier?'),t('Cho biết bạn đang ở trang nào, thao tác nào gây khó khăn và bạn mong đợi điều gì. Góp ý gắn với tài khoản và chỉ quản trị viên xem được. Đừng gửi mật khẩu hoặc CV.','Tell us which page you visited, what got in the way and what you expected. Feedback is linked to your account and visible to admins. Do not send passwords or résumés.'),a(t('Đăng nhập để góp ý','Sign in to give feedback'),'/login/?back=%2Fsurveys%2F','vvstart'),a(t('Tạo tài khoản','Create account'),'/register/?back=%2Fsurveys%2F')))
+  return
+ }
  M.classList.add('feedback42')
  M.append(p(t('Điều gì giúp bạn hoàn thành công việc nhanh hơn?','What could help you get things done faster?')))
  if(!gate(false))return
@@ -632,13 +778,16 @@ if(path==='/people'||path.startsWith('/u/')){
  const list=grid()
  for(const x of d.items){
   const follow=btn(x.following?t('Đang theo dõi','Following'):t('Theo dõi','Follow'),async()=>{await api('follow',{target:x.id,on:!x.following});location.reload()})
-  const profile=box(row(e('strong',(x.name||x.handle).slice(0,1).toUpperCase(),'avatar42'),author(x)),h(x.name||x.handle),e('strong',x.title),p(x.about))
+  const profile=box(group('div','person81',person81(x),group('div','',a(x.name||x.handle,'/people/?slug='+encodeURIComponent(x.slug||x.handle),'name22'),e('div','@'+x.handle))),x.title&&e('strong',x.title),x.about&&p(x.about))
+  if(!slug&&d.items.length===1)profile.classList.add('single81')
   profile.append(x.id===me.id?a(t('Chỉnh sửa hồ sơ','Edit profile'),'/profile'):me.handle?row(follow,contact(x.handle)):a(t('Đăng nhập để liên hệ','Sign in to contact'),'/login'))
   list.append(profile)
  }
  if(!d.items.length)list.append(box(h(slug?t('Hồ sơ chưa công khai','Profile unavailable'):term?t('Chưa có hồ sơ phù hợp','No matching profiles'):t('Giới thiệu kỹ năng của bạn','Introduce your skills')),p(t('Chỉ hồ sơ thành viên tự công khai mới xuất hiện ở đây.','Only profiles made public by their owners appear here.')),a(t('Xem sản phẩm','Explore products'),'/products/')))
  if(!slug){
   pages(100,d.items.length)
+  if(!term&&!pageOffset&&d.items.length<=2)M.append(note81(t('Gợi ý cho cộng sự','Collaboration tip'),t('Bắt đầu bằng một yêu cầu cụ thể','Start with a clear request'),t('Tôi cần thiết kế 4 màn hình đặt lịch trên điện thoại. Tôi đã có nội dung và bộ nhận diện. Bạn có thể gửi một dự án tương tự, thời gian dự kiến và báo giá không?','I need four mobile booking screens. The copy and brand kit are ready. Could you share a similar project, your availability and a quote?'),a(t('Xem mẫu yêu cầu dự án →','Read the project brief guide →'),'/community/?guide=brief')))
+
   M.append(group('section','panel42',h(t('Bạn cần người cho dự án?','Looking for project help?')),p(t('Đăng công việc với yêu cầu và ngân sách cụ thể, hoặc mở hồ sơ để người khác tìm thấy bạn.','Post a brief and budget, or publish your profile so others can find you.')),row(a(t('Đăng việc','Post a job'),'/publish/?kind=job','vvstart'),a(t('Hồ sơ của tôi','My profile'),me.handle?'/profile/':'/login/'))))
  }
  return
@@ -647,7 +796,7 @@ if(path==='/people'||path.startsWith('/u/')){
 if(path==='/messages'){
  title(t('Tin nhắn','Messages'));if(!gate(false))return
  const to=(Q.get('to')||'').toLowerCase()
- if(to&&!/^[a-z0-9_]{3,28}$/.test(to))return M.append(empty())
+ if(to&&!/^[a-z0-9_]{3,28}$/.test(to))return M.append(a(t('Về hộp thư','Back to inbox'),'/messages/'))
  const peer=to?(await api('people?slug='+encodeURIComponent(to))).items[0]:null
  const conversation=e('div');M.append(conversation)
  let previous=null
@@ -665,14 +814,19 @@ if(path==='/messages'){
 
  }
  const msgs=e('div','','stream25');M.append(msgs)
- const read=async()=>{if(document.hidden)return;const x=await api('messages?'+new URLSearchParams({to,offset:pageOffset}));compose(x);msgs.replaceChildren(...x.items.map(bubble25));if(!msgs.childElementCount)msgs.append(empty());M.querySelector('.msgNav')?.remove();pages(150,x.items.length,'msgNav')}
- await read();setInterval(()=>read().catch(()=>msgs.replaceChildren()),60000);return
+ const read=async()=>{if(document.hidden)return;const x=await api('messages?'+new URLSearchParams({to,offset:pageOffset}));compose(x);msgs.replaceChildren(...x.items.map(bubble25));if(!msgs.childElementCount){
+   if(pageOffset)msgs.append(a(t('Về đầu cuộc trò chuyện','Back to latest messages'),'/messages/?to='+encodeURIComponent(to)))
+   else if(to&&(!peer||peer.id===me.id||x.blocked))msgs.append(a(t('Về hộp thư','Back to inbox'),'/messages/'))
+   else if(to)msgs.append(p(t('Hãy giới thiệu dự án, thời gian và nội dung bạn cần trao đổi.','Introduce the project, timeline and what you need help with.')))
+   else msgs.append(note81(t('Hộp thư','Inbox'),t('Bắt đầu một cuộc trò chuyện','Start a conversation'),t('Mở hồ sơ một cộng sự và chọn Nhắn tin. Cuộc trò chuyện và tệp hai bên trao đổi sẽ xuất hiện tại đây.','Open a creator profile and choose Message. Conversations and shared files appear here.'),a(t('Tìm cộng sự','Find talent'),'/people/','vvstart'),a(t('Xem sản phẩm','Browse products'),'/products/')))
+  }M.querySelector('.msgNav')?.remove();pages(150,x.items.length,'msgNav')}
+ await read();setInterval(()=>read().catch(()=>{if(!msgs.childElementCount)msgs.append(a(t('Tải lại tin nhắn','Reload messages'),location.href))}),60000);return
 }
 if(path==='/desk'){
  title(t('Việc của tôi','My work'));if(!gate(false))return
  M.append(row(a(t('Việc đã đăng','My listings'),'/jobs?mine=1'),a(t('Cuộc thi của tôi','My contests'),'/contests?mine=1')))
  const d=await api('desk');for(const x of d.items)M.append(box(e('small',x.mine?t('Đã ứng tuyển','Applied'):t('Hồ sơ ứng tuyển','Application')),a(x.title,'/jobs/?item='+x.id,'name22'),p(x.body),x.doc&&applications?.fileButton(x),contact(x.handle,'@'+x.handle)))
- if(!d.items.length)M.append(empty());return
+ if(!d.items.length)M.append(note81(t('Hồ sơ và ứng viên','Applications and candidates'),t('Theo dõi hồ sơ ứng tuyển','Track applications'),t('Đơn ứng tuyển trực tiếp cho tin do thành viên đăng và hồ sơ gửi đến tin của bạn sẽ hiện ở đây. Đơn do hệ thống khác tiếp nhận có thể không xuất hiện.','Applications to member listings and responses to your own jobs appear here. Externally processed applications may not appear.'),a(t('Tìm việc','Explore jobs'),'/jobs/','vvstart'),a(t('Cập nhật CV','Edit résumé'),'/profile/?application=1'),a(t('Đăng việc','Post a job'),'/publish/?kind=job')));return
 }
 if(path==='/publish'||path==='/products/'&&Q.has('new')){
  const kind=path==='/products/'?'product':Object.hasOwn(names,Q.get('kind'))?Q.get('kind'):'job'
@@ -700,6 +854,7 @@ if(path==='/privacy'||path==='/partners'||path==='/security'){
   M.append(box(h('@'+me.handle),panel,status));return
  }
  const privacy=path==='/privacy'
+ if(!privacy){title(t('Hợp tác cùng VieVot','Partner with VieVot'));partner81();return}
  title(privacy?t('Quyền riêng tư','Privacy'):t('Hợp tác cùng VieVot','Partner with VieVot'))
  M.append(box(...(privacy?[
  p(t('Hồ sơ ứng tuyển và tệp riêng được lưu trên Cloudflare D1. Chỉ khi bạn xác nhận gửi, chủ tin trên VieVot mới xem được nội dung và tải CV. CV tự tạo được lưu theo bản gửi, tệp tải lên ngừng chia sẻ nếu bạn thay hoặc gỡ tệp. Xóa hồ sơ ứng tuyển sẽ thu hồi các tệp CV trên VieVot, nhưng không xóa nội dung đơn, bản đã tải hay hồ sơ đã chuyển đến hệ thống tuyển dụng. Khi bạn xác nhận gửi qua một kết nối được hỗ trợ, VieVot chuyển câu trả lời và CV đến hệ thống ghi trên đơn. Nếu chọn mở đơn với hồ sơ, bạn cho phép chuyển các trường phù hợp và CV tự tạo dạng văn bản qua phiên trình duyệt Cloudflare vào mẫu Greenhouse của nhà tuyển dụng. Greenhouse có thể nhận dữ liệu trước khi bạn nộp. Không chia sẻ đường dẫn phiên. Đóng cửa sổ đơn để kết thúc phiên. Bạn có thể tự điền thay thế.','Your application profile and private files are stored on Cloudflare D1. VieVot job posters receive your text and résumé only after you submit. Generated résumés use a snapshot. Replacing or deleting an uploaded file revokes its access. Deleting your application profile revokes shared résumé files on VieVot but does not remove submitted text, downloaded copies or applications already transferred to a hiring system. On confirmation, supported integrations send your answers and résumé to the system identified on the form. Opening a form with your profile transfers matching fields and generated résumé text through a Cloudflare browser session into the employer’s Greenhouse form. Greenhouse may receive data before submission. Keep the session URL private. Close the form to end the session. Manual entry remains available.')),
@@ -714,7 +869,14 @@ if(path==='/privacy'||path==='/partners'||path==='/security'){
 
 const kind=path==='/products/'?'product':path.startsWith('/contests')||Q.get('tab')==='contest'?'contest':path==='/community'?'post':'job'
 const item=path.split('/')[2]||Q.get('item')||Q.get('post')||''
-title(names[kind])
+if(!me.handle&&(Q.has('following')||Q.has('mine'))&&!item){title(names[kind]);gate(false);return}
+ if(kind==='post'&&!item&&Q.has('guide')){
+  const key=Q.get('guide')
+  if(key==='all'){title(t('Cộng đồng','Community'));M.append(a(t('← Tất cả bài viết','← All posts'),'/community/'),guideList81(guides81()))}
+  else readGuide81(guides81().find(g=>g.id===key))
+  return
+ }
+title(kind==='post'&&!item?t('Cộng đồng','Community'):names[kind])
 if(kind==='product'&&!item&&['nep','song','orbit'].includes(Q.get('preview'))){
  M.append(row(a(t('← Sản phẩm','← Products'),'/products/'),a(t('Đăng sản phẩm','Add product'),newProduct,'vvstart')))
  displays25(grid())
@@ -727,7 +889,11 @@ if(kind==='product'&&Q.get('tool')==='contrast'&&!item){
 const qs=new URLSearchParams({kind,item,offset:item?0:pageOffset});for(const k of ['mine','following'])if(Q.has(k)&&me.handle)qs.set(k,'1')
 if(kind==='product'&&!item&&Q.get('cat'))qs.set('cat',Q.get('cat'))
 if(!item&&Q.get('q'))qs.set('q',Q.get('q').slice(0,100))
-const data=await api('feed?'+qs)
+const data=await api('feed?'+qs).catch(()=>null)
+if(!Array.isArray(data?.items)){
+ M.append(note81(names[kind],t('Tạm thời chưa tải được dữ liệu','Could not load this page'),t('Kiểm tra kết nối rồi thử lại.','Check your connection and try again.'),a(t('Tải lại','Retry'),location.href,'vvstart')))
+ return
+}
 if(!item){
  if(kind==='product'){
   const top=row(a(t('Gian hàng & API','Studio & API'),productHub),me.handle&&a(t('Của tôi','My products'),'/products/?mine=1'),a('+ '+t('Đăng sản phẩm','Add product'),newProduct,'vvstart'))
@@ -736,8 +902,13 @@ if(!item){
   M.append(row(...Object.entries({all:t('Tất cả','All'),...cats}).map(([k,v])=>a(v,k==='all'?'/products/':'/products/?cat='+k,(Q.get('cat')||'all')===k?'chip25 active25':'chip25'))))
  }
  if(kind==='contest'||kind==='job')M.append((kind==='contest'&&window.calls42||kind==='job'&&document.querySelector('script[data-direct]'))?document.createDocumentFragment():choices32(kind),p(kind==='job'?t('Tìm công việc phù hợp.','Find an opening.'):t('Xem điều kiện và mở biểu mẫu của ban tổ chức ngay tại đây.','Check eligibility and open the organizer’s entry form here.')))
- const q=e('input');q.type='search';q.maxLength=100;q.value=(Q.get('q')||'').slice(0,100);q.placeholder=t('Tìm theo tên, danh mục…','Search by name or category…')
+ const q=e('input');q.type='search';q.ariaLabel=t('Tìm kiếm','Search');q.maxLength=100;q.value=(Q.get('q')||'').slice(0,100);q.placeholder=t('Tìm theo tên, danh mục…','Search by name or category…')
  M.append(kind==='product'?document.createDocumentFragment():row(a(kind==='product'?t('Đăng sản phẩm','Add a product'):t('Đăng mới','Create'),kind==='product'?newProduct:'/publish?kind='+kind,'vvstart'),kind!=='product'&&me.handle&&a(t('Của tôi','Mine'),path+'?mine=1'),kind!=='product'&&a(t('Tất cả','All'),path)),q)
+ if(kind==='post'){
+  q.placeholder=t('Tìm bài viết, chủ đề hoặc hướng dẫn…','Search posts, topics or guides…')
+  q.ariaLabel=q.placeholder
+  if(!Q.has('mine')&&!Q.has('following')&&data.items.length===0&&!Q.get('q'))q.placeholder=q.ariaLabel=t('Tìm trong hướng dẫn…','Search guides…')
+ }
  let list=grid()
  const search=e('form');search.className='row22 search25';q.before(search)
  const go=e('button',t('Tìm kiếm','Search'),'vvstart')
@@ -747,10 +918,21 @@ if(!item){
   location.assign(path+'?'+query)
  }
  list.replaceChildren(...data.items.map(card25))
+ if(kind==='post'&&!pageOffset&&!Q.has('mine')&&!Q.has('following')){
+  const term=fold42(q.value.trim())
+  const picks=guides81().filter(g=>fold42([g.title,g.summary,g.category,...g.steps.flat()].join(' ')).includes(term))
+  if(picks.length&&!data.items.length){list.remove();M.append(guideList81(picks));return}
+  if(!term&&data.items.length>0&&data.items.length<3)list.after(guideList81(picks))
+  else if(!term&&data.items.length)list.before(a(t('Góc chia sẻ của VieVot →','Guides from VieVot →'),'/community/?guide=all'))
+  else if(term&&picks.length)list.after(guideList81(picks))
+ }
 if(kind==='contest'&&window.calls42&&!Q.has('mine')&&!Q.has('following')&&!pageOffset){
   const selected=Q.get('call')
   const results=await window.calls42(api,t).catch(()=>null)
-  if(!results)list.before(p(t('Chưa kiểm tra được biểu mẫu dự thi. Hãy tải lại trang.','Could not check entry forms. Please reload.')))
+  if(!results){
+    list.before(note81(names.contest,t('Chưa tải được thông tin từ ban tổ chức','Could not load organizer details'),t('Hãy thử lại để xem các cuộc thi từ nguồn bên ngoài.','Retry to see contests supplied by organizers.'),a(t('Thử lại','Retry'),location.href)))
+    if(!list.childElementCount||selected)return
+   }
   for(const c of (results||[]).sort((x,y)=>x.until-y.until)){
    if(selected?selected!==c.id:!fold42([c.name,c.org,c.topic,c.who,c.reward,c.id==='firstcut'?'phim film student video animation hoạt hình sinh viên':c.id==='catit'?'cat mèo thủ công art craft':c.id==='haply'?'3d thiết kế sản phẩm product design':'nghệ thuật thiết kế tranh design illustration art'].join(' ')).includes(fold42(q.value.trim())))continue
    const card=box(e('small',c.org),h(c.name),p(c.topic),e('strong',c.reward),p(c.who),p(t('Hạn nộp · ','Deadline · ')+c.date))
@@ -901,10 +1083,17 @@ if(document.querySelector('script[data-direct="39"]')){
   }
  }
 
- if(kind==='product'&&!Q.has('mine')&&!Q.has('q')&&!pageOffset){
-  if(!Q.has('cat')||['tools','design'].includes(Q.get('cat')))list.append(palette32())
+ if(kind==='product'&&!Q.has('mine')&&!pageOffset){
+  if((!Q.has('cat')||['tools','design'].includes(Q.get('cat')))&&fold42('VieVot Studio Độ tương phản màu Contrast checker').includes(fold42(q.value.trim())))list.append(palette32())
   if(!data.items.length&&!Q.has('preview'))displays25(list)
+  if(!Q.has('preview'))studio81(list)
+  if(!Q.has('cat')&&!Q.has('q')&&!data.items.length){
+   list.classList.add('initial81')
+   for(const sample of list.querySelectorAll('.sample25'))list.append(sample)
+  }
  }
+ if(!list.childElementCount&&kind==='contest'&&!Q.has('q')&&!Q.has('mine')&&!pageOffset&&!Q.has('following')){list.append(note81(names.contest,t('Chuẩn bị cho lần dự thi tiếp theo','Prepare for your next entry'),t('Hiện chưa có cuộc thi đang mở. Xem trước cách kiểm tra quyền công bố, định dạng và thời hạn.','No contests are open. Review publication rights, file formats and timing.'),a(t('Đọc hướng dẫn','Read guide'),'/community/?guide=entry','vvstart'),a(t('Tổ chức cuộc thi','Host a contest'),'/partners/')));return}
+ if(!list.childElementCount&&!M.querySelector('.direct39')&&(kind==='post'||kind==='product'||Q.has('mine')||Q.has('q')||pageOffset||Q.has('following'))){list.append(blank81(kind));pages(80,0);return}
  if(!list.childElementCount&&!M.querySelector('.direct39')){
  const copy=Q.has('q')||Q.has('mine')||pageOffset?t('Chưa có tin phù hợp.','No matching listings.'):kind==='job'?t('Chưa có việc đang nhận hồ sơ trực tiếp.','No openings currently accepting applications here.'):kind==='contest'?t('Chưa có cuộc thi đang nhận bài.','No contests accepting entries yet.'):t('Chưa có nội dung phù hợp.','No matching entries yet.')
  const whatsNext=['job','contest'].includes(kind)
@@ -912,7 +1101,7 @@ if(document.querySelector('script[data-direct="39"]')){
  }
  pages(80,data.items.length);return
 }
-const x=data.items[0];if(!x)return M.append(empty())
+const x=data.items[0];if(!x)return M.append(note81(names[kind],t('Nội dung không khả dụng','Content unavailable'),t('Nội dung có thể đã được gỡ hoặc chuyển sang riêng tư.','This item may have been removed or made private.'),a(t('Xem tất cả','View all'),path)))
 if(x.mine&&!me.visible)return M.append(box(h(x.title),p(x.body),a(t('Hồ sơ đang ẩn','Profile is hidden'),'/profile'),btn(t('Gỡ bài','Remove post'),async()=>{if(confirm(t('Gỡ bài này?','Remove this post?'))){await api('remove',{id:x.id});location.href='/profile'}})))
 const card=box(row(author(x),e('small',x.category)),h(x.title),p(x.body),x.deadline&&p(t('Hạn ','Deadline ')+date(x.deadline)))
 M.append(card)
@@ -961,6 +1150,7 @@ async function thread(type,container,render){
   if(result.items.length===80)container.after(more);else more.remove()
  }
  await load()
+ if(!seen.size)container.append(p(type==='comment'?t('Chưa có bình luận. Bạn muốn hỏi tác giả điều gì?','No comments yet. What would you like to ask the author?'):t('Các bài dự thi công khai sẽ xuất hiện tại đây.','Public entries will appear here.')))
 }
 if(kind==='contest'){
  M.append(h(t('Bài dự thi','Entries')))
@@ -970,4 +1160,4 @@ M.append(h(t('Bình luận','Comments')))
 if(me.handle)M.append(form([['body',t('Viết bình luận','Leave a comment'),'area',600]],t('Gửi','Post'),async d=>{await api('comment',{...d,target:x.id});location.reload()}))
 const comments=e('div');M.append(comments)
 await thread('comment',comments,c=>box(row(author(c),e('small',date(c.created)),c.mine&&remove(c.id)),p(c.body)))
-})().catch(()=>{document.querySelector('#page').append('Không tải được dữ liệu. / Could not load data.')})
+})().catch(()=>{const again=document.createElement('a');again.href=location.href;again.textContent=localStorage.vievotLang==='vi'?'Chưa tải được dữ liệu. Thử lại →':'Could not load data. Try again →';document.querySelector('#page').append(again)})

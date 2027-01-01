@@ -68,3 +68,12 @@
 
 .haply42,.site22 article.haply42{background:linear-gradient(130deg,#e9efff,#e6e4ff);color:#27375d}
 .ifaw42,.site22 article.ifaw42{background:linear-gradient(130deg,#eff4cf,#d7eee0);color:#205241}
+
+.front .vvmark80{display:flex;align-items:center;justify-content:center}
+.front .vvgrid .vvtarget.vvcompact80{display:flex;gap:12px;align-items:center;padding:12px 53px 12px 12px;min-height:74px;border:1px solid #e9e2e7;border-radius:16px}
+.front .vvcompact80 .vvicon80{display:grid;place-items:center;width:42px;height:42px;flex:none;color:#76234e;background:#fcf2f6;border-radius:12px}
+.front .vvcompact80 .vvdesc{min-width:0;margin-top:0;font-size:15px}
+.front .vvwork:has(.vvcompact80) .vvsave{top:14px;right:10px}
+.front .vvjoin80{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 24px;padding:15px 0;border-top:1px solid #ebe7e9;font-size:14px;font-weight:600}
+.front .vvjoin80 a{color:var(--blue,#76234e)}
+.front .vvjoin80 a:hover{text-decoration:underline}

@@ -39,19 +39,34 @@ const real=[
 ];
 const saveKey='vv.saved.'+(me.id||'guest');let saved=new Set(),active='all';try{const list=JSON.parse(localStorage.getItem(saveKey));if(Array.isArray(list))saved=new Set(list.filter(id=>typeof id==='string'))}catch{}
 
-function artwork(item){
- const cover=el('div','vvworkart '+(item.art||''));
- if(item.art==='contrast')cover.append(el('strong','contrast32','Aa'),el('span','contrastTag32','Aa / 01'))
- else if(item.sample)cover.append(Object.assign(el('img'),{src:'/v25/'+item.art+'.svg',alt:item.title}));
- else if(item.cover)cover.append(Object.assign(el('img'),{crossOrigin:'anonymous',src:item.cover,alt:item.title}));
- else if(item.mime){const video=el('video');video.src='/media38/'+item.id+'#t=0.2';video.preload='metadata';video.muted=true;video.playsInline=true;cover.append(video)}
- else cover.append(el('span','bigletter',item.title.slice(0,2).toUpperCase()));
+const marks80={"contrast":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 3a9 9 0 0 0 0 18Z\" fill=\"currentColor\" stroke=\"none\"/>","jobs":"<path d=\"M12 12h.01\"/><path d=\"M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2\"/><path d=\"M22 13a18.15 18.15 0 0 1-20 0\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","members":"<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>","products":"<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><path d=\"m7.5 4.27 9 5.15\"/>","projects":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>"};
+function visual80(group){
+ const mark=el('span','vvmark80');mark.setAttribute('aria-hidden','true');
+ mark.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7">'+(marks80[group]||marks80.projects)+'</svg>';
+ return mark
+}
+function artwork(item,target){
+ const cover=el('div','vvworkart');
+ function compact(){
+  target.classList.add('vvcompact80');
+  cover.className='vvicon80';
+  cover.replaceChildren(visual80(item.art==='contrast'?'contrast':item.group));
+ }
+ if(item.sample||item.cover){
+  const img=el('img');img.alt='';
+  img.onerror=compact;
+  if(!item.sample)img.crossOrigin='anonymous';
+  img.src=item.sample?'/v25/'+item.art+'.svg':item.cover;
+  cover.append(img)
+ }else if(item.mime){
+  const video=el('video');video.onerror=compact;video.src='/media38/'+item.id+'#t=0.2';video.preload='metadata';video.muted=true;video.playsInline=true;cover.append(video)
+ }else compact();
  return cover
 }
 function card(item){
  const target=a('',item.href,'vvtarget');
  target.setAttribute('aria-label',item.title);
- target.append(artwork(item),box('vvdesc',el('strong','',item.title),el('span','',item.kind)));
+ target.append(artwork(item,target),box('vvdesc',el('strong','',item.title),el('span','',item.kind)));
  const star=btn('',()=>{if(saved.has(item.id))saved.delete(item.id);else saved.add(item.id);localStorage.setItem(saveKey,JSON.stringify([...saved]));if(active==='saved')render();else paint()},'vvsave');
  star.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/></svg>';
  function paint(){star.setAttribute('aria-pressed',String(saved.has(item.id)));star.title=star.ariaLabel=saved.has(item.id)?t('Bỏ lưu','Unsave'):t('Lưu tác phẩm','Save project')}
@@ -64,7 +79,8 @@ function render(){
  refreshHome();
  for(const x of tabs.children)x.setAttribute('aria-pressed',String(x.dataset.key===active));
  const term=normalize(q.value.trim());
- const items=real.filter(x=>x.group!=='jobs'||term||active==='saved').filter(x=>(active==='all'||active===x.group||active==='saved'&&saved.has(x.id))&&normalize([x.title,x.kind,x.summary,x.body,x.skills,x.body].join(' ')).includes(term));
+ const featured80=active==='all'&&!term;
+ const items=real.filter(x=>!featured80||(x.id!=='studio-contrast'&&(x.group!=='members'||x.cover))).filter(x=>x.group!=='jobs'||term||active==='saved').filter(x=>(active==='all'||active===x.group||active==='saved'&&saved.has(x.id))&&normalize([x.title,x.kind,x.summary,x.body,x.skills,x.body].join(' ')).includes(term));
  grid.replaceChildren(...items.map(card));
  const dest={members:'/people',projects:'/community',jobs:'/jobs',products:window.productsURL}[active]||window.productsURL;
  right.replaceChildren(a((active==='all'?t('Xem cộng đồng','Community'):t('Xem thêm','See more'))+' →',active==='all'?'/community':dest));
@@ -72,6 +88,10 @@ function render(){
   const suffix='&q='+encodeURIComponent(q.value.trim());
   const more=box('vvquick',a(t('Tìm trong việc làm','Search jobs'),'/jobs/?'+suffix.slice(1)),a(t('Tìm trong cuộc thi','Search contests'),'/contests/?'+suffix.slice(1)));
   grid.prepend(more);more.style.gridColumn='1 / -1'
+ }
+ if(!items.length&&featured80){
+  grid.append(box('vvjoin80',a(t('Đăng sản phẩm','Add a product')+' ↗',window.productsURL+'?new=1'),a(t('Chia sẻ tác phẩm','Share a project')+' ↗','/publish/?kind=post')));
+  return
  }
  if(!items.length){
   const note=term?t('Không tìm thấy kết quả phù hợp.','No matching results.'):active==='saved'?t('Nhấn biểu tượng lưu trên tác phẩm để xem lại tại đây.','Save projects with the bookmark icon to see them here.'):t('Chưa có nội dung trong mục này.','No entries in this section yet.');
@@ -113,7 +133,9 @@ function refreshHome(){
    const loc=({global:t('Toàn cầu','Worldwide'),usa:t('Mỹ','US'),lat:t('Mỹ Latinh','Latin America'),et:t('Giờ miền Đông Mỹ','US Eastern hours'),cp:t('Mỹ, châu Âu, Canada, Mỹ Latinh','US, Europe, Canada, LATAM'),brook:t('Brooklyn · Kết hợp','Brooklyn · Hybrid')})[j.area]||j.place
    const role=box('role42',el('strong','',title),el('small','',[company,kind,loc].filter(Boolean).join(' · ')))
    const pay=j.rate?j.rate+' '+(j.unit==='h'?t('USD/giờ','USD/hr'):j.unit.startsWith('ca')?'CAD':j.unit==='usyr'?t('USD/năm (Mỹ)','USD/yr (US)'):'USD'):j.id===2259130?t('Đề xuất giá','Quote a rate'):t('Chưa công bố','Not disclosed')
-   r.append(el('span','badge42',(company.length<=3?company:company.slice(0,2)).toUpperCase()),role,el('span','rate42',pay),el('span','arr42','↗'))
+   const badge=el('span','badge42');badge.setAttribute('aria-hidden','true')
+   badge.append(company.length<=3?company:visual80('jobs'))
+   r.append(badge,role,el('span','rate42',pay),el('span','arr42','↗'))
    list.append(r)
   }
   for(const j of jobs.items.filter(x=>x.deadline>Date.now()).slice(0,key==='all'?2:0))list.append(a(j.title,'/jobs/?item='+j.id,'position42'))
@@ -135,7 +157,8 @@ function refreshHome(){
  }
  for(const c of contests.items.filter(x=>x.deadline>Date.now()).slice(0,2))side.append(a(c.title,'/contests/?item='+c.id,'event42'))
  const tool=a('','/products/?tool=contrast','tool42')
- tool.append(el('b','','Aa'),box('',el('strong','',t('Kiểm tra tương phản','Check color contrast')),el('small','',t('Thử màu chữ và màu nền','Test text and background colors'))),el('strong','','↗'))
+ const icon80=el('b');icon80.append(visual80('contrast'))
+ tool.append(icon80,box('',el('strong','',t('Kiểm tra tương phản','Check color contrast')),el('small','',t('Thử màu chữ và màu nền','Test text and background colors'))),el('strong','','↗'))
  side.append(tool)
  live.append(left,side)
 }
