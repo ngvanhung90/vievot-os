@@ -1,5 +1,6 @@
 'use strict';
 window.application44=function({api,t,me,e,a,p,h,btn,box,row,form}){
+ const drafts74=new Map()
  const endpoint='application44',edit='/profile/?application=1'
  const title=t('Hồ sơ ứng tuyển','Application profile')
  const settings=()=>a(title+' ↗',edit,'edit44')
@@ -451,7 +452,7 @@ function employer(inside,dialog,j,launch,note){
    policy.id='privacy56'
    details.append(tip,policy)
    top.lastElementChild.before(details)
-   const share=t('Khi bấm Tiếp tục, bạn chia sẻ thông tin liên hệ, liên kết nghề nghiệp'+(generated?' và nội dung CV':'')+' với '+company+' qua Greenhouse và Cloudflare. Bạn tự kiểm tra và nộp đơn. Đóng đơn sẽ kết thúc phiên và mất các câu trả lời chưa gửi.','Continue shares your contact details, professional links'+(generated?' and résumé text':'')+' with '+company+' via Greenhouse and Cloudflare. Review and submit the form yourself. Closing the form ends this session and discards unsent answers.')
+   const share=t('Khi bấm Tiếp tục, bạn chia sẻ thông tin liên hệ, câu trả lời, liên kết nghề nghiệp'+(generated?' và nội dung CV':'')+' với '+company+' qua Greenhouse và Cloudflare. Bạn tự kiểm tra và nộp đơn. Đóng đơn sẽ kết thúc phiên và mất các câu trả lời chưa gửi.','Continue shares your contact details, answers, professional links'+(generated?' and résumé text':'')+' with '+company+' via Greenhouse and Cloudflare. Review and submit the form yourself. Closing the form ends this session and discards unsent answers.')
    policy.textContent=share
    let busy=false
     const base={job:String(j.id),rev:data.rev,consent:'greenhouse-profile-54'}
@@ -466,6 +467,7 @@ function employer(inside,dialog,j,launch,note){
     window.addEventListener('pagehide',cancel)
     dialog.addEventListener('close',cancel,{once:true})
     function message(err){
+     if(err.message==='questions_changed')return t('Câu hỏi đã thay đổi. Đóng và mở lại tin để rà soát.','The questions have changed. Reopen the job to review them.')
      if(err.message==='profile_changed')return t('Hồ sơ đã thay đổi. Hãy mở lại tin để dùng bản mới.','Profile changed. Reopen this listing to use the latest version.')
      if(err.message==='draft_mismatch')return t('Một số ô trên đơn chưa khớp với bản sửa. Hãy kiểm tra lại thông tin hoặc dùng bản đã lưu.','Some fields did not match. Review your edits or reset to your saved details.')
      if(err.message==='rate')return t('Vui lòng thử lại sau 30 giây.','Please try again in 30 seconds.')
@@ -477,7 +479,7 @@ function employer(inside,dialog,j,launch,note){
     details.open=false
     const form=e('div','','draft68'),grid=e('div','','grid68'),controls={}
     const heading=e('h2',t('Thông tin ứng tuyển','Application details'))
-    const intro=p(t('Chỉnh sửa chỉ áp dụng cho đơn này.','Edits apply only to this application.'))
+    const intro=p(t('Chỉnh sửa chỉ áp dụng cho đơn này. * là mục bắt buộc.','Edits apply only to this application. * Required.'))
     const original={given:x.given||'',family:x.family||'',email:x.email||'',phone:x.phone||''}
     for(const k of [ ...(['compact','family'].includes(x.order)?['family','given']:['given','family']),'email','phone']){
      if(k==='family'&&x.order==='single')continue
@@ -518,6 +520,144 @@ function employer(inside,dialog,j,launch,note){
     const reset=e('button',t('Dùng bản đã lưu','Reset to saved'),'reset68')
     reset.type='button'
     reset.onclick=()=>{for(const [k,n] of Object.entries(controls))n.value=original[k];if(cvBody)cvBody.value=body68;grid.dispatchEvent(new Event('input'));state.textContent=''}
+const questions=e('div','','questions74')
+    const summary=e('p','','summary74')
+    const restore=new Map()
+    const draftKey=JSON.stringify([j.id,data.rev])
+    const cached=drafts74.get(draftKey)
+    let schema='',records=[],loaded=false
+    const remember=()=>{
+     if(!loaded)return
+     const answers=Object.fromEntries(records.filter(r=>!r.q.group).map(r=>[r.q.key,r.read()]))
+     drafts74.set(draftKey,{schema,answers,contact:readContact(),body:cvBody?.value})
+    }
+    const profileValue=q=>{
+     if(q.group)return ''
+     if(q.key==='location')return x.city||''
+     if(q.key==='cover_letter_text')return x.letter||''
+     const title=q.label.toLowerCase().replace(/[*:?.]/g,'').trim()
+     const saved=[
+      [/^(?:linkedin|linkedin profile)(?: url| link)?$/,x.linkedin],
+      [/^(?:website(?:\/portfolio)?|portfolio|personal website|online portfolio|portfolio website)(?: link| url)?(?: \(and password if needed\))?$/,x.portfolio],
+      [/^(?:cv|resume|résumé) (?:link|url)$/,x.mode==='link'?x.resume:''],
+      [/^(?:email address|contact email)$/,x.email],
+      [/^(?:phone number|contact phone|mobile number)$/,x.phone],
+      [/^(?:city|current city|city of residence)$/,x.city?.split(',')[0]],
+      [/^(?:current location|location \(city\)|city and state|city and country|where are you (?:currently )?(?:located|based))$/,x.city],
+      [/^(?:current country|country of residence|country|what country (?:do you live in|are you (?:based|located) in))$/,x.city?.includes(',')?x.city.split(',').at(-1).trim():''],
+      [/^(?:professional title|specialty|professional headline|area of expertise)$/,x.role],
+      [/^(?:skills|technical skills|professional skills|key skills)$/,x.skills],
+      [/^(?:work experience|professional experience|employment history)$/,x.experience],
+      [/^(?:education|education history|educational background)$/,x.education],
+      [/^(?:personal introduction|introduce yourself|brief introduction)$/,x.letter]
+     ].find(([r])=>r.test(title))?.[1]||''
+     if(q.type==='select')return q.options.find(o=>o.toLowerCase()===saved.toLowerCase())||''
+     return q.type==='multi'?'':saved
+    }
+    const showProgress=()=>{
+     if(!loaded)return
+     let missing=0
+     for(const r of records){
+      const empty=r.q.required&&!r.read().length
+      r.box.classList.toggle('needed74',empty)
+      if(empty)missing++
+     }
+     summary.textContent=missing?t('Còn '+missing+' câu bắt buộc. Bạn có thể trả lời tại đây trước khi chuyển.','You have '+missing+' required questions left. Answer them here before continuing.'):t('Bạn có thể sửa câu trả lời trước khi chuyển.','Review your answers before continuing.')
+    }
+    function notice(parent,caption,detail){
+     if(!detail)return
+     const el=e('details','','detail74')
+     el.append(e('summary',caption),e('div',detail));parent.append(el)
+    }
+    async function loadQuestions(){
+     next.disabled=true
+     questions.replaceChildren(p(t('Đang tải câu hỏi…','Loading questions…')))
+     try{
+      const result=await api('job-text58?job='+encodeURIComponent(j.id))
+      if(closed||!dialog.open)return
+      if(String(result.id)!==base.job||!result.schema||!result.form?.rows?.length)throw Error('questions')
+      schema=result.schema
+      const draft=cached?.schema===schema?cached:null
+      if(draft){
+       for(const [key,n] of Object.entries(controls))n.value=draft.contact[key]??original[key]
+       if(cvBody)cvBody.value=draft.body??body68
+       grid.dispatchEvent(new Event('input'))
+      }
+      questions.replaceChildren()
+      const common=e('div'),extra=e('div'),topics=new Set()
+      const rendered=new Set(['first_name','last_name','phone','email','resume','resume_text'])
+      records=[];restore.clear()
+      for(const q of result.form.rows){
+       if(rendered.has(q.key))continue
+       const parent=q.group?extra:common
+       const box=e('div','','question74')
+       const id='answer74-'+records.length+'-'+topics.size+'-'+parent.childElementCount
+       const label=e('label',q.label+(q.required?' *':''))
+       label.htmlFor=id;box.append(label)
+       if(q.notes&&!topics.has(q.notes)){
+        notice(box,t('Thông tin của nhà tuyển dụng','Employer information'),q.notes)
+        topics.add(q.notes)
+       }
+       notice(box,t('Đọc hướng dẫn','Read details'),q.desc)
+       if(!q.editable){
+        if(q.options?.length)notice(box,t('Các lựa chọn','Options'),q.options.join('\n'))
+        box.append(p(t('Hoàn tất trên đơn thật.','Complete on the final form.')))
+        parent.append(box);continue
+       }
+       const initial=profileValue(q)
+       let read,write
+       if(q.type==='multi'){
+        const list=e('fieldset')
+        list.id=id;list.setAttribute('aria-label',q.label)
+        const opts=q.options.map(v=>{
+         const row=e('label'),n=e('input')
+         n.type='checkbox';n.value=v
+         row.append(n,document.createTextNode(v));list.append(row)
+         return n
+        })
+        box.append(list)
+        read=()=>opts.filter(n=>n.checked).map(n=>n.value)
+        write=values=>opts.forEach(n=>n.checked=Array.isArray(values)&&values.includes(n.value))
+       }else{
+        const n=e(q.type==='select'?'select':q.type==='area'?'textarea':'input')
+        n.id=id;n.autocomplete='off'
+        if(q.type==='select'){
+         n.add(new Option(t('Chưa chọn','Select an option'),''))
+         for(const v of q.options)n.add(new Option(v,v))
+        }else{
+         n.maxLength=q.type==='area'?6500:600
+         if(q.type==='area')n.rows=q.key==='cover_letter_text'?5:3
+        }
+        if(q.required)n.setAttribute('aria-required','true')
+        box.append(n)
+        read=()=>n.value.trim()
+        write=v=>{n.value=v||''}
+       }
+       write(draft?.answers?.[q.key]??initial)
+       restore.set(q.key,()=>write(initial))
+       records.push({q,read,box});parent.append(box)
+      }
+      if(common.childElementCount)questions.append(e('h3',t('Câu hỏi từ ','Questions from ')+company),common)
+      if(extra.childElementCount){
+       const d=e('details','','optional74')
+       d.append(e('summary',t('Thông tin tự nguyện và bình đẳng cơ hội','Voluntary and equal opportunity information')),extra)
+       if(records.some(r=>r.q.group&&r.q.required))d.open=true
+       questions.append(d)
+      }
+      if(result.form.notices.length)questions.append(p(t('Xem các điều khoản về dữ liệu trên đơn thật.','Review the privacy terms on the final form.')))
+      loaded=true;next.disabled=false;showProgress()
+     }catch{
+      questions.replaceChildren(p(t('Chưa tải được câu hỏi. Nội dung đã nhập vẫn ở đây.','Could not load the questions. Your edits are still here.')),btn(t('Thử lại','Retry'),loadQuestions,'reset68'))
+     }
+    }
+    form.addEventListener('input',()=>{remember();showProgress()})
+    form.addEventListener('change',()=>{remember();showProgress()})
+    const explain=e('div',t('Bạn có thể dừng tại đây. Bản nháp được giữ trong trang đang mở. Khi chuyển, bạn có 20 giây để kiểm tra đơn thật và có thể thêm thời gian.','Take your time here. Your draft stays on this page. After transfer, you have 20 seconds to review the form and can extend the session.'),'explain74')
+    form.append(questions,summary,explain)
+    const revert=reset.onclick
+    reset.onclick=()=>{revert();for(const fn of restore.values())fn();drafts74.delete(draftKey);showProgress()}
+    loadQuestions()
+
     action.append(reset,next)
     form.append(state,action)
     inside.className='prepare68'
@@ -526,7 +666,7 @@ function employer(inside,dialog,j,launch,note){
     heading.tabIndex=-1
     heading.focus({preventScroll:true})
     next.onclick=async()=>{
-     if(locked||closed||delivered)return
+     if(!loaded||locked||closed||delivered)return
      for(const [k,n] of Object.entries(controls)){
       n.value=n.value.trim()
       n.setCustomValidity(k==='phone'&&n.value&&(!/^\+?[\d ()\-.]+$/.test(n.value)||!/\d/.test(n.value))?t('Kiểm tra số điện thoại.','Check your phone number.'):'')
@@ -536,9 +676,15 @@ function employer(inside,dialog,j,launch,note){
      const edits={}
      for(const [k,v] of Object.entries(readContact()))if(v!==original[k])edits[k]=v
      if(cvBody&&cvBody.value.trim()!==body68.trim())edits.cv=lines68([header68(),cvBody.value.trim()])
+     remember()
+     const answers=Object.fromEntries(records.map(r=>[r.q.key,r.read()]).filter(([k,v])=>v.length||k==='location'))
+     const payload={...base,action:'review',edits,answers,schema,width:Math.min(1080,Math.max(320,Math.floor(inside.clientWidth-24)))}
+     if(new TextEncoder().encode(JSON.stringify(payload)).length>32000){
+      state.textContent=t('Câu trả lời quá dài. Vui lòng rút gọn trước khi chuyển.','Your answers are too long. Shorten them before continuing.');return
+     }
      locked=true
      const lock=on=>{
-      for(const field of form.querySelectorAll('input,textarea,button'))field.disabled=on
+      for(const field of form.querySelectorAll('input,textarea,button,select'))field.disabled=on
       next.textContent=on?t('Đang đối chiếu…','Checking…'):t('Tiếp tục','Continue')
      }
      lock(true);state.textContent=''
@@ -546,18 +692,18 @@ function employer(inside,dialog,j,launch,note){
      try{
       // Only a validated, explicit Continue needs a remote session.
       if(!dialog.open||document.hidden)return
-      const width=Math.min(1080,Math.max(320,Math.floor(inside.clientWidth-24)))
-      const l=await api('cloud53',{...base,action:'prepare',width})
-      if(!l?.session)throw Error('unavailable')
-      if(closed||!dialog.open){release(l);return}
+      const result=await api('cloud53',payload)
+      if(!result?.session)throw Error('unavailable')
+      const l={session:result.session}
+      if(closed||!dialog.open||document.hidden){release(l);return}
       lease=l
-      const result=await api('cloud53',{...base,action:'finish',session:l.session,page:l.page,deadline:l.deadline,edits})
-      if(closed||!dialog.open)return
-      if(!result.verified||result.session!==l.session)throw Error('draft_mismatch')
-      let finished=false,timer54
+      if(!result.verified||!(result.reviewMs>0))throw Error('draft_mismatch')
+      let finished=false,timer54,hide
       end=()=>{
        if(finished)return
        finished=true;clearInterval(timer54)
+       if(hide)document.removeEventListener('visibilitychange',hide)
+       dialog.removeEventListener('close',end)
        window.removeEventListener('pagehide',end)
        release(l)
       }
@@ -591,20 +737,51 @@ function employer(inside,dialog,j,launch,note){
      inside.replaceChildren(toolbar,stage)
      dialog.scrollTop=0
 
-     if(Number.isFinite(result.remaining)){
-      const clock=e('strong'),until=Date.now()+result.remaining
-      toolbar.prepend(clock)
-      const tick=()=>{
-       const seconds=Math.max(0,Math.floor((until-Date.now())/1000))
-       clock.textContent=t('Còn ','Time left ')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
-       if(seconds<=0){
-        end();viewer.remove();clock.remove();stage.remove()
-        hint.textContent=t('Phiên đã hết giờ. Kiểm tra xác nhận của nhà tuyển dụng trước khi nộp lại.','Session ended. Check for a confirmation before applying again.')
-       }
-      }
-      timer54=setInterval(tick,1000)
-      tick()
+const clock=e('strong')
+     const more=e('button',t('Thêm thời gian','More time'),'more74')
+     const back=e('button',t('Về bản nháp','Back to draft'),'back74')
+     more.type=back.type='button'
+     if(result.missing?.length){
+      const labels=result.missing.map(k=>records.find(r=>r.q.key===k)?.q.label||k)
+      hint.textContent+=t(' · Cần kiểm tra: ',' · Check: ')+labels.join(', ')
      }
+     toolbar.append(clock,more,back)
+     let until=Date.now()+Math.min(20000,result.reviewMs-1000),extending=false
+     function retreat(){
+      if(finished)return
+      end()
+      viewer.remove()
+      setting.remove()
+      if(!dialog.open)return
+      delivered=false;lease=null
+      window.addEventListener('pagehide',cancel)
+      inside.className='prepare68'
+      inside.replaceChildren(form)
+      lock(false)
+      state.textContent=t('Đã đóng đơn thật. Bản nháp bên dưới vẫn còn. Nếu đã nộp, hãy kiểm tra xác nhận trước khi mở lại.','Live form closed. Your draft is here. If you submitted, check for a confirmation before reopening.')
+      form.prepend(state)
+      dialog.scrollTop=0
+     }
+     back.onclick=retreat
+     hide=()=>{if(document.hidden)retreat()}
+     document.addEventListener('visibilitychange',hide)
+     function tick(){
+      const left=until-Date.now()
+      if(left<=0){retreat();return}
+      clock.textContent=Math.ceil(left/1000)+'s'
+      clock.classList.toggle('urgent74',left<=7000)
+      more.disabled=extending||left>13000
+     }
+     more.onclick=async()=>{
+      if(extending||finished||more.disabled)return
+      extending=true;tick()
+      try{
+       const response=await api('cloud53',{action:'extend',session:l.session})
+       if(response.reviewMs>1000&&!finished)until=Date.now()+Math.min(20000,response.reviewMs-1000)
+      }catch{hint.textContent=t('Không thể gia hạn. Hãy trở về bản nháp.','Unable to extend. Return to your draft.')}
+      finally{extending=false;if(!finished)tick()}
+     }
+     timer54=setInterval(tick,250);tick()
 
      }catch(err){
       if(end)end();else release(lease)

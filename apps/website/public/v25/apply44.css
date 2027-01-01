@@ -187,3 +187,26 @@
 .form39 .actions68 button:disabled{opacity:.65;cursor:wait}
 @media(max-width:540px){.form39 .grid68{grid-template-columns:1fr;gap:12px}.form39 .draft68 h2{font-size:20px}.form39 .actions68 .vvstart{padding:10px 15px}}
 
+
+.form39 .questions74 h3{font-size:18px;line-height:1.35;letter-spacing:-.4px;margin:26px 0 18px;border-top:1px solid #eee6eb;padding-top:22px}
+.form39 .question74{margin:0 0 18px;overflow-wrap:anywhere}
+.form39 .question74 label{line-height:1.5}
+.form39 .question74 select{box-sizing:border-box;width:100%;max-width:100%;background:#fff;color:inherit;font:inherit;font-size:16px;min-height:46px;border-radius:10px;border:1px solid #d9d1db;padding:9px 12px;margin-top:6px}
+.form39 .question74 select:focus{outline:2px solid #822851;outline-offset:1px}
+.form39 .question74 fieldset{padding:0;min-width:0;border:0;margin:8px 0}
+.form39 .question74 fieldset label{display:flex;gap:10px;align-items:baseline;font-weight:400;margin:8px 0}
+.form39 .question74 input[type=checkbox]{width:16px;height:16px;flex:none;accent-color:#802550}
+.form39 .question74 .detail74 summary,.form39 .optional74 summary{cursor:pointer;color:#762249;font-weight:600;padding:8px 0}
+.form39 .question74 .detail74{font-size:14px;line-height:1.55;white-space:pre-line}
+.form39 .question74 .detail74 div{padding:0 0 12px}
+.form39 .optional74{border-top:1px solid #eadfe4;border-bottom:1px solid #eadfe4;padding:6px 0;margin:18px 0}
+.form39 .optional74[open]>summary{margin-bottom:12px}
+.form39 .draft68 .summary74{margin:18px 0 8px;font-size:14px;color:#752149}
+.form39 .explain74{font-size:14px;color:#534856;background:#faf6f8;line-height:1.6;padding:13px 16px;border-radius:12px;margin-bottom:12px}
+.form39 .live58 .bar58{display:flex;align-items:center;flex-wrap:wrap;padding:8px 14px;gap:6px 12px}
+.form39 .live58 .bar58 small{flex:1 1 180px;max-height:4.5em;overflow:auto}
+.form39 .bar58 strong{font-variant-numeric:tabular-nums}
+.form39 .bar58 strong.urgent74{color:#ab3313}
+.form39 .bar58 button{font-size:13px;line-height:1.2;border-radius:18px;border:1px solid #dabeca;padding:8px 11px;background:#fff;color:#762249;cursor:pointer}
+.form39 .bar58 button:disabled{opacity:.55}
+@media(max-width:540px){.form39 .live58 .bar58 small{flex-basis:100%}.form39 .bar58 strong{margin-right:auto}}
