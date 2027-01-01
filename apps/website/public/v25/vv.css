@@ -438,3 +438,7 @@ body .creatorActions7 a{display:inline-block;color:#72224c;margin-right:20px;mar
 .site22 .person81 .name22{font-size:18px}
 @media(max-width:890px){.site22 .guidegrid81{grid-template-columns:1fr 1fr}}
 @media(max-width:630px){.site22 .guidegrid81{grid-template-columns:1fr;gap:18px}.site22 .guide81 .illustration81 svg{max-height:165px}.site22 .note81 h2{font-size:21px}.site22 .note81 p{font-size:15px}.site22 .note81 .row22{gap:12px}.site22 .note81 .vvstart{white-space:normal}}
+
+.vvtop .vvaccount .vvavatar{flex:none}
+.vvtop .vvname83{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){.vvtop .vvname83{display:none}}

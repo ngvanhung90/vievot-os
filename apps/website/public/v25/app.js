@@ -141,16 +141,21 @@ window.vievotShell=function(member){
  const badge=el('span','vvbadge');badge.hidden=true;
  function count(n){badge.textContent=n>99?'99+':n;badge.hidden=!n}
  const guest=!member.handle;
- const toggle=el('button',guest?'vvstart':'vvaccount',guest?t('Tham gia','Join VieVot'):member.handle);
+ const label83=String(member.name||'').trim()||(/^g_[a-f0-9]{12}$/.test(member.handle)?t('Tài khoản','Account'):member.handle);
+ const toggle=el('button',guest?'vvstart':'vvaccount',guest?t('Tham gia','Join VieVot'):'');
  if(guest){
   tools.append(a(t('Đăng nhập','Log in'),'/login','vvlogin'),a(t('Tham gia','Join VieVot'),'/register','vvstart'));
  }else{
   const inbox=a('','/messages','vvinbox');inbox.setAttribute('aria-label',t('Tin nhắn','Inbox'));inbox.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 4h16a2 2 0 012 2v11a2 2 0 01-2 2h-9l-5 3v-3H4a2 2 0 01-2-2V6a2 2 0 012-2Z"/><path d="M7 10h10M7 14h5"/></svg>';inbox.append(badge);
   toggle.setAttribute('aria-expanded','false');
   const portrait=member.photo;
-  const av=el('span','vvavatar',portrait?'':member.handle[0].toUpperCase());
-  if(portrait)av.append(Object.assign(el('img'),{src:portrait,alt:''}));
-  toggle.prepend(av);
+  const av=el('span','vvavatar');
+  const initial=()=>av.replaceChildren(document.createTextNode(Array.from(label83)[0]?.toUpperCase()||'•'));
+  av.setAttribute('aria-hidden','true');
+  if(portrait){const img=el('img');img.alt='';img.referrerPolicy='no-referrer';img.onerror=initial;av.append(img);img.src=portrait}else initial();
+  toggle.title=label83;
+  toggle.setAttribute('aria-label',t('Tài khoản của ','Account for ')+label83);
+  toggle.append(av,el('span','vvname83',label83));
   if(member.completion&&!member.completion.ready){
    const c=member.completion,done=c.total-c.missing.length;
    const url=window.communityURL+'/profile#complete',txt=t('Hoàn thành hồ sơ','Complete profile');
@@ -172,16 +177,16 @@ window.vievotShell=function(member){
   }
   const exit=el('button','vvexit',t('Đăng xuất','Sign out'));
   exit.onclick=()=>window.vvExit(exit);
-  menu.append(a(t('Đang theo dõi','Following'),'/community?following=1'),a(t('Hợp tác doanh nghiệp','Partnerships'),'/partners'),a(t('Hồ sơ của tôi','My profile'),'/profile'),a(t('Sản phẩm của tôi','My products'),'/products/?mine=1'),a(t('Việc của tôi','My work'),'/desk'),a(t('Tin nhắn','Inbox'),'/messages'),a(t('Đăng cơ hội','Post opportunity'),'/publish'));
+  menu.append(a(t('Đang theo dõi','Following'),'/community?following=1'),a(t('Hợp tác doanh nghiệp','Partnerships'),'/partners'),a(t('Hồ sơ của tôi','My profile'),'/profile/'),a(t('Hồ sơ ứng tuyển','Application profile'),'/profile/?application=1'),a(t('Bài viết của tôi','My posts'),'/community/?mine=1'),a(t('Sản phẩm của tôi','My products'),'/products/?mine=1'),a(t('Việc của tôi','My work'),'/desk'),a(t('Tin nhắn','Inbox'),'/messages'),a(t('Đăng cơ hội','Post opportunity'),'/publish'));
   if(member.admin)menu.append(a(t('Quản trị','Admin'),'/admin'));
   menu.append(a(t('Bảo mật','Security'),'/security'),a(t('Quyền riêng tư','Privacy'),'/privacy'));
   menu.append(a(t('Gian hàng & API','Studio & API'),'/products/?keys=1'),exit);menu.hidden=true;group.append(toggle,menu);tools.append(inbox,group);
-  toggle.onclick=()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden));nav.classList.remove('expanded')};
+  toggle.onclick=()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden));nav.classList.remove('expanded');mobile.setAttribute('aria-expanded','false')};
 
  }
  tools.append(mobile);mobile.setAttribute('aria-expanded','false');
  if(guest)nav.append(a(t('Đăng nhập','Log in'),'/login','mobileonly'));
- mobile.onclick=()=>{menu.hidden=true;mobile.setAttribute('aria-expanded',String(nav.classList.toggle('expanded')))};
+ mobile.onclick=()=>{menu.hidden=true;toggle.setAttribute('aria-expanded','false');mobile.setAttribute('aria-expanded',String(nav.classList.toggle('expanded')))};
  function close(){menu.hidden=true;toggle.setAttribute('aria-expanded','false');nav.classList.remove('expanded');mobile.setAttribute('aria-expanded','false')}
  document.addEventListener('click',e=>{if(!head.contains(e.target))close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});

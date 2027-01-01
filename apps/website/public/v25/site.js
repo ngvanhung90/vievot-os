@@ -36,7 +36,7 @@ function form(fields,s,fn){
 const names={post:t('Bài viết','Posts'),product:t('Sản phẩm','Products'),job:t('Việc làm','Jobs'),contest:t('Cuộc thi','Contests')}
 const url=x=>({post:'/community?post=',product:'/products/?item=',contest:'/contests/?item=',job:'/jobs/?item='})[x.kind]+x.id
 const contact=(u,s=t('Nhắn tin','Message'))=>a(s,'/messages?to='+u,'vvstart')
-const author=x=>a('@'+x.handle,'/people/?slug='+x.handle)
+const author=x=>a(x.name&&/^g_[a-f0-9]{12}$/.test(x.handle)?x.name:'@'+x.handle,'/people/?slug='+x.handle)
 const desc=x=>box(row(e('small',x.category),author(x)),a(x.title,url(x),'name22'),p(x.body.slice(0,220)),x.deadline?e('small',t('Hạn ','Closes ')+date(x.deadline)):e('small','♡ '+x.likes))
 const grid=()=>{let x=e('div','','grid22');M.append(x);return x}
 const empty=()=>p(t('Chưa có nội dung ở mục này.','No entries here yet.'))
@@ -176,7 +176,7 @@ function partner81(){
 }
 function blank81(k){
  const reset=k==='post'?'/community/':k==='product'?'/products/':k==='contest'?'/contests/':'/jobs/'
- if(Q.has('q')||pageOffset||Q.has('cat'))return note81(names[k],t('Chưa tìm thấy kết quả phù hợp','No matches found'),t('Thử từ khóa ngắn hơn hoặc bỏ bộ lọc để xem thêm.','Try a shorter keyword or clear the filters.'),a(t('Xem tất cả','Show all'),reset,'vvstart'))
+ if(Q.has('q')||pageOffset||Q.has('cat'))return note81(names[k],t('Chưa tìm thấy kết quả phù hợp','No matches found'),t('Thử từ khóa ngắn hơn hoặc bỏ bộ lọc để xem thêm.','Try a shorter keyword or clear the filters.'),a(t('Xóa bộ lọc','Clear filters'),reset+(Q.has('mine')?'?mine=1':Q.has('following')?'?following=1':''),'vvstart'))
  if(Q.has('following'))return note81(names[k],t('Theo dõi tác giả bạn yêu thích','Follow creators you like'),t('Bài công khai từ những người bạn theo dõi sẽ xuất hiện tại đây.','Public posts from creators you follow will appear here.'),a(t('Tìm cộng sự','Find talent'),'/people/','vvstart'),a(t('Tất cả bài viết','All posts'),'/community/'))
  const label={post:t('Chia sẻ tác phẩm','Share a project'),product:t('Đăng sản phẩm','Add a product'),job:t('Đăng việc','Post a job'),contest:t('Tạo cuộc thi','Create a contest')}[k]
  const hint={post:t('Giới thiệu dự án, vai trò của bạn và điều bạn muốn được góp ý.','Introduce your project, your role and the feedback you want.'),product:t('Chuẩn bị tên, ảnh bìa và địa chỉ dùng thử nếu có.','Prepare a name, cover and optional demo URL.'),job:t('Mô tả việc cần làm, ngân sách và hạn bàn giao.','Describe the task, budget and deadline.'),contest:t('Chuẩn bị thể lệ, tiêu chí chấm và cách trao giải.','Prepare eligibility, judging and prize details.')}[k]
@@ -712,8 +712,8 @@ if(path==='/profile'){
  if(applications&&!Q.has('application')&&!applications.back49&&applications.afterLogin49())return
  if(applications?.back49&&!Q.has('application'))M.append(p(t('Lưu hồ sơ công khai để trở lại việc đã chọn. Email và CV ứng tuyển vẫn riêng tư.','Publish your profile to return to the selected job. Your application email and résumé remain private.')))
  if(applications){if(Q.has('application')){await applications.editor(M);return}applications.shortcut(M)}
- if(me.photo)M.append(Object.assign(e('img'),{src:me.photo,alt:me.name,width:64,height:64,referrerPolicy:'no-referrer'}))
- M.append(box(h('@'+me.handle),form([['name',t('Tên hiển thị','Display name'),'text',65,me.name],['skills',t('Kỹ năng','Skills'),'text',200,me.skills],['about',t('Giới thiệu','About'),'area',800,me.about],['visible',t('Công khai hồ sơ và các bài đã đăng','Make profile and posts public'),'checkbox',0,me.visible,true]],t('Lưu hồ sơ','Save profile'),async d=>{await api('profile',{...d,visible:!!d.visible});location.href=d.visible?(applications?.resume49||'/people/?slug='+me.handle):'/profile/?saved=1'+(applications?.back49?'&'+applications.back49:'')}),Q.has('saved')&&p(t('Đã lưu hồ sơ riêng tư.','Private profile saved.'))));return
+ if(me.photo){const photo=e('img');photo.onerror=()=>photo.remove();Object.assign(photo,{alt:me.name,width:64,height:64,referrerPolicy:'no-referrer',src:me.photo});M.append(photo)}
+ M.append(box(h(me.name||'@'+me.handle),form([['name',t('Tên hiển thị','Display name'),'text',65,me.name],['skills',t('Kỹ năng','Skills'),'text',200,me.skills],['about',t('Giới thiệu','About'),'area',800,me.about],['visible',t('Công khai hồ sơ và các bài đã đăng','Make profile and posts public'),'checkbox',0,me.visible,true]],t('Lưu hồ sơ','Save profile'),async d=>{await api('profile',{...d,visible:!!d.visible});location.href=d.visible?(applications?.resume49||'/people/?slug='+me.handle):'/profile/?saved=1'+(applications?.back49?'&'+applications.back49:'')}),Q.has('saved')&&p(t('Đã lưu hồ sơ riêng tư.','Private profile saved.'))));return
 }
 if(path==='/surveys'||path==='/hub'&&Q.get('tab')==='survey'){
  title(t('Góp ý cho VieVot','Feedback for VieVot'))
@@ -778,7 +778,7 @@ if(path==='/people'||path.startsWith('/u/')){
  const list=grid()
  for(const x of d.items){
   const follow=btn(x.following?t('Đang theo dõi','Following'):t('Theo dõi','Follow'),async()=>{await api('follow',{target:x.id,on:!x.following});location.reload()})
-  const profile=box(group('div','person81',person81(x),group('div','',a(x.name||x.handle,'/people/?slug='+encodeURIComponent(x.slug||x.handle),'name22'),e('div','@'+x.handle))),x.title&&e('strong',x.title),x.about&&p(x.about))
+  const profile=box(group('div','person81',person81(x),group('div','',a(x.name||x.handle,'/people/?slug='+encodeURIComponent(x.slug||x.handle),'name22'),x.name&&/^g_[a-f0-9]{12}$/.test(x.handle)?null:e('div','@'+x.handle))),x.title&&e('strong',x.title),x.about&&p(x.about))
   if(!slug&&d.items.length===1)profile.classList.add('single81')
   profile.append(x.id===me.id?a(t('Chỉnh sửa hồ sơ','Edit profile'),'/profile'):me.handle?row(follow,contact(x.handle)):a(t('Đăng nhập để liên hệ','Sign in to contact'),'/login'))
   list.append(profile)
@@ -851,7 +851,7 @@ if(path==='/privacy'||path==='/partners'||path==='/security'){
    await api('security',{confirm:true})
    status.textContent=t('Chỉ còn phiên đăng nhập này.','All other sessions signed out.')
   })
-  M.append(box(h('@'+me.handle),panel,status));return
+  M.append(box(h(me.name||'@'+me.handle),p(t('Các thiết bị khác sẽ cần đăng nhập lại. Phiên trên thiết bị này vẫn hoạt động.','Other devices will need to sign in again. This session will stay active.')),panel,status));return
  }
  const privacy=path==='/privacy'
  if(!privacy){title(t('Hợp tác cùng VieVot','Partner with VieVot'));partner81();return}
@@ -876,7 +876,9 @@ if(!me.handle&&(Q.has('following')||Q.has('mine'))&&!item){title(names[kind]);ga
   else readGuide81(guides81().find(g=>g.id===key))
   return
  }
-title(kind==='post'&&!item?t('Cộng đồng','Community'):names[kind])
+const mine83=!item&&Q.has('mine'),following83=!item&&Q.has('following')
+const section83={product:t('Sản phẩm của tôi','My products'),post:t('Bài viết của tôi','My posts'),contest:t('Cuộc thi của tôi','My contests'),job:t('Việc đã đăng','My listings')}
+title(mine83?section83[kind]:following83?t('Đang theo dõi','Following'):kind==='post'&&!item?t('Cộng đồng','Community'):names[kind])
 if(kind==='product'&&!item&&['nep','song','orbit'].includes(Q.get('preview'))){
  M.append(row(a(t('← Sản phẩm','← Products'),'/products/'),a(t('Đăng sản phẩm','Add product'),newProduct,'vvstart')))
  displays25(grid())
@@ -896,15 +898,16 @@ if(!Array.isArray(data?.items)){
 }
 if(!item){
  if(kind==='product'){
-  const top=row(a(t('Gian hàng & API','Studio & API'),productHub),me.handle&&a(t('Của tôi','My products'),'/products/?mine=1'),a('+ '+t('Đăng sản phẩm','Add product'),newProduct,'vvstart'))
+  const top=row(a(t('Gian hàng & API','Studio & API'),productHub),me.handle&&a(mine83?t('Tất cả sản phẩm','All products'):t('Của tôi','My products'),mine83?'/products/':'/products/?mine=1'),a('+ '+t('Đăng sản phẩm','Add product'),newProduct,'vvstart'))
   M.querySelector('h1').classList.add('studioTitle25')
   M.querySelector('h1').after(top)
-  M.append(row(...Object.entries({all:t('Tất cả','All'),...cats}).map(([k,v])=>a(v,k==='all'?'/products/':'/products/?cat='+k,(Q.get('cat')||'all')===k?'chip25 active25':'chip25'))))
+  M.append(row(...Object.entries({all:t('Tất cả','All'),...cats}).map(([k,v])=>a(v,mine83?'/products/?mine=1'+(k==='all'?'':'&cat='+k):k==='all'?'/products/':'/products/?cat='+k,(Q.get('cat')||'all')===k?'chip25 active25':'chip25'))))
  }
- if(kind==='contest'||kind==='job')M.append((kind==='contest'&&window.calls42||kind==='job'&&document.querySelector('script[data-direct]'))?document.createDocumentFragment():choices32(kind),p(kind==='job'?t('Tìm công việc phù hợp.','Find an opening.'):t('Xem điều kiện và mở biểu mẫu của ban tổ chức ngay tại đây.','Check eligibility and open the organizer’s entry form here.')))
+ if(!mine83&&!following83&&(kind==='contest'||kind==='job'))M.append((kind==='contest'&&window.calls42||kind==='job'&&document.querySelector('script[data-direct]'))?document.createDocumentFragment():choices32(kind),p(kind==='job'?t('Tìm công việc phù hợp.','Find an opening.'):t('Xem điều kiện và mở biểu mẫu của ban tổ chức ngay tại đây.','Check eligibility and open the organizer’s entry form here.')))
  const q=e('input');q.type='search';q.ariaLabel=t('Tìm kiếm','Search');q.maxLength=100;q.value=(Q.get('q')||'').slice(0,100);q.placeholder=t('Tìm theo tên, danh mục…','Search by name or category…')
- M.append(kind==='product'?document.createDocumentFragment():row(a(kind==='product'?t('Đăng sản phẩm','Add a product'):t('Đăng mới','Create'),kind==='product'?newProduct:'/publish?kind='+kind,'vvstart'),kind!=='product'&&me.handle&&a(t('Của tôi','Mine'),path+'?mine=1'),kind!=='product'&&a(t('Tất cả','All'),path)),q)
- if(kind==='post'){
+ M.append(kind==='product'?document.createDocumentFragment():row(a(kind==='product'?t('Đăng sản phẩm','Add a product'):t('Đăng mới','Create'),kind==='product'?newProduct:'/publish?kind='+kind,'vvstart'),kind!=='product'&&!mine83&&me.handle&&a(t('Của tôi','Mine'),path+'?mine=1'),kind!=='product'&&a(t('Tất cả','All'),path)),q)
+ if(mine83||following83){q.placeholder=q.ariaLabel=t('Tìm trong mục này…','Search this section…')}
+ else if(kind==='post'){
   q.placeholder=t('Tìm bài viết, chủ đề hoặc hướng dẫn…','Search posts, topics or guides…')
   q.ariaLabel=q.placeholder
   if(!Q.has('mine')&&!Q.has('following')&&data.items.length===0&&!Q.get('q'))q.placeholder=q.ariaLabel=t('Tìm trong hướng dẫn…','Search guides…')

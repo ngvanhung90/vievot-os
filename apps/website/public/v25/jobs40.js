@@ -660,7 +660,9 @@ if(path==='/privacy'||path==='/partners'||path==='/security'){
 
 const kind=path==='/products/'?'product':path.startsWith('/contests')||Q.get('tab')==='contest'?'contest':path==='/community'?'post':'job'
 const item=path.split('/')[2]||Q.get('item')||Q.get('post')||''
-title(names[kind])
+const own83=kind==='job'&&!item&&Q.has('mine')
+title(own83?t('Việc đã đăng','My job posts'):names[kind])
+if(own83&&!me.handle){gate(false);return}
 if(kind==='product'&&!item&&['nep','song','orbit'].includes(Q.get('preview'))){
  M.append(row(a(t('← Sản phẩm','← Products'),'/products/'),a(t('Đăng sản phẩm','Add product'),newProduct,'vvstart')))
  displays25(grid())
@@ -673,7 +675,8 @@ if(kind==='product'&&Q.get('tool')==='contrast'&&!item){
 const qs=new URLSearchParams({kind,item,offset:item?0:pageOffset});for(const k of ['mine','following'])if(Q.has(k)&&me.handle)qs.set(k,'1')
 if(kind==='product'&&!item&&Q.get('cat'))qs.set('cat',Q.get('cat'))
 if(!item&&Q.get('q'))qs.set('q',Q.get('q').slice(0,100))
-const data=await api('feed?'+qs)
+const data=await api('feed?'+qs).catch(ex=>{if(!own83)throw ex;return null})
+if(own83&&!Array.isArray(data?.items)){M.append(box(h(t('Chưa tải được tin của bạn','Could not load your job posts')),a(t('Thử lại','Retry'),location.href)));return}
 if(!item){
  if(kind==='product'){
   const top=row(a(t('Gian hàng & API','Studio & API'),productHub),me.handle&&a(t('Của tôi','My products'),'/products/?mine=1'),a('+ '+t('Đăng sản phẩm','Add product'),newProduct,'vvstart'))
@@ -681,9 +684,12 @@ if(!item){
   M.querySelector('h1').after(top)
   M.append(row(...Object.entries({all:t('Tất cả','All'),...cats}).map(([k,v])=>a(v,k==='all'?'/products/':'/products/?cat='+k,(Q.get('cat')||'all')===k?'chip25 active25':'chip25'))))
  }
- if(kind==='contest'||kind==='job')M.append(kind==='job'&&document.querySelector('script[data-direct]')?document.createDocumentFragment():choices32(kind),p(kind==='job'?t('Tìm việc từ xa hoặc kết hợp. Xem địa điểm trước khi ứng tuyển.','Explore remote and hybrid roles. Check location requirements before applying.'):t('Nộp video và xem các bài dự thi ngay trong từng cuộc thi.','Submit videos and view entries inside each contest.')))
+ if(!own83&&(kind==='contest'||kind==='job'))M.append(kind==='job'&&document.querySelector('script[data-direct]')?document.createDocumentFragment():choices32(kind),p(kind==='job'?t('Tìm việc từ xa hoặc kết hợp. Xem địa điểm trước khi ứng tuyển.','Explore remote and hybrid roles. Check location requirements before applying.'):t('Nộp video và xem các bài dự thi ngay trong từng cuộc thi.','Submit videos and view entries inside each contest.')))
  const q=e('input');q.type='search';q.maxLength=100;q.value=(Q.get('q')||'').slice(0,100);q.placeholder=t('Tìm theo tên, danh mục…','Search by name or category…')
- M.append(kind==='product'?document.createDocumentFragment():row(a(kind==='product'?t('Đăng sản phẩm','Add a product'):t('Đăng mới','Create'),kind==='product'?newProduct:'/publish?kind='+kind,'vvstart'),kind!=='product'&&me.handle&&a(t('Của tôi','Mine'),path+'?mine=1'),kind!=='product'&&a(t('Tất cả','All'),path)),q)
+ if(own83){
+  q.ariaLabel=q.placeholder=t('Tìm trong việc đã đăng…','Search your job posts…')
+  M.append(row(a(t('Đăng việc','Post a job'),'/publish/?kind=job','vvstart'),a(t('Việc của tôi','My work'),'/desk/'),a(t('Tất cả việc làm','All jobs'),'/jobs/')),q)
+ }else M.append(kind==='product'?document.createDocumentFragment():row(a(kind==='product'?t('Đăng sản phẩm','Add a product'):t('Đăng mới','Create'),kind==='product'?newProduct:'/publish?kind='+kind,'vvstart'),kind!=='product'&&me.handle&&a(t('Của tôi','Mine'),path+'?mine=1'),kind!=='product'&&a(t('Tất cả','All'),path)),q)
  let list=grid()
  const search=e('form');search.className='row22 search25';q.before(search)
  const go=e('button',t('Tìm kiếm','Search'),'vvstart')
@@ -890,6 +896,11 @@ Object.assign(groups,{marketing:t('Tiếp thị','Marketing'),code:t('Lập trì
   if(!data.items.length&&!Q.has('preview'))displays25(list)
  }
  if(!list.childElementCount&&!M.querySelector('.direct39')){
+ if(own83){
+  const filtered=q.value.trim()||pageOffset
+  list.append(filtered?box(h(t('Không có tin phù hợp','No matching job posts')),a(t('Xóa bộ lọc','Clear filters'),'/jobs/?mine=1')):box(h(t('Bạn chưa đăng việc nào','You haven’t posted any jobs yet')),p(t('Khi cần cộng sự, hãy mô tả công việc, ngân sách và thời hạn. Bạn có thể xem hồ sơ ứng viên trong Việc của tôi.','Describe the project, budget and deadline. Review incoming applications in My work.'))))
+  return
+ }
  const copy=Q.has('q')||Q.has('mine')||pageOffset?t('Chưa có tin phù hợp.','No matching listings.'):kind==='job'?t('Chưa có việc đang nhận hồ sơ trực tiếp.','No openings currently accepting applications here.'):kind==='contest'?t('Chưa có cuộc thi đang nhận bài.','No contests accepting entries yet.'):t('Chưa có nội dung phù hợp.','No matching entries yet.')
  const whatsNext=['job','contest'].includes(kind)
  list.append(box(h(copy),p(whatsNext?t('Trong lúc chờ, hãy chia sẻ sản phẩm để người cần hợp tác có thể xem và liên hệ với bạn.','Share a product so potential collaborators can try it and reach you.'):t('Đăng sản phẩm của bạn hoặc gặp gỡ các thành viên.','Share what you built or meet other members.')),row(a(t('Đăng sản phẩm','Add a product'),newProduct,'vvstart'),a(t('Tìm cộng sự','Find collaborators'),'/people/'),a(t('Hợp tác','Partner with us'),'/partners/'))))
