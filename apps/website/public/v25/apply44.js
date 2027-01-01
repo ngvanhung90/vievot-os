@@ -454,6 +454,64 @@ function employer(inside,dialog,j,launch,note){
    const share=t('Khi bấm Tiếp tục, bạn chia sẻ thông tin liên hệ, liên kết nghề nghiệp'+(generated?' và nội dung CV':'')+' với '+company+' qua Greenhouse và Cloudflare. Bạn tự kiểm tra và nộp đơn.','Continue shares your contact details, professional links'+(generated?' and résumé text':'')+' with '+company+' via Greenhouse and Cloudflare. Review and submit the form yourself.')
    policy.textContent=share
    let busy=false
+    const warm=e('link')
+    warm.rel='preconnect'
+    warm.href='https://live.browser.run'
+    document.head.append(warm)
+    const base={job:String(j.id),rev:data.rev,consent:'greenhouse-profile-54'}
+    let pending,lease,expiry,validUntil=0,locked=false,closed=false,delivered=false
+    const release=l=>l&&api('cloud53',{action:'close',session:l.session}).catch(()=>{})
+    function cancel(){
+     if(closed||delivered)return
+     closed=true;clearTimeout(expiry);warm.remove()
+     document.removeEventListener('visibilitychange',visibility)
+     window.removeEventListener('pagehide',cancel)
+     release(lease);lease=null
+    }
+    window.addEventListener('pagehide',cancel)
+    dialog.addEventListener('close',cancel,{once:true})
+    function discard(){
+     clearTimeout(expiry)
+     const old=lease
+     pending=null;lease=null;validUntil=0
+     release(old)
+    }
+    function visibility(){
+     if(document.hidden&&!busy&&lease)discard()
+    }
+    document.addEventListener('visibilitychange',visibility)
+    function start(preview=false){
+     if(closed||!dialog.open||delivered)return Promise.resolve(null)
+     if(lease&&Date.now()>=validUntil)discard()
+     if(pending)return pending
+     const width=Math.min(1080,Math.max(320,Math.floor(inside.clientWidth-24)))
+     pending=api('cloud53',{...base,action:preview?'preview':'prepare',width})
+      .then(l=>{
+       if(l.skipped)return null
+       if(closed||!dialog.open||(!busy&&document.hidden)){release(l);return null}
+       lease=l
+       const ttl=preview?20000:45000
+       validUntil=Date.now()+ttl
+       if(!locked)expiry=setTimeout(()=>{if(!locked&&!closed&&!delivered)discard()},ttl)
+       return l
+      },err=>{
+       if(!preview&&!closed)state.textContent=message(err)
+       return null
+      }).then(l=>{
+       if(l)return l
+       pending=null
+       // No speculative retry. Only an explicit click can open a regular session.
+       if(preview&&busy&&!closed&&dialog.open)return start()
+       return null
+      })
+     return pending
+    }
+    function message(err){
+     if(err.message==='profile_changed')return t('Hồ sơ đã thay đổi. Hãy mở lại tin để dùng bản mới.','Profile changed. Reopen this listing to use the latest version.')
+     if(err.message==='draft_mismatch')return t('Một số ô trên đơn chưa khớp với bản sửa. Hãy kiểm tra lại thông tin hoặc dùng bản đã lưu.','Some fields did not match. Review your edits or reset to your saved details.')
+     if(err.message==='rate')return t('Vui lòng thử lại sau 30 giây.','Please try again in 30 seconds.')
+     return t('Chưa thể mở đơn. Nội dung đang sửa vẫn được giữ ở đây. Hãy thử lại.','Unable to open the form. Your edits are still here. Please try again.')
+    }
    const go=btn(t('Ứng tuyển ngay','Apply now'),()=>{
     if(busy||!dialog.open||!inside.contains(go))return
     busy=true
@@ -508,45 +566,6 @@ function employer(inside,dialog,j,launch,note){
     dialog.scrollTop=0
     heading.tabIndex=-1
     heading.focus({preventScroll:true})
-    const warm=e('link')
-    warm.rel='preconnect'
-    warm.href='https://live.browser.run'
-    document.head.append(warm)
-    const base={job:String(j.id),rev:data.rev,consent:'greenhouse-profile-54'}
-    let pending,lease,expiry,locked=false,closed=false,delivered=false
-    const release=l=>l&&api('cloud53',{action:'close',session:l.session}).catch(()=>{})
-    function cancel(){
-     if(closed||delivered)return
-     closed=true;clearTimeout(expiry);warm.remove()
-     window.removeEventListener('pagehide',cancel)
-     release(lease);lease=null
-    }
-    window.addEventListener('pagehide',cancel)
-    dialog.addEventListener('close',cancel,{once:true})
-    function start(){
-     if(pending)return pending
-     pending=api('cloud53',{...base,action:'prepare',width:Math.min(1080,Math.max(320,Math.floor(inside.clientWidth-24)))})
-      .then(l=>{
-       if(closed||!dialog.open){release(l);return null}
-       lease=l
-       if(!locked)expiry=setTimeout(()=>{
-        if(locked||closed||delivered)return
-        pending=null;lease=null;release(l)
-       },45000)
-       return l
-      }).catch(err=>{
-       if(!closed)state.textContent=message(err)
-       pending=null
-       return null
-      })
-     return pending
-    }
-    function message(err){
-     if(err.message==='profile_changed')return t('Hồ sơ đã thay đổi. Hãy mở lại tin để dùng bản mới.','Profile changed. Reopen this listing to use the latest version.')
-     if(err.message==='draft_mismatch')return t('Một số ô trên đơn chưa khớp với bản sửa. Hãy kiểm tra lại thông tin hoặc dùng bản đã lưu.','Some fields did not match. Review your edits or reset to your saved details.')
-     if(err.message==='rate')return t('Vui lòng thử lại sau 30 giây.','Please try again in 30 seconds.')
-     return t('Chưa thể mở đơn. Nội dung đang sửa vẫn được giữ ở đây. Hãy thử lại.','Unable to open the form. Your edits are still here. Please try again.')
-    }
     start()
     next.onclick=async()=>{
      if(locked||closed||delivered)return
@@ -582,6 +601,7 @@ function employer(inside,dialog,j,launch,note){
       const view=new URL(result.view)
       if(!result.total||view.origin!=='https://live.browser.run'||view.pathname!=='/ui/view'||view.searchParams.get('mode')!=='tab'||!view.searchParams.get('wss'))throw Error('view')
       delivered=true
+      document.removeEventListener('visibilitychange',visibility)
       window.removeEventListener('pagehide',cancel)
       dialog.addEventListener('close',end,{once:true})
       window.addEventListener('pagehide',end,{once:true})
@@ -639,6 +659,8 @@ function employer(inside,dialog,j,launch,note){
    go.title=t('Kiểm tra thông tin ứng tuyển','Review application details')
    wrap.append(go,state)
    inside.append(wrap,info)
+   // Only for one visible, selected job with a complete profile.
+   if(!document.hidden&&dialog.open&&wrap.isConnected&&!navigator.connection?.saveData)start(true)
   }
   const external=()=>cloudProfile().catch(()=>{note.textContent=t('Không đọc được hồ sơ. Hãy tải lại trang để thử lại.','Unable to check your profile. Please reload and retry.')})
 
