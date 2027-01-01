@@ -48,7 +48,7 @@ if(['en','vi'].includes(new URLSearchParams(location.search).get('lang')))localS
  window.addEventListener('pageshow',event=>{if(event.persisted)verify()})
  window.addEventListener('focus',verify)
  if(privateView)setInterval(verify,120000)
- window.vvApi=async (k,data)=>{
+ window.vvApi=async (k,data,progress)=>{
   if(stopped)throw Error('session_changed')
   const headers={}
   if(ref)headers['X-VieVot-View']=ref
@@ -56,9 +56,32 @@ if(['en','vi'].includes(new URLSearchParams(location.search).get('lang')))localS
   if(data!==undefined){
    options.method='POST';headers['Content-Type']='application/json';options.body=JSON.stringify(data)
   }
+  const stream=k==='cloud53'&&data?.action==='review'&&typeof progress==='function'&&typeof TextDecoderStream==='function'
+  if(stream)headers.Accept='application/x-ndjson'
   if(k==='cloud53'&&data?.action==='close')options.keepalive=true
   const response=await fetch('https://vievot-api.vieralab-com.workers.dev/api/'+k,options)
   if(stopped)throw Error('session_changed')
+  if(stream&&response.ok&&response.headers.get('Content-Type')?.startsWith('application/x-ndjson')){
+   const reader=response.body.pipeThrough(new TextDecoderStream()).getReader()
+   let part='',started=false
+   try{
+    for(;;){
+     const {value,done}=await reader.read()
+     if(stopped)throw Error('session_changed')
+     if(done)throw Error('unavailable')
+     part+=value
+     if(part.length>96000)throw Error('unavailable')
+     let i
+     while((i=part.indexOf('\n'))>=0){
+      const row=JSON.parse(part.slice(0,i));part=part.slice(i+1)
+      if(row.detail)throw Error(row.detail)
+      if(row.done)return row.done
+      if(!row.view||started)throw Error('unavailable')
+      started=true;progress(row.view)
+     }
+    }
+   }finally{reader.releaseLock()}
+  }
   const body=await response.json()
   if(stopped)throw Error('session_changed')
   if(!response.ok){

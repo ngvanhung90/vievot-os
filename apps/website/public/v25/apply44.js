@@ -689,10 +689,32 @@ const questions=e('div','','questions74')
      }
      lock(true);state.textContent=''
      let end
+     const stage=e('div','','stage58')
+     const viewer=e('iframe')
+     viewer.setAttribute('sandbox','allow-scripts allow-same-origin')
+     viewer.referrerPolicy='no-referrer'
+     viewer.title=t('Đơn ứng tuyển · ','Application · ')+company
+     viewer.setAttribute('allow',"camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; clipboard-read 'none'; clipboard-write 'none'")
+     
+
+     const openView=href=>{
+      if(!dialog.open||document.hidden||closed)return
+      const u=new URL(href)
+      if(u.username||u.password||u.origin!=='https://live.browser.run'||u.pathname!=='/ui/view'||u.searchParams.get('mode')!=='tab'||!u.searchParams.get('wss'))throw Error('view')
+      if(stage.isConnected){
+       if(viewer.src!==u.href)throw Error('view')
+       return
+      }
+      stage.inert=true;stage.classList.add('pending76')
+      stage.setAttribute('aria-hidden','true')
+      viewer.src=u.href;stage.append(viewer);inside.append(stage)
+     }
+     const discard=()=>stage.remove()
+     dialog.addEventListener('close',discard,{once:true})
      try{
       // Only a validated, explicit Continue needs a remote session.
       if(!dialog.open||document.hidden)return
-      const result=await api('cloud53',payload)
+      const result=await api('cloud53',payload,openView)
       if(!result?.session)throw Error('unavailable')
       const l={session:result.session}
       if(closed||!dialog.open||document.hidden){release(l);return}
@@ -709,21 +731,15 @@ const questions=e('div','','questions74')
       }
       const view=new URL(result.view)
       if(!result.total||view.origin!=='https://live.browser.run'||view.pathname!=='/ui/view'||view.searchParams.get('mode')!=='tab'||!view.searchParams.get('wss'))throw Error('view')
+      openView(view.href)
       delivered=true
       window.removeEventListener('pagehide',cancel)
       dialog.addEventListener('close',end,{once:true})
       window.addEventListener('pagehide',end,{once:true})
-     const viewer=e('iframe')
-     viewer.setAttribute('sandbox','allow-scripts allow-same-origin')
-     viewer.referrerPolicy='no-referrer'
-     viewer.title=t('Đơn ứng tuyển · ','Application · ')+company
-     viewer.setAttribute('allow',"camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; clipboard-read 'none'; clipboard-write 'none'")
-     viewer.src=view.href
      const hint=e('small',t('Đã điền '+result.total+' mục','Filled '+result.total+' fields')+(result.cv?t(' · Đã thêm CV',' · Résumé included'):t(' · Chưa thêm CV',' · No résumé')))
      if(Object.keys(edits).length)hint.textContent+=t(' · Đã đối chiếu bản sửa',' · Edits verified')
      hint.role='status'
      const toolbar=e('div','','auto45 handoff53 bar58')
-     const stage=e('div','','stage58')
      const showBar=e('input')
      showBar.type='checkbox'
      const setting=e('label','','barOption58')
@@ -732,9 +748,10 @@ const questions=e('div','','questions74')
      policy.append(setting)
      details.open=false
      toolbar.append(hint)
-     stage.append(viewer)
      inside.className='loaded39 live58'
-     inside.replaceChildren(toolbar,stage)
+     for(const child of [...inside.childNodes])if(child!==stage)child.remove()
+     inside.prepend(toolbar)
+     stage.inert=false;stage.classList.remove('pending76');stage.removeAttribute('aria-hidden')
      dialog.scrollTop=0
 
 const clock=e('strong')
@@ -788,6 +805,8 @@ const clock=e('strong')
       lease=null
       if(!closed)state.textContent=message(err)
      }finally{
+      dialog.removeEventListener('close',discard)
+      if(!delivered)discard()
       locked=false
       if(!delivered&&!closed)lock(false)
      }
