@@ -6,6 +6,42 @@ window.application44=function({api,t,me,e,a,p,h,btn,box,row,form}){
  const read=()=>api(endpoint)
 const route49=(type,value)=>((type==='opening'||type==='world')&&/^\d{1,14}$/.test(value)||type==='item'&&/^[a-f0-9]{32}$/.test(value))?type+'='+value:''
  const query49=new URLSearchParams(location.search)
+ // One empty, free browser per eligible list visit, not one per listing.
+ // It receives no job, URL, profile fields or viewer access. Only this tab
+ // can hand its receipt to the first selected opening.
+ let blank72=null
+ const drop72=id=>id&&api('cloud53',{action:'close',session:id}).catch(()=>{})
+ if(location.pathname==='/jobs/'&&me.handle&&me.completion?.ready&&!document.hidden&&!navigator.connection?.saveData&&
+   !['opening','item','world','mine'].some(k=>query49.has(k))){
+  const slot={timer:0,id:null,expired:false}
+  blank72=slot
+  function release(){
+   clearTimeout(slot.timer)
+   document.removeEventListener('visibilitychange',hide)
+   window.removeEventListener('pagehide',release)
+   if(blank72!==slot)return
+   blank72=null;slot.expired=true
+   drop72(slot.id)
+  }
+  function hide(){if(document.hidden)release()}
+  slot.done=api('cloud53',{action:'prime'}).then(r=>{
+   if(!r?.session)return null
+   if(slot.expired){drop72(r.session);return null}
+   slot.id=r.session
+   slot.until=Date.now()+19000
+   if(blank72===slot)slot.timer=setTimeout(release,19000)
+   return slot.id
+  }).catch(()=>null)
+  slot.take=async()=>{
+   if(blank72!==slot)return null
+   blank72=null;release()
+   const id=await slot.done
+   if(id&&Date.now()>=slot.until){drop72(id);return null}
+   return id
+  }
+  document.addEventListener('visibilitychange',hide)
+  window.addEventListener('pagehide',release,{once:true})
+ }
  const back49=['item','opening','world'].map(k=>route49(k,query49.get(k)||'')).find(Boolean)||''
  const resume49=back49?'/jobs/?'+back49:''
  const auth49=(type,value)=>{
@@ -485,7 +521,19 @@ function employer(inside,dialog,j,launch,note){
      if(lease&&Date.now()>=validUntil)discard()
      if(pending)return pending
      const width=Math.min(1080,Math.max(320,Math.floor(inside.clientWidth-24)))
-     pending=api('cloud53',{...base,action:preview?'preview':'prepare',width})
+     const begin=async()=>{
+      const slot=preview?blank72:null
+      const prime=slot?await slot.take():null
+      if(closed||!dialog.open||(!busy&&document.hidden)){
+       drop72(prime)
+       return {skipped:true}
+      }
+      if(slot&&!prime)return {skipped:true}
+      try{
+       return await api('cloud53',{...base,action:preview?'preview':'prepare',width,...(prime?{prime}:{})})
+      }catch(err){drop72(prime);throw err}
+     }
+     pending=begin()
       .then(l=>{
        if(l.skipped)return null
        if(closed||!dialog.open||(!busy&&document.hidden)){release(l);return null}
