@@ -56,6 +56,7 @@ if(['en','vi'].includes(new URLSearchParams(location.search).get('lang')))localS
   if(data!==undefined){
    options.method='POST';headers['Content-Type']='application/json';options.body=JSON.stringify(data)
   }
+  if(k==='cloud53'&&data?.action==='close')options.keepalive=true
   const response=await fetch('https://vievot-api.vieralab-com.workers.dev/api/'+k,options)
   if(stopped)throw Error('session_changed')
   const body=await response.json()

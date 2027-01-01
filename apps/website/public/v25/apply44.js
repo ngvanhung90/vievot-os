@@ -6,42 +6,6 @@ window.application44=function({api,t,me,e,a,p,h,btn,box,row,form}){
  const read=()=>api(endpoint)
 const route49=(type,value)=>((type==='opening'||type==='world')&&/^\d{1,14}$/.test(value)||type==='item'&&/^[a-f0-9]{32}$/.test(value))?type+'='+value:''
  const query49=new URLSearchParams(location.search)
- // One empty, free browser per eligible list visit, not one per listing.
- // It receives no job, URL, profile fields or viewer access. Only this tab
- // can hand its receipt to the first selected opening.
- let blank72=null
- const drop72=id=>id&&api('cloud53',{action:'close',session:id}).catch(()=>{})
- if(location.pathname==='/jobs/'&&me.handle&&me.completion?.ready&&!document.hidden&&!navigator.connection?.saveData&&
-   !['opening','item','world','mine'].some(k=>query49.has(k))){
-  const slot={timer:0,id:null,expired:false}
-  blank72=slot
-  function release(){
-   clearTimeout(slot.timer)
-   document.removeEventListener('visibilitychange',hide)
-   window.removeEventListener('pagehide',release)
-   if(blank72!==slot)return
-   blank72=null;slot.expired=true
-   drop72(slot.id)
-  }
-  function hide(){if(document.hidden)release()}
-  slot.done=api('cloud53',{action:'prime'}).then(r=>{
-   if(!r?.session)return null
-   if(slot.expired){drop72(r.session);return null}
-   slot.id=r.session
-   slot.until=Date.now()+19000
-   if(blank72===slot)slot.timer=setTimeout(release,19000)
-   return slot.id
-  }).catch(()=>null)
-  slot.take=async()=>{
-   if(blank72!==slot)return null
-   blank72=null;release()
-   const id=await slot.done
-   if(id&&Date.now()>=slot.until){drop72(id);return null}
-   return id
-  }
-  document.addEventListener('visibilitychange',hide)
-  window.addEventListener('pagehide',release,{once:true})
- }
  const back49=['item','opening','world'].map(k=>route49(k,query49.get(k)||'')).find(Boolean)||''
  const resume49=back49?'/jobs/?'+back49:''
  const auth49=(type,value)=>{
@@ -487,73 +451,20 @@ function employer(inside,dialog,j,launch,note){
    policy.id='privacy56'
    details.append(tip,policy)
    top.lastElementChild.before(details)
-   const share=t('Khi bấm Tiếp tục, bạn chia sẻ thông tin liên hệ, liên kết nghề nghiệp'+(generated?' và nội dung CV':'')+' với '+company+' qua Greenhouse và Cloudflare. Bạn tự kiểm tra và nộp đơn.','Continue shares your contact details, professional links'+(generated?' and résumé text':'')+' with '+company+' via Greenhouse and Cloudflare. Review and submit the form yourself.')
+   const share=t('Khi bấm Tiếp tục, bạn chia sẻ thông tin liên hệ, liên kết nghề nghiệp'+(generated?' và nội dung CV':'')+' với '+company+' qua Greenhouse và Cloudflare. Bạn tự kiểm tra và nộp đơn. Đóng đơn sẽ kết thúc phiên và mất các câu trả lời chưa gửi.','Continue shares your contact details, professional links'+(generated?' and résumé text':'')+' with '+company+' via Greenhouse and Cloudflare. Review and submit the form yourself. Closing the form ends this session and discards unsent answers.')
    policy.textContent=share
    let busy=false
-    const warm=e('link')
-    warm.rel='preconnect'
-    warm.href='https://live.browser.run'
-    document.head.append(warm)
     const base={job:String(j.id),rev:data.rev,consent:'greenhouse-profile-54'}
-    let pending,lease,expiry,validUntil=0,locked=false,closed=false,delivered=false
+    let lease,locked=false,closed=false,delivered=false
     const release=l=>l&&api('cloud53',{action:'close',session:l.session}).catch(()=>{})
     function cancel(){
      if(closed||delivered)return
-     closed=true;clearTimeout(expiry);warm.remove()
-     document.removeEventListener('visibilitychange',visibility)
+     closed=true
      window.removeEventListener('pagehide',cancel)
      release(lease);lease=null
     }
     window.addEventListener('pagehide',cancel)
     dialog.addEventListener('close',cancel,{once:true})
-    function discard(){
-     clearTimeout(expiry)
-     const old=lease
-     pending=null;lease=null;validUntil=0
-     release(old)
-    }
-    function visibility(){
-     if(document.hidden&&!busy&&lease)discard()
-    }
-    document.addEventListener('visibilitychange',visibility)
-    function start(preview=false){
-     if(closed||!dialog.open||delivered)return Promise.resolve(null)
-     if(lease&&Date.now()>=validUntil)discard()
-     if(pending)return pending
-     const width=Math.min(1080,Math.max(320,Math.floor(inside.clientWidth-24)))
-     const begin=async()=>{
-      const slot=preview?blank72:null
-      const prime=slot?await slot.take():null
-      if(closed||!dialog.open||(!busy&&document.hidden)){
-       drop72(prime)
-       return {skipped:true}
-      }
-      if(slot&&!prime)return {skipped:true}
-      try{
-       return await api('cloud53',{...base,action:preview?'preview':'prepare',width,...(prime?{prime}:{})})
-      }catch(err){drop72(prime);throw err}
-     }
-     pending=begin()
-      .then(l=>{
-       if(l.skipped)return null
-       if(closed||!dialog.open||(!busy&&document.hidden)){release(l);return null}
-       lease=l
-       const ttl=preview?20000:45000
-       validUntil=Date.now()+ttl
-       if(!locked)expiry=setTimeout(()=>{if(!locked&&!closed&&!delivered)discard()},ttl)
-       return l
-      },err=>{
-       if(!preview&&!closed)state.textContent=message(err)
-       return null
-      }).then(l=>{
-       if(l)return l
-       pending=null
-       // No speculative retry. Only an explicit click can open a regular session.
-       if(preview&&busy&&!closed&&dialog.open)return start()
-       return null
-      })
-     return pending
-    }
     function message(err){
      if(err.message==='profile_changed')return t('Hồ sơ đã thay đổi. Hãy mở lại tin để dùng bản mới.','Profile changed. Reopen this listing to use the latest version.')
      if(err.message==='draft_mismatch')return t('Một số ô trên đơn chưa khớp với bản sửa. Hãy kiểm tra lại thông tin hoặc dùng bản đã lưu.','Some fields did not match. Review your edits or reset to your saved details.')
@@ -614,7 +525,6 @@ function employer(inside,dialog,j,launch,note){
     dialog.scrollTop=0
     heading.tabIndex=-1
     heading.focus({preventScroll:true})
-    start()
     next.onclick=async()=>{
      if(locked||closed||delivered)return
      for(const [k,n] of Object.entries(controls)){
@@ -626,7 +536,7 @@ function employer(inside,dialog,j,launch,note){
      const edits={}
      for(const [k,v] of Object.entries(readContact()))if(v!==original[k])edits[k]=v
      if(cvBody&&cvBody.value.trim()!==body68.trim())edits.cv=lines68([header68(),cvBody.value.trim()])
-     locked=true;clearTimeout(expiry)
+     locked=true
      const lock=on=>{
       for(const field of form.querySelectorAll('input,textarea,button'))field.disabled=on
       next.textContent=on?t('Đang đối chiếu…','Checking…'):t('Tiếp tục','Continue')
@@ -634,8 +544,13 @@ function employer(inside,dialog,j,launch,note){
      lock(true);state.textContent=''
      let end
      try{
-      const l=await start()
-      if(!l||closed||!dialog.open)return
+      // Only a validated, explicit Continue needs a remote session.
+      if(!dialog.open||document.hidden)return
+      const width=Math.min(1080,Math.max(320,Math.floor(inside.clientWidth-24)))
+      const l=await api('cloud53',{...base,action:'prepare',width})
+      if(!l?.session)throw Error('unavailable')
+      if(closed||!dialog.open){release(l);return}
+      lease=l
       const result=await api('cloud53',{...base,action:'finish',session:l.session,page:l.page,deadline:l.deadline,edits})
       if(closed||!dialog.open)return
       if(!result.verified||result.session!==l.session)throw Error('draft_mismatch')
@@ -649,11 +564,9 @@ function employer(inside,dialog,j,launch,note){
       const view=new URL(result.view)
       if(!result.total||view.origin!=='https://live.browser.run'||view.pathname!=='/ui/view'||view.searchParams.get('mode')!=='tab'||!view.searchParams.get('wss'))throw Error('view')
       delivered=true
-      document.removeEventListener('visibilitychange',visibility)
       window.removeEventListener('pagehide',cancel)
       dialog.addEventListener('close',end,{once:true})
       window.addEventListener('pagehide',end,{once:true})
-      warm.remove()
      const viewer=e('iframe')
      viewer.setAttribute('sandbox','allow-scripts allow-same-origin')
      viewer.referrerPolicy='no-referrer'
@@ -695,7 +608,7 @@ function employer(inside,dialog,j,launch,note){
 
      }catch(err){
       if(end)end();else release(lease)
-      pending=null;lease=null
+      lease=null
       if(!closed)state.textContent=message(err)
      }finally{
       locked=false
@@ -707,8 +620,6 @@ function employer(inside,dialog,j,launch,note){
    go.title=t('Kiểm tra thông tin ứng tuyển','Review application details')
    wrap.append(go,state)
    inside.append(wrap,info)
-   // Only for one visible, selected job with a complete profile.
-   if(!document.hidden&&dialog.open&&wrap.isConnected&&!navigator.connection?.saveData)start(true)
   }
   const external=()=>cloudProfile().catch(()=>{note.textContent=t('Không đọc được hồ sơ. Hãy tải lại trang để thử lại.','Unable to check your profile. Please reload and retry.')})
 
