@@ -233,6 +233,26 @@ function choices32(kind){
 function number89(category,n){
  return String(Object.keys(cats).indexOf(category)+1).padStart(2,'0')+'–'+String(n).padStart(2,'0')
 }
+function slotExample93(category,code,selected=false,action=null){
+ const [alt,caption]={
+  design:[t('Mẫu bao bì nước hoa và bảng màu','Perfume packaging and a color palette'),t('Cho khách thử phối màu trên mẫu bao bì rồi liên hệ đặt thiết kế.','Let clients try colors on a package mockup and get in touch to commission a design.')],
+  tools:[t('Thanh cắt video lướt sóng','A surfing clip on a video timeline'),t('Để khách tự cắt một đoạn video bằng công cụ của bạn ngay trong ô.','Let visitors trim a clip with your video editor right in this slot.')],
+  ai:[t('Từ phác thảo ghế đến ảnh nội thất','A chair sketch beside its rendered image'),t('Cho khách biến bản phác thảo thành ảnh và so sánh kết quả trước khi mua.','Let visitors turn a sketch into an image and compare the results before buying.')],
+  games:[t('Xe thể thao trên đường đua ven biển','A sports car on a coastal route'),t('Mời người chơi đua thử một vòng ngay trên web và góp ý cho game của bạn.','Invite players to race a lap in their browser and share feedback on your game.')],
+  learn:[t('Sao Thổ và vệ tinh trên quỹ đạo','Saturn and an orbiting moon'),t('Cho học viên xoay mô hình Sao Thổ trong một bài học thử của bạn.','Give learners a taste of your course by letting them rotate a 3D model of Saturn.')],
+  other:[t('Mô hình biệt thự với hồ bơi','A scale model of a villa with a pool'),t('Dẫn nhà đầu tư tham quan dự án qua mô hình 3D và mời họ hợp tác.','Give investors a 3D tour of your project and invite them to collaborate.')]
+ }[category]
+ const img=e('img')
+ Object.assign(img,{alt,width:840,height:382,loading:'lazy',decoding:'async'})
+ const art=group('div','art93',img,e('span',t('Minh họa','Example')))
+ img.onerror=()=>art.remove()
+ img.src='/v25/showcase93/'+category+'.webp'
+ const head=group('div','between89',e('span',code,'id89'),e('span',selected?t('Trong giỏ','In cart'):t('Còn trống','Available'),'free89'))
+ const desc=group('div','description93',head,e('h3',cats[category]),p(caption))
+ const foot=group('div','between89 foot89',price91(),action)
+ return group('div','tile89 slot93',art,desc,foot)
+}
+
 function price91(){
  const ref=e('del','$2')
  ref.title=t('Giá tham khảo cho 30 ngày','Reference price for 30 days')
@@ -276,7 +296,7 @@ async function shop89(top,hasItems){
    for(const [category,name] of Object.entries(cats)){
     if(Object.hasOwn(cats,Q.get('cat'))&&category!==Q.get('cat'))continue
     const code=t('Ô ','Slot ')+number89(category,state.next[category]||1)
-    cards.append(group('div','tile89 preview92',group('div','between89',e('span',code,'id89'),e('span',t('Còn trống','Available'),'free89')),e('h3',name),price91()))
+    cards.append(slotExample93(category,code))
    }
    list.append(label,cards)
    M.append(list)
@@ -342,7 +362,7 @@ async function shop89(top,hasItems){
    const action=btn('',()=>selected?open():pick(category,n),'pick89')
    action.append(icon(),e('span',selected?t('Xem giỏ','View cart'):basket()?t('Đổi ô','Switch slot'):t('Thêm vào giỏ','Add to cart')))
    action.setAttribute('aria-label',action.textContent+' · '+name)
-   cards.append(group('div','tile89',group('div','between89',e('span',t('Ô ','Slot ')+number89(category,n),'id89'),e('span',selected?t('Trong giỏ','In cart'):t('Còn trống','Available'),'free89')),e('h3',name),group('div','between89 foot89',price91(),action)))
+   cards.append(slotExample93(category,t('Ô ','Slot ')+number89(category,n),selected,action))
   }
  }
  function open(){
