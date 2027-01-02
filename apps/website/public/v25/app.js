@@ -156,7 +156,7 @@ window.vievotShell=function(member){
   toggle.title=label83;
   toggle.setAttribute('aria-label',t('Tài khoản của ','Account for ')+label83);
   toggle.append(av,el('span','vvname83',label83));
-  if(member.completion&&!member.completion.ready){
+  if(member.completion&&!member.completion.ready&&!(member.admin&&['/admin','/publish','/products/'].includes(path))){
    const c=member.completion,done=c.total-c.missing.length;
    const url=window.communityURL+'/profile#complete',txt=t('Hoàn thành hồ sơ','Complete profile');
    menu.append(a(txt+' · '+done+'/'+c.total,url,'task15'));
