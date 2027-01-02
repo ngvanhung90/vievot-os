@@ -255,14 +255,53 @@ function purposes94(){
  row.setAttribute('role','group');row.setAttribute('aria-label',t('Mục đích trưng bày','Showcase goals'))
  return row
 }
+const goals95=Object.keys(goals94)
+const chosen95=goals95.filter(k=>(Q.get('purpose')||'').split(',').includes(k))
+function browse95(cat=Q.get('cat'),goals=chosen95,reset=false){
+ const q=new URLSearchParams()
+ for(const key of ['mine','following','lang',...(reset?[]:['q'])])if(Q.has(key))q.set(key,Q.get(key))
+ if(Object.hasOwn(cats,cat))q.set('cat',cat)
+ if(goals.length)q.set('purpose',goals.join(','))
+ return '/products/'+(q.size?'?'+q:'')
+}
+function filters95(){
+ const tabs=group('nav','tabs89')
+ tabs.setAttribute('aria-label',t('Danh mục','Categories'))
+ for(const [k,v] of Object.entries({all:t('Tất cả','All'),...cats})){
+  const current=(Q.get('cat')||'all')===k
+  const link=a(v,browse95(k),current?'active89':'')
+  if(current)link.setAttribute('aria-current','page')
+  tabs.append(link)
+ }
+ const controls=group('nav','filter95',e('span',t('Mục đích','Purpose'),'label95'))
+ controls.setAttribute('aria-label',t('Lọc theo mục đích','Filter by purpose'))
+ for(const k of goals95){
+  const active=chosen95.includes(k)
+  const next=goals95.filter(key=>key===k?!active:chosen95.includes(key))
+  const label=k==='sale'?tags.sale:goals94[k][0]
+  const link=a('',browse95(Q.get('cat'),next),'option95 '+k+'94'+(active?' on95':''))
+  link.append(purpose94(k,label))
+  link.setAttribute('aria-label',(active?t('Bỏ chọn ','Deselect '):t('Lọc theo ','Filter by '))+label)
+  if(active){const tick=e('span','✓');tick.setAttribute('aria-hidden','true');link.append(tick)}
+  controls.append(link)
+ }
+ if(chosen95.length||Q.get('cat')||Q.get('q'))controls.append(a(t('Xóa bộ lọc','Clear filters'),browse95(null,[],true),'reset95'))
+ M.append(tabs,controls)
+ if(chosen95.length>1)M.append(e('p',t('Hiển thị sản phẩm có ít nhất một mục đích đã chọn.','Showing products that match any selected purpose.'),'hint95'))
+}
+function noProducts95(){
+ const empty=group('div','noProducts95',h(t('Chưa có sản phẩm phù hợp','No matching products')),p(t('Thử bỏ bớt bộ lọc hoặc xem các ô trưng bày còn trống.','Remove a filter or browse available showcase slots.')))
+ empty.append(row(a(t('Bỏ lọc mục đích','Clear purpose filter'),browse95(Q.get('cat'),[]),'vvstart'),a(t('Xem ô trưng bày','View showcase slots'),'/products/?rent=1'+(Object.hasOwn(cats,Q.get('cat'))?'&cat='+Q.get('cat'):'')+(Q.has('lang')?'&lang='+(vi?'vi':'en'):''))))
+ return empty
+}
 function slotExample93(category,code,selected=false,action=null){
- const [intent,alt,caption]={
-  design:['team',t('Mẫu bao bì nước hoa và bảng màu','Perfume packaging and a color palette'),t('Cho các thương hiệu thử phối màu bao bì và mời họ hợp tác thiết kế.','Let brands explore your packaging designs and contact you for a collaboration.')],
-  tools:['sale',t('Thanh cắt video lướt sóng','A surfing clip on a video timeline'),t('Cho khách cắt thử video ngay trong ô trước khi liên hệ mua công cụ.','Let customers trim a video here before contacting you to buy your editor.')],
-  ai:['fund',t('Từ phác thảo ghế đến ảnh nội thất','A chair sketch beside its rendered image'),t('Cho nhà đầu tư thử biến bản phác thảo thành ảnh với mô hình AI của bạn.','Show investors how your AI turns a sketch into a realistic product image.')],
-  games:['team',t('Xe thể thao trên đường đua ven biển','A sports car on a coastal route'),t('Mời nhà phát hành đua thử một vòng và cùng đưa game ra thị trường.','Invite publishers to race a lap and partner with you on the launch.')],
-  learn:['sale',t('Sao Thổ và vệ tinh trên quỹ đạo','Saturn and an orbiting moon'),t('Để học viên khám phá Sao Thổ trong bài học 3D trước khi mua khóa học.','Let learners explore Saturn in a 3D lesson before buying your course.')],
-  other:['fund',t('Mô hình biệt thự với hồ bơi','A scale model of a villa with a pool'),t('Dẫn nhà đầu tư tham quan mô hình 3D và trao đổi về kế hoạch phát triển dự án.','Give investors a 3D tour and invite them to discuss your plans for the project.')]
+ const [alt,caption]={
+  design:[t('Mẫu bao bì nước hoa và bảng màu','Perfume packaging and a color palette'),t('Cho khách phối màu và xem ngay thiết kế mới trên mẫu bao bì.','Let visitors mix colors and see the new design on your packaging.')],
+  tools:[t('Thanh cắt video lướt sóng','A surfing clip on a video timeline'),t('Để khách cắt một đoạn video và xem kết quả ngay trong ô.','Let visitors trim a video and preview the result right in your slot.')],
+  ai:[t('Bản phác thảo ghế cạnh ảnh dựng','A chair sketch beside its rendered image'),t('Biến bản phác thảo thành ảnh để khách so sánh trước và sau.','Turn a sketch into a rendered image for a side-by-side comparison.')],
+  games:[t('Xe thể thao trên đường đua ven biển','A sports car on a coastal route'),t('Mời người chơi đua thử một vòng ngay trên trình duyệt.','Invite players to race a lap right in their browser.')],
+  learn:[t('Sao Thổ và vệ tinh trên quỹ đạo','Saturn and an orbiting moon'),t('Cho học viên xoay mô hình Sao Thổ và khám phá từng vành đai.','Let learners spin a 3D model of Saturn and explore its rings.')],
+  other:[t('Mô hình biệt thự với hồ bơi','A scale model of a villa with a pool'),t('Để khách tham quan dự án qua mô hình 3D từ nhiều góc nhìn.','Give visitors a 3D tour of your project from different angles.')]
  }[category]
 
  const img=e('img')
@@ -270,8 +309,8 @@ function slotExample93(category,code,selected=false,action=null){
  const art=group('div','art93',img,e('span',t('Minh họa','Example')))
  img.onerror=()=>art.remove()
  img.src='/v25/showcase93/'+category+'.webp'
- const head=group('div','between89',e('span',cats[category]+' · '+code,'id89'),e('span',selected?t('Đã chọn','Selected'):t('Còn trống','Available'),'free89'))
- const desc=group('div','description93',head,group('h3','',purpose94(intent)),p(caption))
+ const head=group('div','between89',e('span',code,'id89'),e('span',selected?t('Đã chọn','Selected'):t('Còn trống','Available'),'free89'))
+ const desc=group('div','description93',head,e('h3',cats[category]),p(caption))
  const foot=group('div','between89 foot89',price91(),action)
  return group('div','tile89 slot93',art,desc,foot)
 }
@@ -310,7 +349,7 @@ async function shop89(top,hasItems){
   const link=a(t('Quản lý gian hàng và khóa API →','Manage slot and API key →'),productHub,'vvstart')
   const info=group('div','',e('small',t('Gian hàng của bạn','Your slot')),heading,status)
   info.firstChild.hidden=true
-  const copy=group('div',full?'copy89':'overview92',info,full&&purposes94(),pricing,link)
+  const copy=group('div',full?'copy89':'overview92',info,full&&e('p',t('Bạn có thể chọn cả ba mục đích cho cùng một sản phẩm, ở mọi danh mục.','Choose up to three goals for any product, in any category.'),'about95'),pricing,link)
   panel.append(copy)
   if(full)panel.append(scene89())
   M.append(panel)
@@ -355,7 +394,7 @@ async function shop89(top,hasItems){
  top.append(add)
  if(!hasItems&&!Q.has('q')&&!state.active&&state.enabled&&state.eligible){
   const hero=e('div','','hero89'),scene=scene89()
-  hero.append(group('div','copy89',h(t('Đưa sản phẩm của bạn đến với cộng đồng.','Show your product to the community.')),p(t('Cho khách trải nghiệm ngay trong ô trưng bày của bạn.','Let visitors try your product right in your showcase.')),purposes94(),btn(t('Chọn ô trưng bày　↓','Choose a slot　↓'),choose,'vvstart')),scene)
+  hero.append(group('div','copy89',h(t('Đưa sản phẩm của bạn đến với cộng đồng.','Show your product to the community.')),p(t('Cho khách dùng thử ngay tại đây. Với bất kỳ sản phẩm nào, bạn có thể vừa mời hợp tác, vừa bán sản phẩm và kêu gọi đầu tư.','Let visitors try your product here. Any listing can invite collaborators, attract buyers and raise funding at the same time.')),btn(t('Chọn ô trưng bày　↓','Choose a slot　↓'),choose,'vvstart')),scene)
   M.append(hero)
  }
  const caption=e('small')
@@ -506,7 +545,7 @@ function editor(x){
  })
  form25.oninput=()=>{form25.dataset.dirty='1'}
  const submit=form25.querySelector('button')
- submit.before(check,preview,category,group('div','',e('strong',t('Mục đích trưng bày','Showcase goals')),p(t('Chọn một hoặc nhiều nhãn để khách biết bạn muốn được liên hệ về việc gì.','Select one or more labels to show what you’d like to discuss.')),row(...choices.map(a=>a[1]))),group('label','',document.createTextNode(t('Ảnh bìa · JPG, PNG, WebP','Cover · JPG, PNG, WebP')),picture),days,renew)
+ submit.before(check,preview,category,group('div','',e('strong',t('Mục đích trưng bày','Showcase goals')),p(t('Bạn có thể chọn cả ba mục đích cho cùng một sản phẩm, ở mọi danh mục.','You can select all three goals for the same product in any category.')),row(...choices.map(a=>a[1]))),group('label','',document.createTextNode(t('Ảnh bìa · JPG, PNG, WebP','Cover · JPG, PNG, WebP')),picture),days,renew)
  select.disabled=true
  if(!x.draft)submit.before(pause)
  days.remove()
@@ -1253,6 +1292,7 @@ const section83={product:t('Sản phẩm của tôi','My products'),post:t('Bài
 title(mine83?section83[kind]:following83?t('Đang theo dõi','Following'):kind==='post'&&!item?t('Cộng đồng','Community'):names[kind])
 const qs=new URLSearchParams({kind,item,offset:item?0:pageOffset});for(const k of ['mine','following'])if(Q.has(k)&&me.handle)qs.set(k,'1')
 if(kind==='product'&&!item&&Q.get('cat'))qs.set('cat',Q.get('cat'))
+if(kind==='product'&&!item&&chosen95.length)qs.set('purpose',chosen95.join(','))
 if(!item&&Q.get('q'))qs.set('q',Q.get('q').slice(0,100))
 const data=await api('feed?'+qs).catch(()=>null)
 if(!Array.isArray(data?.items)){
@@ -1264,7 +1304,7 @@ if(!item){
   const top=row(a(t('Gian hàng & API','Studio & API'),productHub),me.handle&&a(mine83?t('Tất cả sản phẩm','All products'):t('Của tôi','My products'),mine83?'/products/':'/products/?mine=1'))
   M.querySelector('h1').classList.add('studioTitle25')
   M.querySelector('h1').after(top)
-  M.append(group('div','tabs89',...Object.entries({all:t('Tất cả','All'),...cats}).map(([k,v])=>a(v,mine83?'/products/?mine=1'+(k==='all'?'':'&cat='+k):k==='all'?'/products/':'/products/?cat='+k,(Q.get('cat')||'all')===k?'active89':''))))
+  filters95()
   if(!mine83&&!following83&&!pageOffset)M.classList.add('market89')
  }
  if(!mine83&&!following83&&(kind==='contest'||kind==='job'))M.append((kind==='contest'&&window.calls42||kind==='job'&&document.querySelector('script[data-direct]'))?document.createDocumentFragment():choices32(kind),p(kind==='job'?t('Tìm công việc phù hợp.','Find an opening.'):t('Xem điều kiện và mở biểu mẫu của ban tổ chức ngay tại đây.','Check eligibility and open the organizer’s entry form here.')))
@@ -1283,6 +1323,12 @@ if(!item){
   ev.preventDefault();const query=new URLSearchParams(Q);query.delete('offset')
   if(q.value.trim())query.set('q',q.value.trim());else query.delete('q')
   location.assign(path+'?'+query)
+ }
+ if(kind==='product'&&chosen95.length&&!data.items.length){
+  if(!Q.get('q'))search.remove()
+  list.replaceWith(noProducts95())
+  if(pageOffset)pages(80,0)
+  return
  }
  list.replaceChildren(...data.items.map(card25))
  if(M.classList.contains('market89')){

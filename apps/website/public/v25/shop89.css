@@ -83,3 +83,26 @@
 .site22 .tag25.purpose94{padding:5px 10px;border:0;background:var(--tint94);font-weight:650}
 @media(max-width:680px){.site22 .purposes94{font-size:13px;gap:9px 14px}.site22 .hero89 .purposes94{margin:12px 0 16px}.site22 .description93 h3{font-size:18px}.site22 button.pick89{min-height:42px}}
 
+
+.site22 .tabs89:has(+.filter95){margin-bottom:14px}
+.site22 .filter95{display:flex;align-items:center;flex-wrap:wrap;clear:both;gap:8px;margin:0 0 24px}
+.site22 .filter95 .label95{font-size:14px;font-weight:650;margin-right:8px;color:#544f5c}
+.site22 .filter95 .option95{display:inline-flex;align-items:center;gap:6px;justify-content:center;background:#fff;border:1px solid #dfdce4;border-radius:22px;min-height:40px;padding:8px 15px;font-size:14px;color:var(--ink94);text-decoration:none}
+.site22 .filter95 .option95:hover,.site22 .filter95 .on95{background:var(--tint94);border-color:var(--ink94)}
+.site22 .option95 .purpose94{font-weight:600}
+.site22 .filter95 .reset95{font-size:13px;margin-left:4px;text-decoration:underline;text-underline-offset:3px}
+.site22 .hint95{font-size:14px;color:#544f5c;margin:-12px 0 20px}
+.site22 .noProducts95{margin:20px 0 40px;background:#faf8fa;border-radius:18px;padding:32px}
+.site22 .noProducts95 h2{font-size:24px;letter-spacing:-.03em;margin:0}
+.site22 .noProducts95 p{margin:10px 0 20px}
+.site22 .description93 h3{margin:9px 0 6px}
+.site22 .copy89 .about95{margin:12px 0 0;max-width:450px;font-size:15px}
+@media(max-width:680px){
+ .site22 .filter95{gap:7px;margin-bottom:18px}
+ .site22 .filter95 .label95{flex-basis:100%;font-size:13px}
+ .site22 .filter95 .option95{font-size:12px;padding:7px 10px;min-height:38px}
+ .site22 .filter95 .purpose94{gap:5px}
+ .site22 .noProducts95{padding:21px}
+ .site22 .hint95{margin-top:0}
+}
+
