@@ -31,7 +31,6 @@ const base=window.productsURL+'?item=';
 const real=[
  ...direct.items.map(x=>({...x,group:'jobs',kind:x.company,href:'/jobs/?opening='+x.id})),
  ...competitions.map(c=>({id:'call-'+c.id,group:'jobs',title:c.name,kind:c.org,summary:c.topic,href:'/contests/?call='+c.id})),
- {id:'studio-contrast',title:t('Độ tương phản màu','Contrast checker'),kind:t('VieVot Studio · Dùng thử','VieVot Studio · Try here'),group:'products',href:'/products/?tool=contrast',art:'contrast'},
  ...db.items.map(x=>({...x,cover:x.cover25?'https://vievot-api.vieralab-com.workers.dev/api/art?id='+x.id:undefined,href:base+x.id,group:'products',kind:x.handle+' · '+x.category})),
  ...entries.items.map(x=>({...x,group:'projects',href:'/community?post='+x.id,kind:x.name+' · '+x.category})),
  ...people.items.map(x=>({...x,title:x.name,id:'profile-'+x.slug,kind:x.title,cover:x.photo,href:'/people/?slug='+x.slug,group:'members'})),
@@ -80,7 +79,7 @@ function render(){
  for(const x of tabs.children)x.setAttribute('aria-pressed',String(x.dataset.key===active));
  const term=normalize(q.value.trim());
  const featured80=active==='all'&&!term;
- const items=real.filter(x=>!featured80||(x.id!=='studio-contrast'&&(x.group!=='members'||x.cover))).filter(x=>x.group!=='jobs'||term||active==='saved').filter(x=>(active==='all'||active===x.group||active==='saved'&&saved.has(x.id))&&normalize([x.title,x.kind,x.summary,x.body,x.skills,x.body].join(' ')).includes(term));
+ const items=real.filter(x=>!featured80||((x.group!=='members'||x.cover))).filter(x=>x.group!=='jobs'||term||active==='saved').filter(x=>(active==='all'||active===x.group||active==='saved'&&saved.has(x.id))&&normalize([x.title,x.kind,x.summary,x.body,x.skills,x.body].join(' ')).includes(term));
  grid.replaceChildren(...items.map(card));
  const dest={members:'/people',projects:'/community',jobs:'/jobs',products:window.productsURL}[active]||window.productsURL;
  right.replaceChildren(a((active==='all'?t('Xem cộng đồng','Community'):t('Xem thêm','See more'))+' →',active==='all'?'/community':dest));
@@ -156,10 +155,6 @@ function refreshHome(){
   side.append(r)
  }
  for(const c of contests.items.filter(x=>x.deadline>Date.now()).slice(0,2))side.append(a(c.title,'/contests/?item='+c.id,'event42'))
- const tool=a('','/products/?tool=contrast','tool42')
- const icon80=el('b');icon80.append(visual80('contrast'))
- tool.append(icon80,box('',el('strong','',t('Kiểm tra tương phản','Check color contrast')),el('small','',t('Thử màu chữ và màu nền','Test text and background colors'))),el('strong','','↗'))
- side.append(tool)
  live.append(left,side)
 }
 render();
