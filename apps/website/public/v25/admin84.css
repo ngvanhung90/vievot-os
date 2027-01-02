@@ -34,3 +34,30 @@
  .office84 select{flex:1 1 150px}
  .office84>details{padding:14px}
 }
+
+.office84 .members85,.office84 .writer85{border:1px solid #e6e1e5;border-radius:16px;padding:20px;margin-bottom:20px}
+.office84 .tools85{display:flex;flex-flow:row wrap;align-items:center;gap:10px;margin:0 0 14px;max-width:none}
+.office84 .tools85 input,.office84 .tools85 select{height:44px;padding:8px 12px}
+.office84 .tools85 select{flex:1 1 145px}
+.office84 .tools85 button{margin:0}
+.office84 .person85{display:grid;grid-template-columns:minmax(0,1fr) 105px;position:relative;align-items:start;gap:14px;padding:16px 0;border-bottom:1px solid #ede9ed}
+.office84 .member85{display:grid;grid-template-columns:1.45fr 1fr .8fr 1.3fr;gap:16px;align-items:center;font-size:14px}
+.office84 .person85 small,.office84 .copy85 small{display:block;font-size:13px;color:#696475;margin-top:3px}
+.office84 .member85 span[class]{padding:5px 10px;border-radius:20px;font-size:12px;font-weight:650;justify-self:start}
+.active85{background:#e5f6f0;color:#146049}
+.locked85{background:#fbeaec;color:#98334c}
+.office84 .members85 details,.office84 .writer85 details{padding:0;margin:0;border:none;background:transparent}
+.office84 .members85>details{margin-top:14px}
+.office84 .members85 summary,.office84 .writer85 summary{color:#792651;font-size:15px}
+.office84 .person85 details[open]{grid-column:1/-1}
+.office84 .access85{background:#faf8fa;padding:14px;border-radius:12px}
+.office84 .access85 select{flex:1 1 210px}
+.office84 .access85 input{flex:2 1 260px;min-width:0}
+.office84 .columns85{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
+.office84 .columns85 form{max-width:100%;margin:0}
+.office84 .columns85 textarea{min-height:180px}
+.office84 .copy85{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid #ede9ed}
+.office84 .preview85{padding:14px;border-radius:12px;background:#faf8fa;white-space:pre-line}
+.office84 .preview85[hidden]{display:none}
+@media(max-width:900px){.office84 .member85{grid-template-columns:1fr 1fr}.office84 .columns85{grid-template-columns:1fr}}
+@media(max-width:600px){.office84 .members85,.office84 .writer85{padding:14px}.office84 .person85{grid-template-columns:minmax(0,1fr)}.office84 .member85{gap:10px}.office84 .tools85 select{flex-basis:120px}.office84 .tools85 input{flex-basis:100%}}

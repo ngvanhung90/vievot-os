@@ -178,6 +178,7 @@ window.vievotShell=function(member){
   const exit=el('button','vvexit',t('Đăng xuất','Sign out'));
   exit.onclick=()=>window.vvExit(exit);
   menu.append(a(t('Đang theo dõi','Following'),'/community?following=1'),a(t('Hợp tác doanh nghiệp','Partnerships'),'/partners'),a(t('Hồ sơ của tôi','My profile'),'/profile/'),a(t('Hồ sơ ứng tuyển','Application profile'),'/profile/?application=1'),a(t('Bài viết của tôi','My posts'),'/community/?mine=1'),a(t('Sản phẩm của tôi','My products'),'/products/?mine=1'),a(t('Việc của tôi','My work'),'/desk'),a(t('Tin nhắn','Inbox'),'/messages'),a(t('Đăng cơ hội','Post opportunity'),'/publish'));
+  if(member.role==='author')menu.append(a(t('Soạn bài','Writing desk'),'/admin/'));
   if(member.admin)menu.append(a(t('Quản trị','Admin'),'/admin'));
   menu.append(a(t('Bảo mật','Security'),'/security'),a(t('Quyền riêng tư','Privacy'),'/privacy'));
   menu.append(a(t('Gian hàng & API','Studio & API'),'/products/?keys=1'),exit);menu.hidden=true;group.append(toggle,menu);tools.append(inbox,group);
