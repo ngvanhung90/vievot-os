@@ -60,3 +60,26 @@
 .site22 .slot93 .pick89:hover span:last-child{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:680px){.site22 .description93{padding:14px 16px}.site22 .slot93 .foot89{margin:0 16px;padding:8px 0}.site22 .slot93 .pick89{min-height:42px}}
 
+
+.site22 .purpose94{display:inline-flex;align-items:center;gap:7px;color:var(--ink94);line-height:1.35}
+.site22 .purpose94 svg{width:1.23em;height:1.23em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.team94{--ink94:#663498;--tint94:#f1e9fb}
+.sale94{--ink94:#006855;--tint94:#def4ec}
+.fund94{--ink94:#954510;--tint94:#ffeddc}
+.site22 .purposes94{display:flex;flex-wrap:wrap;align-items:center;gap:9px 18px;margin:14px 0 18px;font-weight:650;font-size:14px}
+.site22 .hero89 p:has(+.purposes94){margin-bottom:0}
+.site22 .hero89 .purposes94{margin-bottom:20px}
+.site22 .basket89 .purposes94{font-size:13px;margin:10px 0 0;gap:9px 14px}
+.site22 .description93 .id89{letter-spacing:0}
+.site22 .description93 h3{display:flex;align-items:center;margin:14px 0 9px;letter-spacing:-.025em;font-size:20px}
+.site22 .description93 .purpose94{gap:9px}
+.site22 .description93 .purpose94 span{color:#191a25}
+.site22 .description93 .purpose94 svg{width:32px;height:32px;padding:6px;border-radius:10px;background:var(--tint94)}
+.site22 button.pick89{padding:8px 14px;min-height:40px;gap:6px;border-radius:22px;background:#782449;color:#fff}
+.site22 button.pick89:hover{background:#5c1939}
+.site22 .slot93 button.pick89:hover span:last-child{text-decoration:none}
+.site22 .pick89 .bag89 svg{width:16px;height:16px}
+.site22 .summary89 p{line-height:1.5}
+.site22 .tag25.purpose94{padding:5px 10px;border:0;background:var(--tint94);font-weight:650}
+@media(max-width:680px){.site22 .purposes94{font-size:13px;gap:9px 14px}.site22 .hero89 .purposes94{margin:12px 0 16px}.site22 .description93 h3{font-size:18px}.site22 button.pick89{min-height:42px}}
+

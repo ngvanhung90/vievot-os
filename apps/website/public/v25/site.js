@@ -49,8 +49,13 @@ const empty=()=>p(t('Chưa có nội dung ở mục này.','No entries here yet.
 const origin25='https://vievot-api.vieralab-com.workers.dev'
 const productHub='/products/?keys=1',newProduct='/products/?rent=1'
 const cats={design:t('Thiết kế','Design'),tools:t('Công cụ','Tools'),ai:'AI',games:'Game',learn:t('Giáo dục','Education'),other:t('Khác','Other')}
-const tags={team:t('Tìm cộng sự','Collaborating'),sale:t('Đang bán','For sale'),fund:t('Gọi vốn','Fundraising')}
-const flags=x=>[x.demo?t('Có bản dùng thử','Live demo'):'',...(x.flags||'').split(',').map(k=>tags[k])].filter(Boolean).map(y=>e('span',y,'tag25'))
+const tags={team:t('Mời hợp tác','Open to collaboration'),sale:t('Đang bán','For sale'),fund:t('Kêu gọi đầu tư','Raising funds')}
+const flags=x=>[
+ ...(x.demo?[e('span',t('Có bản dùng thử','Live demo'),'tag25')]:[]),
+ ...(x.flags||'').split(',').filter(k=>Object.hasOwn(tags,k)).map(k=>{
+  const badge=purpose94(k,tags[k]);badge.classList.add('tag25');return badge
+ })
+]
 const size25=b=>b<1000000?Math.ceil(b/1000)+' KB':(b/1000000).toFixed(1)+' MB'
 function note81(label,headline,copy,...actions){
  const el=box(e('small',label,'kicker81'),h(headline),p(copy),actions.length&&row(...actions))
@@ -233,22 +238,40 @@ function choices32(kind){
 function number89(category,n){
  return String(Object.keys(cats).indexOf(category)+1).padStart(2,'0')+'–'+String(n).padStart(2,'0')
 }
+const goals94={
+ team:[t('Mời hợp tác','Collaborate'),'M15 20v-1a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v1M12 7.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a5 5 0 0 1 4 5v1'],
+ sale:[t('Bán sản phẩm','Sell a product'),'M3 4a1 1 0 0 1 1-1h8l9 9a1 1 0 0 1 0 1.5L13.5 21a1 1 0 0 1-1.5 0l-9-9zM9.5 8A1.5 1.5 0 1 1 6.5 8a1.5 1.5 0 1 1 3 0'],
+ fund:[t('Kêu gọi đầu tư','Raise funding'),'M3 16l6-6 4 4 8-9M14 5h7v7M3 21h18']
+}
+function purpose94(k,label=goals94[k][0]){
+ const glyph=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ glyph.setAttribute('viewBox','0 0 24 24');glyph.setAttribute('aria-hidden','true')
+ const path=document.createElementNS(glyph.namespaceURI,'path')
+ path.setAttribute('d',goals94[k][1]);glyph.append(path)
+ return group('span','purpose94 '+k+'94',glyph,e('span',label))
+}
+function purposes94(){
+ const row=group('div','purposes94',...Object.keys(goals94).map(k=>purpose94(k)))
+ row.setAttribute('role','group');row.setAttribute('aria-label',t('Mục đích trưng bày','Showcase goals'))
+ return row
+}
 function slotExample93(category,code,selected=false,action=null){
- const [alt,caption]={
-  design:[t('Mẫu bao bì nước hoa và bảng màu','Perfume packaging and a color palette'),t('Cho khách thử phối màu trên mẫu bao bì rồi liên hệ đặt thiết kế.','Let clients try colors on a package mockup and get in touch to commission a design.')],
-  tools:[t('Thanh cắt video lướt sóng','A surfing clip on a video timeline'),t('Để khách tự cắt một đoạn video bằng công cụ của bạn ngay trong ô.','Let visitors trim a clip with your video editor right in this slot.')],
-  ai:[t('Từ phác thảo ghế đến ảnh nội thất','A chair sketch beside its rendered image'),t('Cho khách biến bản phác thảo thành ảnh và so sánh kết quả trước khi mua.','Let visitors turn a sketch into an image and compare the results before buying.')],
-  games:[t('Xe thể thao trên đường đua ven biển','A sports car on a coastal route'),t('Mời người chơi đua thử một vòng ngay trên web và góp ý cho game của bạn.','Invite players to race a lap in their browser and share feedback on your game.')],
-  learn:[t('Sao Thổ và vệ tinh trên quỹ đạo','Saturn and an orbiting moon'),t('Cho học viên xoay mô hình Sao Thổ trong một bài học thử của bạn.','Give learners a taste of your course by letting them rotate a 3D model of Saturn.')],
-  other:[t('Mô hình biệt thự với hồ bơi','A scale model of a villa with a pool'),t('Dẫn nhà đầu tư tham quan dự án qua mô hình 3D và mời họ hợp tác.','Give investors a 3D tour of your project and invite them to collaborate.')]
+ const [intent,alt,caption]={
+  design:['team',t('Mẫu bao bì nước hoa và bảng màu','Perfume packaging and a color palette'),t('Cho các thương hiệu thử phối màu bao bì và mời họ hợp tác thiết kế.','Let brands explore your packaging designs and contact you for a collaboration.')],
+  tools:['sale',t('Thanh cắt video lướt sóng','A surfing clip on a video timeline'),t('Cho khách cắt thử video ngay trong ô trước khi liên hệ mua công cụ.','Let customers trim a video here before contacting you to buy your editor.')],
+  ai:['fund',t('Từ phác thảo ghế đến ảnh nội thất','A chair sketch beside its rendered image'),t('Cho nhà đầu tư thử biến bản phác thảo thành ảnh với mô hình AI của bạn.','Show investors how your AI turns a sketch into a realistic product image.')],
+  games:['team',t('Xe thể thao trên đường đua ven biển','A sports car on a coastal route'),t('Mời nhà phát hành đua thử một vòng và cùng đưa game ra thị trường.','Invite publishers to race a lap and partner with you on the launch.')],
+  learn:['sale',t('Sao Thổ và vệ tinh trên quỹ đạo','Saturn and an orbiting moon'),t('Để học viên khám phá Sao Thổ trong bài học 3D trước khi mua khóa học.','Let learners explore Saturn in a 3D lesson before buying your course.')],
+  other:['fund',t('Mô hình biệt thự với hồ bơi','A scale model of a villa with a pool'),t('Dẫn nhà đầu tư tham quan mô hình 3D và trao đổi về kế hoạch phát triển dự án.','Give investors a 3D tour and invite them to discuss your plans for the project.')]
  }[category]
+
  const img=e('img')
  Object.assign(img,{alt,width:840,height:382,loading:'lazy',decoding:'async'})
  const art=group('div','art93',img,e('span',t('Minh họa','Example')))
  img.onerror=()=>art.remove()
  img.src='/v25/showcase93/'+category+'.webp'
- const head=group('div','between89',e('span',code,'id89'),e('span',selected?t('Trong giỏ','In cart'):t('Còn trống','Available'),'free89'))
- const desc=group('div','description93',head,e('h3',cats[category]),p(caption))
+ const head=group('div','between89',e('span',cats[category]+' · '+code,'id89'),e('span',selected?t('Đã chọn','Selected'):t('Còn trống','Available'),'free89'))
+ const desc=group('div','description93',head,group('h3','',purpose94(intent)),p(caption))
  const foot=group('div','between89 foot89',price91(),action)
  return group('div','tile89 slot93',art,desc,foot)
 }
@@ -287,7 +310,7 @@ async function shop89(top,hasItems){
   const link=a(t('Quản lý gian hàng và khóa API →','Manage slot and API key →'),productHub,'vvstart')
   const info=group('div','',e('small',t('Gian hàng của bạn','Your slot')),heading,status)
   info.firstChild.hidden=true
-  const copy=group('div',full?'copy89':'overview92',info,pricing,link)
+  const copy=group('div',full?'copy89':'overview92',info,full&&purposes94(),pricing,link)
   panel.append(copy)
   if(full)panel.append(scene89())
   M.append(panel)
@@ -318,21 +341,21 @@ async function shop89(top,hasItems){
 
  const basket=()=>state.cart||guest
  const dialog=e('dialog','','basket89')
- dialog.setAttribute('aria-label',t('Giỏ hàng','Cart'))
- const heading=group('div','between89',h(t('Giỏ hàng','Cart')),btn('×',()=>dialog.close(),'close89'))
+ dialog.setAttribute('aria-label',t('Xác nhận đặt chỗ','Confirm reservation'))
+ const heading=group('div','between89',h(t('Xác nhận đặt chỗ','Confirm reservation')),btn('×',()=>dialog.close(),'close89'))
  heading.lastChild.ariaLabel=t('Đóng','Close')
  const body=e('div')
  dialog.append(heading,body);M.append(dialog)
- const icon=()=>{const span=e('span','','bag89');span.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l3 13h11l3-9H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>';return span}
+ const icon=()=>{const span=e('span','','bag89');span.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z"/></svg>';return span}
  const cart=btn('',open,'cart89')
  const choose=()=>{list.scrollIntoView({block:'start'});list.focus({preventScroll:true})}
  list.tabIndex=-1
  top.prepend(cart)
- const add=btn('+ '+t('Thuê gian hàng','Rent a slot'),choose,'vvstart')
+ const add=btn(t('Đặt chỗ','Reserve a slot'),choose,'vvstart')
  top.append(add)
  if(!hasItems&&!Q.has('q')&&!state.active&&state.enabled&&state.eligible){
   const hero=e('div','','hero89'),scene=scene89()
-  hero.append(group('div','copy89',h(t('Đưa sản phẩm của bạn đến với cộng đồng.','Show your product to the community.')),p(t('Cho khách dùng thử ngay tại gian hàng. Bạn có thể bán sản phẩm, tìm cộng sự hoặc giới thiệu dự án với nhà đầu tư.','Let visitors try your product here. Sell it, meet collaborators or connect with investors.')),btn(t('Chọn ô trưng bày　↓','Choose a slot　↓'),choose,'vvstart')),scene)
+  hero.append(group('div','copy89',h(t('Đưa sản phẩm của bạn đến với cộng đồng.','Show your product to the community.')),p(t('Cho khách trải nghiệm ngay trong ô trưng bày của bạn.','Let visitors try your product right in your showcase.')),purposes94(),btn(t('Chọn ô trưng bày　↓','Choose a slot　↓'),choose,'vvstart')),scene)
   M.append(hero)
  }
  const caption=e('small')
@@ -346,8 +369,8 @@ async function shop89(top,hasItems){
   draw();open()
  }
  function draw(){
-  cart.replaceChildren(icon(),e('span',t('Giỏ hàng','Cart')+' ('+Number(!!basket())+')'))
-  cart.hidden=state.active
+  cart.replaceChildren(icon(),e('span',t('Ô đã chọn','Selected slot')))
+  cart.hidden=state.active||!basket()
   add.hidden=state.active||!state.eligible||!state.enabled
   cards.replaceChildren()
   caption.textContent=t('100 thành viên đầu tiên · Mỗi người một ô miễn phí','First 100 creators · One free slot each')
@@ -355,12 +378,12 @@ async function shop89(top,hasItems){
    message.textContent=state.enabled?t('Đã đủ 100 suất miễn phí. VieVot chưa mở thu phí.','All 100 free slots are taken. Paid rentals are not open.'):t('Tạm dừng đăng sản phẩm mới.','New listings are paused.')
    return
   }
-  message.textContent=t('Xác nhận đơn 0 USD để nhận ô và lấy khóa API. Không cần thẻ.','Confirm a $0 order to claim a slot and get its API key. No card needed.')
+  message.textContent=t('Đặt chỗ miễn phí trong 30 ngày và nhận khóa API riêng cho ô của bạn. Không cần thẻ.','Reserve a free slot for 30 days and get its own API key. No card needed.')
   for(const [category,name] of Object.entries(cats)){
    if(Object.hasOwn(cats,Q.get('cat'))&&category!==Q.get('cat'))continue
    const n=state.next[category]||1,selected=basket()?.category===category&&basket().number===n
    const action=btn('',()=>selected?open():pick(category,n),'pick89')
-   action.append(icon(),e('span',selected?t('Xem giỏ','View cart'):basket()?t('Đổi ô','Switch slot'):t('Thêm vào giỏ','Add to cart')))
+   action.append(icon(),e('span',selected?t('Xem ô đã chọn','Review slot'):basket()?t('Đổi ô','Switch slot'):t('Đặt chỗ','Reserve')))
    action.setAttribute('aria-label',action.textContent+' · '+name)
    cards.append(slotExample93(category,t('Ô ','Slot ')+number89(category,n),selected,action))
   }
@@ -369,26 +392,26 @@ async function shop89(top,hasItems){
   const c=basket()
   body.replaceChildren()
   if(!dialog.open)dialog.showModal()
-  if(!c){body.append(p(t('Chưa có ô trong giỏ hàng.','Your cart is empty.')),btn(t('Chọn ô','Choose a slot'),()=>{dialog.close();choose()},'vvstart'));return}
+  if(!c){body.append(p(t('Bạn chưa chọn ô trưng bày.','Choose a slot to reserve.')),btn(t('Chọn ô','Choose a slot'),()=>{dialog.close();choose()},'vvstart'));return}
   const label=cats[c.category]+' · '+t('Ô ','Slot ')+number89(c.category,c.number)
-  body.append(group('div','summary89',group('div','between89',e('strong',label),price91()),p(t('Một ô · Một sản phẩm · Một tài khoản quản lý','One slot · One product · One account'))),group('div','between89',e('b',t('Tổng thanh toán','Total')),e('strong','0 USD')))
-  const remove=btn(t('Bỏ khỏi giỏ','Remove from cart'),async()=>{
+  body.append(group('div','summary89',group('div','between89',e('strong',label),price91()),p(t('Một ô cho một sản phẩm. Bạn có thể chọn nhiều mục đích khi đăng.','One product per slot. Choose one or more goals when you publish.')),purposes94()),group('div','between89',e('b',t('Phí đặt chỗ · 30 ngày','Reservation fee · 30 days')),e('strong','0 USD')))
+  const remove=btn(t('Bỏ chọn ô','Clear selection'),async()=>{
    try{if(c.ticket)state=await api('cart89',{op:'clear',ticket:c.ticket})
     remember(null);draw();dialog.close()
    }catch{retry()}
   },'clear89')
-  function retry(){body.replaceChildren(p(t('Không thể xác nhận trạng thái đơn. Hãy tải lại để kiểm tra ô trước khi tiếp tục.','Could not verify your order. Reload to check your slot before continuing.')),btn(t('Tải lại','Reload'),()=>location.reload(),'vvstart'))}
+  function retry(){body.replaceChildren(p(t('Chưa xác định được trạng thái đặt chỗ. Hãy tải lại để kiểm tra.','Could not verify your reservation. Reload to check your slot.')),btn(t('Tải lại','Reload'),()=>location.reload(),'vvstart'))}
   if(!state.eligible||!state.enabled||c.number!==(state.next[c.category]||1)){
    body.append(p(t('Ô này không còn khả dụng. Vui lòng chọn lại.','This slot is no longer available. Please choose again.')))
   }else if(!me.handle){
    const back='?back='+encodeURIComponent('/products/?cart=1')
-   body.append(p(t('Đăng nhập để nhận ô miễn phí. Bạn chưa đặt chỗ cho đến khi xác nhận.','Sign in to claim your free slot. Availability is checked at confirmation.')),a(t('Đăng nhập','Sign in'),'/login/'+back,'vvstart'),a(t('Tạo tài khoản','Create account'),'/register/'+back))
+   body.append(p(t('Đăng nhập để xác nhận đặt chỗ miễn phí. Ô chỉ được giữ sau khi bạn xác nhận.','Sign in to reserve your free slot. It is held only after you confirm.')),a(t('Đăng nhập','Sign in'),'/login/'+back,'vvstart'),a(t('Tạo tài khoản','Create account'),'/register/'+back))
   }else if(!canBrand86&&!me.completion?.ready){
    body.append(p(t('Hoàn thành và công khai hồ sơ để đăng sản phẩm.','Complete and publish your profile to list a product.')),a(t('Hoàn thành hồ sơ','Complete profile'),'/profile/?cart=1','vvstart'))
   }else{
-   body.append(p(t('30 ngày, gia hạn miễn phí. Chỉ tài khoản này quản lý ô và khóa API. Sản phẩm chưa được đăng công khai.','30 days with free renewal. Only this account manages the slot and API key. Your product stays private until you publish.')))
+   body.append(p(t('Bạn có thể gia hạn miễn phí. Chỉ tài khoản này quản lý ô và khóa API. Sản phẩm sẽ được giữ riêng tư đến khi bạn đăng.','30 days with free renewal. Only this account manages the slot and API key. Your product stays private until you publish.')))
    if(canBrand86)body.append(badge86())
-   body.append(btn(t('Xác nhận đơn · 0 USD','Confirm order · $0'),async()=>{
+   body.append(btn(t('Xác nhận đặt chỗ','Confirm reservation'),async()=>{
     remove.disabled=true;dialog.querySelector('.close89').disabled=true
     try{
      const saved=c.ticket?c:(await api('cart89',{op:'add',category:c.category,number:c.number})).cart
@@ -483,7 +506,7 @@ function editor(x){
  })
  form25.oninput=()=>{form25.dataset.dirty='1'}
  const submit=form25.querySelector('button')
- submit.before(check,preview,category,row(...choices.map(a=>a[1])),group('label','',document.createTextNode(t('Ảnh bìa · JPG, PNG, WebP','Cover · JPG, PNG, WebP')),picture),days,renew)
+ submit.before(check,preview,category,group('div','',e('strong',t('Mục đích trưng bày','Showcase goals')),p(t('Chọn một hoặc nhiều nhãn để khách biết bạn muốn được liên hệ về việc gì.','Select one or more labels to show what you’d like to discuss.')),row(...choices.map(a=>a[1]))),group('label','',document.createTextNode(t('Ảnh bìa · JPG, PNG, WebP','Cover · JPG, PNG, WebP')),picture),days,renew)
  select.disabled=true
  if(!x.draft)submit.before(pause)
  days.remove()
@@ -529,9 +552,9 @@ if(path==='/products/'&&(Q.has('keys')||Q.has('new'))||path==='/publish'&&Q.get(
  const data=await api('studio')
  M.append(row(a(t('← Sản phẩm','← Products'),'/products/'),a(t('Xem ô trưng bày','View slots'),newProduct)))
  if(Q.get('cover'))M.append(p(t('Đã lưu sản phẩm. Vui lòng tải lại ảnh bìa.','Product saved. Please retry the cover.')))
- if(data.slots.some(x=>x.entry===Q.get('claimed')))M.append(p(t('Đã xác nhận đơn 0 USD. Bạn có thể lấy khóa API hoặc đăng sản phẩm tại đây.','Your $0 order is confirmed. Get your API key or publish a product here.')))
+ if(data.slots.some(x=>x.entry===Q.get('claimed')))M.append(p(t('Đặt chỗ thành công. Bạn có thể lấy khóa API hoặc đăng sản phẩm tại đây.','Slot reserved. Get your API key or publish a product here.')))
  data.slots.forEach(x=>M.append(slotPanel(x)))
- if(!data.slots.length)M.append(box(h(t('Chưa có gian hàng','No active listing')),p(t('Chọn ô và xác nhận đơn miễn phí để nhận khóa API riêng.','Choose a slot and confirm your free order to get its API key.')),a(t('Chọn ô trưng bày','Choose a slot'),newProduct,'vvstart')))
+ if(!data.slots.length)M.append(box(h(t('Chưa có gian hàng','No active listing')),p(t('Chọn ô và xác nhận đặt chỗ miễn phí để nhận khóa API riêng.','Reserve a free slot to get its API key.')),a(t('Chọn ô trưng bày','Choose a slot'),newProduct,'vvstart')))
  await publishing(M)
  return
 }
