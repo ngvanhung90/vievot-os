@@ -234,10 +234,16 @@ function number89(category,n){
  return String(Object.keys(cats).indexOf(category)+1).padStart(2,'0')+'–'+String(n).padStart(2,'0')
 }
 function price91(){
- const ref=e('del','$9')
+ const ref=e('del','$2')
  ref.title=t('Giá tham khảo cho 30 ngày','Reference price for 30 days')
- ref.setAttribute('aria-label',ref.title+' · 9 USD')
+ ref.setAttribute('aria-label',ref.title+' · 2 USD')
  return group('span','price91',ref,e('strong',t('Miễn phí','Free')))
+}
+function scene89(){
+  const scene=e('div','','scene89')
+  scene.setAttribute('aria-hidden','true')
+  scene.innerHTML='<svg viewBox="0 0 540 310" class="scene" aria-hidden="true"><defs><linearGradient id="pl"><stop stop-color="#feefdd"/><stop offset=".5" stop-color="#fff"/><stop offset=".52" stop-color="#b9a0ae"/><stop offset="1" stop-color="#efd7c8"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="1" y2=".75"><stop stop-color="#fff8ee"/><stop offset=".26" stop-color="#fff5f0" stop-opacity=".51"/><stop offset=".55" stop-color="#edcdd1" stop-opacity=".35"/><stop offset="1" stop-color="white"/></linearGradient><linearGradient id="red"><stop stop-color="#ff9c74"/><stop offset=".26" stop-color="#e5595b"/><stop offset=".5" stop-color="#8c2858"/><stop offset=".51" stop-color="#39162f"/><stop offset=".95" stop-color="#972454"/></linearGradient><linearGradient id="top" x1="0" y1="0" x2="1" y2=".45"><stop stop-color="#562245"/><stop offset=".49" stop-color="#912957"/><stop offset=".92" stop-color="#ed744c"/><stop offset="1" stop-color="#ffb576"/></linearGradient><filter id="blur" x="-60%" width="220%" y="-100%" height="300%"><feGaussianBlur stdDeviation="14"/></filter><g id="base"><path d="M68 180 Q53 186 68 193L256 261Q274 267 290 261L477 193Q491 186 477 180L290 115Q272 109 256 115Z" fill="url(#glass)" stroke="white" stroke-width="1.3"/><path d="M61 186V199Q62 204 68 206L256 274Q274 280 290 274L477 206Q484 203 484 199V186Q484 191 477 193L290 261Q274 267 256 261L68 193Q61 190 61 186" fill="url(#pl)" stroke="white"/></g></defs><path d="M110 230L330 300 545 216 335 180Z" fill="#6a3b58" opacity=".33" filter="url(#blur)"/><use href="#base" y="13"/><use href="#base" y="-6"/><g transform="translate(48 0) scale(.82)"><path d="M61 186V201Q64 206 70 208L256 275Q274 281 290 275L477 207Q484 204 484 199V186L274 255Z" fill="url(#red)"/><path d="M68 180 Q53 186 68 193L256 261Q274 267 290 261L477 193Q491 186 477 180L290 115Q272 109 256 115Z" fill="url(#top)" stroke="#fff6ea"/></g><use href="#base" transform="translate(96 -19) scale(.65)"/><use href="#base" transform="translate(96 -57) scale(.65)"/><path d="M137 66V111L273 160V116Z" fill="url(#glass)" opacity=".45"/><path d="M409 66V111L273 160V116Z" fill="url(#glass)" opacity=".55"/><path d="M137 66V112M273 116V161M409 66V112" stroke="#fff" opacity=".9"/></svg>'
+  return scene
 }
 async function shop89(top,hasItems){
  const list=e('section','','rent89'),cards=e('div','','slots89')
@@ -251,6 +257,45 @@ async function shop89(top,hasItems){
  }catch{}
  const remember=v=>{guest=v;try{if(v)sessionStorage.setItem(key,JSON.stringify(v));else sessionStorage.removeItem(key)}catch{}}
  if(state.active||state.cart)remember(null)
+// A current lease prevents another checkout, not access to the catalogue.
+ if(state.active){
+  const full=!hasItems&&!Q.has('q')
+  const panel=e('section','',full?'hero89 owned92':'owned92 compact92')
+  const heading=h(t('Gian hàng của bạn','Your slot'))
+  const status=e('span','','status92')
+  const pricing=group('div','rate92',price91(),e('span',t('30 ngày','30 days')))
+  const link=a(t('Quản lý gian hàng và khóa API →','Manage slot and API key →'),productHub,'vvstart')
+  const info=group('div','',e('small',t('Gian hàng của bạn','Your slot')),heading,status)
+  info.firstChild.hidden=true
+  const copy=group('div',full?'copy89':'overview92',info,pricing,link)
+  panel.append(copy)
+  if(full)panel.append(scene89())
+  M.append(panel)
+  if(full&&state.enabled&&state.remaining>0){
+   const label=group('div','between89',h(t('Ô trưng bày còn trống','Available slots')),e('small',t('Mỗi tài khoản được nhận một ô miễn phí','One free slot per account')))
+   for(const [category,name] of Object.entries(cats)){
+    if(Object.hasOwn(cats,Q.get('cat'))&&category!==Q.get('cat'))continue
+    const code=t('Ô ','Slot ')+number89(category,state.next[category]||1)
+    cards.append(group('div','tile89 preview92',group('div','between89',e('span',code,'id89'),e('span',t('Còn trống','Available'),'free89')),e('h3',name),price91()))
+   }
+   list.append(label,cards)
+   M.append(list)
+  }
+  try{
+   const mine=(await api('studio')).slots.find(x=>x.renew||x.until>Date.now())
+   if(mine){
+    info.firstChild.hidden=false
+    heading.textContent=cats[mine.category]+(mine.number?' · '+t('Ô ','Slot ')+number89(mine.category,mine.number):'')
+    const visibility=mine.draft?t('Chưa đăng sản phẩm','Unpublished'):mine.paused?t('Tạm ẩn','Paused'):t('Đã đăng','Published')
+    const term=mine.renew?t('Tự gia hạn miễn phí','Free auto-renewal'):t('Đến ','Until ')+new Date(mine.until).toLocaleDateString(vi?'vi-VN':'en',{dateStyle:'medium'})
+    status.textContent=visibility+' · '+term
+   }
+  }catch{
+   status.textContent=t('Mở trang quản lý để xem chi tiết ô.','Open your studio to see slot details.')
+  }
+  return
+ }
+
  const basket=()=>state.cart||guest
  const dialog=e('dialog','','basket89')
  dialog.setAttribute('aria-label',t('Giỏ hàng','Cart'))
@@ -266,8 +311,7 @@ async function shop89(top,hasItems){
  const add=btn('+ '+t('Thuê gian hàng','Rent a slot'),choose,'vvstart')
  top.append(add)
  if(!hasItems&&!Q.has('q')&&!state.active&&state.enabled&&state.eligible){
-  const hero=e('div','','hero89'),scene=e('div','','scene89')
-  scene.innerHTML='<svg viewBox="0 0 540 310" class="scene" aria-hidden="true"><defs><linearGradient id="pl"><stop stop-color="#feefdd"/><stop offset=".5" stop-color="#fff"/><stop offset=".52" stop-color="#b9a0ae"/><stop offset="1" stop-color="#efd7c8"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="1" y2=".75"><stop stop-color="#fff8ee"/><stop offset=".26" stop-color="#fff5f0" stop-opacity=".51"/><stop offset=".55" stop-color="#edcdd1" stop-opacity=".35"/><stop offset="1" stop-color="white"/></linearGradient><linearGradient id="red"><stop stop-color="#ff9c74"/><stop offset=".26" stop-color="#e5595b"/><stop offset=".5" stop-color="#8c2858"/><stop offset=".51" stop-color="#39162f"/><stop offset=".95" stop-color="#972454"/></linearGradient><linearGradient id="top" x1="0" y1="0" x2="1" y2=".45"><stop stop-color="#562245"/><stop offset=".49" stop-color="#912957"/><stop offset=".92" stop-color="#ed744c"/><stop offset="1" stop-color="#ffb576"/></linearGradient><filter id="blur" x="-60%" width="220%" y="-100%" height="300%"><feGaussianBlur stdDeviation="14"/></filter><g id="base"><path d="M68 180 Q53 186 68 193L256 261Q274 267 290 261L477 193Q491 186 477 180L290 115Q272 109 256 115Z" fill="url(#glass)" stroke="white" stroke-width="1.3"/><path d="M61 186V199Q62 204 68 206L256 274Q274 280 290 274L477 206Q484 203 484 199V186Q484 191 477 193L290 261Q274 267 256 261L68 193Q61 190 61 186" fill="url(#pl)" stroke="white"/></g></defs><path d="M110 230L330 300 545 216 335 180Z" fill="#6a3b58" opacity=".33" filter="url(#blur)"/><use href="#base" y="13"/><use href="#base" y="-6"/><g transform="translate(48 0) scale(.82)"><path d="M61 186V201Q64 206 70 208L256 275Q274 281 290 275L477 207Q484 204 484 199V186L274 255Z" fill="url(#red)"/><path d="M68 180 Q53 186 68 193L256 261Q274 267 290 261L477 193Q491 186 477 180L290 115Q272 109 256 115Z" fill="url(#top)" stroke="#fff6ea"/></g><use href="#base" transform="translate(96 -19) scale(.65)"/><use href="#base" transform="translate(96 -57) scale(.65)"/><path d="M137 66V111L273 160V116Z" fill="url(#glass)" opacity=".45"/><path d="M409 66V111L273 160V116Z" fill="url(#glass)" opacity=".55"/><path d="M137 66V112M273 116V161M409 66V112" stroke="#fff" opacity=".9"/></svg>'
+  const hero=e('div','','hero89'),scene=scene89()
   hero.append(group('div','copy89',h(t('Đưa sản phẩm của bạn đến với cộng đồng.','Show your product to the community.')),p(t('Cho khách dùng thử ngay tại gian hàng. Bạn có thể bán sản phẩm, tìm cộng sự hoặc giới thiệu dự án với nhà đầu tư.','Let visitors try your product here. Sell it, meet collaborators or connect with investors.')),btn(t('Chọn ô trưng bày　↓','Choose a slot　↓'),choose,'vvstart')),scene)
   M.append(hero)
  }
@@ -287,10 +331,6 @@ async function shop89(top,hasItems){
   add.hidden=state.active||!state.eligible||!state.enabled
   cards.replaceChildren()
   caption.textContent=t('100 thành viên đầu tiên · Mỗi người một ô miễn phí','First 100 creators · One free slot each')
-  if(state.active){
-   list.replaceChildren(row(a(t('Quản lý gian hàng và khóa API →','Manage your slot and API key →'),productHub,'vvstart')))
-   return
-  }
   if(!state.eligible||!state.enabled){
    message.textContent=state.enabled?t('Đã đủ 100 suất miễn phí. VieVot chưa mở thu phí.','All 100 free slots are taken. Paid rentals are not open.'):t('Tạm dừng đăng sản phẩm mới.','New listings are paused.')
    return

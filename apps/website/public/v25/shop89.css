@@ -31,3 +31,19 @@
 .site22 .price91 strong{color:#176246;font-weight:700}
 .site22 .foot89,.site22 .summary89 .between89{flex-wrap:wrap}
 .site22 .foot89 .pick89{margin-inline-start:auto}
+
+.site22 .owned92 small{display:block;font-size:13px;letter-spacing:.02em;font-weight:650;color:#782449;margin-bottom:8px}
+.site22 .owned92 small[hidden]{display:none}
+.site22 .owned92 h2{margin:0;line-height:1.2}
+.site22 .owned92 .status92{display:block;font-size:15px;color:#57515d;margin-top:7px}
+.site22 .rate92{display:flex;gap:12px;align-items:center;font-size:14px;color:#57515d}
+.site22 .owned92 .price91{font-size:18px}
+.site22 .rate92>span+span{border-left:1px solid #d7cbd0;padding-left:12px}
+.site22 .hero89 .rate92{margin:18px 0 20px}
+.site22 .compact92{border:1px solid var(--line);padding:18px 23px;border-radius:16px;margin-top:24px}
+.site22 .overview92{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:15px}
+.site22 .compact92 h2{font-size:22px}
+.site22 .owned92 .vvstart{white-space:normal;text-align:center;line-height:1.45;max-width:100%}
+.site22 .preview92 .price91{margin-top:6px}
+@media(max-width:680px){.site22 .owned92 .vvstart{font-size:13px;padding:11px 14px}.site22 .owned92 .scene89{height:130px}.site22 .hero89.owned92 .rate92{margin:14px 0}.site22 .owned92 .status92{font-size:14px}.site22 .compact92{padding:16px}}
+
