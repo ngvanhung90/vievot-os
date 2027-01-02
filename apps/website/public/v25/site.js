@@ -233,6 +233,12 @@ function choices32(kind){
 function number89(category,n){
  return String(Object.keys(cats).indexOf(category)+1).padStart(2,'0')+'–'+String(n).padStart(2,'0')
 }
+function price91(){
+ const ref=e('del','$9')
+ ref.title=t('Giá tham khảo cho 30 ngày','Reference price for 30 days')
+ ref.setAttribute('aria-label',ref.title+' · 9 USD')
+ return group('span','price91',ref,e('strong',t('Miễn phí','Free')))
+}
 async function shop89(top,hasItems){
  const list=e('section','','rent89'),cards=e('div','','slots89')
  const message=e('p','','msg89');message.role='status'
@@ -296,7 +302,7 @@ async function shop89(top,hasItems){
    const action=btn('',()=>selected?open():pick(category,n),'pick89')
    action.append(icon(),e('span',selected?t('Xem giỏ','View cart'):basket()?t('Đổi ô','Switch slot'):t('Thêm vào giỏ','Add to cart')))
    action.setAttribute('aria-label',action.textContent+' · '+name)
-   cards.append(group('div','tile89',group('div','between89',e('span',t('Ô ','Slot ')+number89(category,n),'id89'),e('span',selected?t('Trong giỏ','In cart'):t('Còn trống','Available'),'free89')),e('h3',name),group('div','between89 foot89',e('strong',t('Miễn phí','Free')),action)))
+   cards.append(group('div','tile89',group('div','between89',e('span',t('Ô ','Slot ')+number89(category,n),'id89'),e('span',selected?t('Trong giỏ','In cart'):t('Còn trống','Available'),'free89')),e('h3',name),group('div','between89 foot89',price91(),action)))
   }
  }
  function open(){
@@ -305,7 +311,7 @@ async function shop89(top,hasItems){
   if(!dialog.open)dialog.showModal()
   if(!c){body.append(p(t('Chưa có ô trong giỏ hàng.','Your cart is empty.')),btn(t('Chọn ô','Choose a slot'),()=>{dialog.close();choose()},'vvstart'));return}
   const label=cats[c.category]+' · '+t('Ô ','Slot ')+number89(c.category,c.number)
-  body.append(group('div','summary89',e('strong',label),p(t('Một ô · Một sản phẩm · Một tài khoản quản lý','One slot · One product · One account'))),group('div','between89',e('b',t('Tổng thanh toán','Total')),e('strong','0 USD')))
+  body.append(group('div','summary89',group('div','between89',e('strong',label),price91()),p(t('Một ô · Một sản phẩm · Một tài khoản quản lý','One slot · One product · One account'))),group('div','between89',e('b',t('Tổng thanh toán','Total')),e('strong','0 USD')))
   const remove=btn(t('Bỏ khỏi giỏ','Remove from cart'),async()=>{
    try{if(c.ticket)state=await api('cart89',{op:'clear',ticket:c.ticket})
     remember(null);draw();dialog.close()
@@ -424,8 +430,8 @@ function editor(x){
  return form25
 }
 function slotPanel(x){
- const panel=box(row(x.official&&official86(x),e('small',cats[x.category]+' · '+t('Ô ','Slot ')+number89(x.category,x.number)),e('small','v'+x.version)),h(x.draft?t('Gian hàng chưa đăng sản phẩm','Unpublished slot'):x.title),row(...flags({...x,demo:x.ready})))
  const expired=!x.renew&&x.until<=Date.now()
+ const panel=box(row(x.official&&official86(x),e('small',cats[x.category]+' · '+t('Ô ','Slot ')+number89(x.category,x.number)),e('small','v'+x.version),!expired&&price91()),h(x.draft?t('Gian hàng chưa đăng sản phẩm','Unpublished slot'):x.title),row(...flags({...x,demo:x.ready})))
  panel.append(p((x.paused&&!x.draft&&!expired?t('Tạm ẩn','Paused'):expired?t('Hết hạn','Expired'):x.renew?t('Tự gia hạn','Auto-renew'):t('Đến ngày','Until'))+' · '+date(x.until)),p(x.opens+t(' lượt thử từ thành viên · ',' member trials · ')+x.contacts+t(' lượt bấm liên hệ',' contact clicks')))
  const call=(op,d={})=>api('studio',{id:x.entry,op,...d})
  const edit=e('details');edit.append(e('summary',x.draft?t('Soạn thông tin sản phẩm','Add product details'):t('Chỉnh sửa sản phẩm','Edit product')),editor(x),btn(t('Gỡ ảnh bìa','Remove cover'),async()=>{if(confirm(t('Gỡ ảnh bìa?','Remove cover?'))){await api('studio',{id:x.entry,op:'remove-cover'});location.reload()}}))
@@ -443,7 +449,7 @@ function slotPanel(x){
   edit.hidden=true
  },'vvstart'),x.hasKey&&btn(t('Thu hồi khóa','Revoke key'),async()=>{if(confirm(t('Thu hồi khóa này?','Revoke this key?'))){await call('revoke');location.reload()}})))
  const guide=e('details');guide.append(e('summary',t('Hướng dẫn tích hợp API','API instructions')),e('code','GET '+base+'\nPUT '+base+'/demo\nAuthorization: Bearer <SLOT_KEY>\nContent-Type: application/json\n'+JSON.stringify({title:x.title||t('Tên sản phẩm','Your product'),summary:x.summary||t('Mô tả sản phẩm','Your description'),version:x.version,rev:x.rev,paused:false})),p(t('Đọc rev mới nhất bằng GET trước mỗi lần cập nhật. Lệnh PUT với paused=false sẽ công khai sản phẩm.','Read the current rev with GET before each update. A PUT with paused=false publishes the product.')))
- panel.append(h(t('API của gian hàng','Listing API')),p(t('Dùng trên máy chủ. Mỗi khóa chỉ cập nhật một gian hàng. Đổi tên miền sẽ thu hồi khóa.','Server use only. One key updates one listing. A domain change revokes the key.')),keys,guide,edit)
+ panel.append(h(t('API của gian hàng','Listing API')),p(t('Khóa chỉ dùng được với ô này. Giữ khóa trên máy chủ. Cấp lại khóa hoặc đổi tên miền sẽ vô hiệu hóa khóa cũ.','This key works only for this slot. Keep it on your server. Replacing it or changing domains invalidates the old key.')),keys,guide,edit)
  if(x.draft)edit.open=true
  return panel
 }
